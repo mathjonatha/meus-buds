@@ -44,7 +44,7 @@ class Palco(ctx: Context, tela: TextureView, private val arranjo: Arranjo, priva
     private val direito = modelo.getFirstEntityByName("BudR")
     private val estojo = modelo.getFirstEntityByName("CaseRoot")
     private val tampa = modelo.getFirstEntityByName("Lid")
-    private val pecasDoEstojo = listOf("Case", "Case.002", "Cube.001", "Lid", "USB type C").map(modelo::getFirstEntityByName)
+    private val pecasDoEstojo = listOf("Case", "Details", "Lid").map(modelo::getFirstEntityByName)
 
     val pronto get() = troca != null
 
@@ -121,8 +121,8 @@ class Palco(ctx: Context, tela: TextureView, private val arranjo: Arranjo, priva
         poe(esquerdo, arranjo.esquerdo)
         poe(direito, arranjo.direito)
         val e = arranjo.estojo
-        transforma(estojo, matriz(e.lugar, e.giro, e.tamanho * .82f))
-        transforma(tampa, matriz(Ponto(0f, -.388477f, -2.55f), giraX(arranjo.tampa), 1f))
+        transforma(estojo, matriz(e.lugar, e.giro, e.tamanho))
+        transforma(tampa, matriz(Ponto(0f, -.21f, -2.38f), giraX(arranjo.tampa), 1f))
         pecasDoEstojo.forEach { mostra(it, e.visivel) }
         if (renderer.beginFrame(t, nanos)) {
             renderer.render(vista)

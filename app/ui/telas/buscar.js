@@ -15,7 +15,7 @@ export function abreBusca() {
   const solta = ouve(v => {
     const f = v.fone, usando = f.lugar_e === 'no_ouvido' || f.lugar_d === 'no_ouvido', pode = f.sincronizado && !usando;
     if (!v.buscando) lado = null;
-    $('p', d).textContent = !f.sincronizado ? 'O fone não está conectado.' : usando ? 'Tire os fones do ouvido antes de tocar: o som é muito alto.' : 'Escolha qual deve tocar. Toque de novo para parar.';
+    $('p', d).textContent = !f.sincronizado ? 'O fone não está conectado.' : usando ? 'Tire os fones do ouvido antes de tocar: o som é muito alto.' : v.buscando ? 'O som começa baixo e cresce aos poucos. Espere até um minuto.' : 'Escolha qual deve tocar. O som cresce aos poucos e é mais alto no estojo aberto.';
     $$('[data-lado]', d).forEach(b => {
       const l = b.dataset.lado, on = v.buscando && (lado === l || lado === 'ambos');
       b.disabled = !pode; b.classList.toggle('toca', on);

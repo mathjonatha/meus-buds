@@ -7,7 +7,7 @@ import com.google.android.filament.MaterialInstance
 private class Cores(val corpo: Int, val ponta: Int, val haste: Int, val tela: Int)
 
 private val CORES = mapOf(
-    CorDoFone.Preto to Cores(0x24282c, 0x2a2d30, 0x86888f, 0x626469),
+    CorDoFone.Preto to Cores(0x24282c, 0x3b4043, 0x86888f, 0x626469),
     CorDoFone.Branco to Cores(0xf2f3f4, 0xebeced, 0xe6e7e9, 0xb9babd),
     CorDoFone.Pessego to Cores(0xffdacb, 0xfacfc0, 0xf8e0d7, 0xb49a8f),
 )
@@ -31,7 +31,7 @@ fun pinta(materiais: Array<MaterialInstance>, cor: CorDoFone) {
         "Blade" -> m.define(c.haste, fosco = .4f, metal = .55f)
         "Dark" -> m.define(c.tela, fosco = .5f, metal = .4f)
         "Led" -> m.define(0x0a0c0c, fosco = .5f)
-        "Lid" -> m.define(0x8f979b, fosco = .08f, alfa = .13f)
+        "Lid" -> m.define(0x3d464c, fosco = .06f, alfa = .36f)
     }
 }
 

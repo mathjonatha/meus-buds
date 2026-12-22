@@ -16,7 +16,7 @@ fun Busca(fecha: () -> Unit) {
     AlertDialog(
         sai, containerColor = LocalCores.current.alto,
         title = { Text("Achar meus fones") },
-        text = { Text(if (tocando) "Tocando nos dois fones…" else "Tire os dois do ouvido: o som é alto e aumenta aos poucos.") },
+        text = { Text(if (tocando) "Tocando nos dois fones. O som começa baixo e cresce aos poucos: espere até um minuto." else "Tire os dois do ouvido. O som fica alto e é mais forte com os fones no estojo aberto.") },
         confirmButton = { Botao(if (tocando) "Parar" else "Tocar som", cheio = true) { fone.buscar(!tocando) } },
         dismissButton = { Botao("Fechar", faz = sai) },
     )

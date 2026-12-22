@@ -228,7 +228,7 @@ checksum = "107d767ae7f210ff0fc54d5c3a5b82d419af40bac5d038cc0a8a85c1c9720d0c"
 
 [[package]]
 name = "b4-app"
-version = "0.1.0"
+version = "0.1.2"
 dependencies = [
  "b4-protocolo",
  "b4-windows",
@@ -244,7 +244,7 @@ dependencies = [
 
 [[package]]
 name = "b4-extensao"
-version = "0.1.0"
+version = "0.1.2"
 dependencies = [
  "serde",
  "serde_json",
@@ -256,7 +256,7 @@ dependencies = [
 
 [[package]]
 name = "b4-protocolo"
-version = "0.1.0"
+version = "0.1.2"
 dependencies = [
  "serde",
  "serde_json",
@@ -264,7 +264,7 @@ dependencies = [
 
 [[package]]
 name = "b4-windows"
-version = "0.1.0"
+version = "0.1.2"
 dependencies = [
  "b4-protocolo",
  "serde",

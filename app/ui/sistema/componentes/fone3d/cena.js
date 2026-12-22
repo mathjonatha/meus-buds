@@ -29,7 +29,7 @@ export class Cena {
     this.estojo = new THREE.Group(); this.estojo.add(estojo); this.cena.add(this.estojo);
     this.tampa = estojo.getObjectByName('Lid'); this.tampaFechada = this.tampa.rotation.x;
     this.fones = [['e', m.esquerdo.clone(), -1], ['d', m.direito.clone(), 1]].map(([lado, no, s]) => {
-      const casa = new THREE.Object3D(); casa.position.copy(no.position); this.estojo.add(casa);
+      const casa = new THREE.Object3D(); casa.position.copy(no.position); casa.quaternion.copy(no.quaternion); no.quaternion.identity(); this.estojo.add(casa);
       const eixo = new THREE.Group(); no.position.set(0, 0, 0); eixo.add(no); this.cena.add(eixo);
       return { lado, s, no, eixo, casa, fora: 0, foraAlvo: 0 };
     });
@@ -77,11 +77,11 @@ export class Cena {
 
     const e = this.estojo, k = this.veEstojo;
     e.visible = k > .01;
-    e.scale.setScalar(Math.max(.001, k * mistura(.6, .5, this.recuo)));
+    e.scale.setScalar(Math.max(.001, k * mistura(.49, .41, this.recuo)));
     e.position.set(0, mistura(-.75, -1.55, this.recuo), mistura(0, -1.6, this.recuo));
     const semFones = this.fones.every(f => f.fora < .5);
     e.rotation.set((38 + this.olhar.y * 6) * g, (semFones ? this.giro : 0) * g + this.olhar.x * .25 + Math.sin(t * .5) * .12, 0);
-    this.tampa.rotation.x = this.tampaFechada - this.abertura * 104 * g;
+    this.tampa.rotation.x = this.tampaFechada - this.abertura * 97 * g;
     e.updateMatrixWorld(true);
 
     const p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3(), alvo = new THREE.Quaternion(), eu = new THREE.Euler();

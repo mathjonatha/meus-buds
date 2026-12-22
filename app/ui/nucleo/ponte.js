@@ -1,3 +1,5 @@
+import './cara_de_app.js';
+
 const T = window.__TAURI__;
 const sim = T ? null : await import('./simulador.js');
 

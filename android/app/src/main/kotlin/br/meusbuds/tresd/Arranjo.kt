@@ -9,6 +9,8 @@ import kotlin.math.sin
 
 data class Pose(val e: Boolean, val d: Boolean, val estojo: Boolean, val aberto: Boolean)
 
+private val NO_BERCO = giraX(4.5f)
+
 class Arranjo {
     class Peca(val lugar: Ponto, val giro: Quaternio, val tamanho: Float, val visivel: Boolean)
 
@@ -18,8 +20,8 @@ class Arranjo {
     }
 
     private val fones = listOf(
-        FoneSolto(-1f, Ponto(-1.17567f, .085366f, -.042139f)),
-        FoneSolto(1f, Ponto(1.17567f, .085366f, -.042139f)),
+        FoneSolto(-1f, Ponto(-1.13361f, -.05599f, -.20735f)),
+        FoneSolto(1f, Ponto(1.13361f, -.05599f, -.20735f)),
     )
     private var pose = Pose(e = true, d = true, estojo = false, aberto = false)
     private var giro = 0f
@@ -72,13 +74,13 @@ class Arranjo {
         estojoVisto = rumo(estojoVisto, if (pose.estojo) 1f else 0f)
         recuo = rumo(recuo, recuoAlvo)
         giro = if (abs(giro) < .3f) 0f else giro * (1 - min(1f, dt * 2.6f))
-        tampa = -abertura * 104
+        tampa = -abertura * 97
 
         val semFones = fones.all { it.fora < .5f }
         val lugarE = Ponto(0f, mistura(-.75f, -1.55f, recuo), mistura(0f, -1.6f, recuo))
         val giroE = giraX(38 + olharY * 6) *
             giraY((if (semFones) giro else 0f) + olharX * 14 + sin(t * .5f) * 7)
-        val tamanhoE = max(.001f, estojoVisto * mistura(.6f, .5f, recuo))
+        val tamanhoE = max(.001f, estojoVisto * mistura(.49f, .41f, recuo))
         estojo = Peca(lugarE, giroE, tamanhoE, estojoVisto > .01f)
 
         val pecas = fones.map { f ->
@@ -90,7 +92,7 @@ class Arranjo {
             val sobe = sin(m * PI.toFloat()) * .5f + sin(t * 1.1f + f.sinal) * .05f * m
             val alvo = giraX(90 + olharY * 9) * giraZ(-(giro + f.sinal * 4 + olharX * 16 - f.sinal * 82 * lateral))
             Peca(
-                mistura(naCasa, noAr, m) + Ponto(0f, sobe, 0f), mistura(giroE, alvo, m), mistura(tamanhoE, 1f, m),
+                mistura(naCasa, noAr, m) + Ponto(0f, sobe, 0f), mistura(giroE * NO_BERCO, alvo, m), mistura(tamanhoE, 1f, m),
                 if (deLado) f.sinal < 0 else f.fora > .02f || estojoVisto > .3f,
             )
         }

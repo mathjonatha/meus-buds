@@ -53,6 +53,12 @@ Ao trocar, o modo novo se espalha a partir dos fones em 1,25 s. Atrás dos núme
 
 **Fones em 3D.** Lente longa de 9°, como nas fotos do produto. Cores em `materiais.js` e `Materiais.kt`, com os mesmos valores. No Android, as cores claras usam mais exposição (`clareza`). O sulco do toque é mais fraco nos fones claros.
 
+**Estojo em 3D.** Mesma escala dos fones: 51 × 51 × 28 mm. Aro da tampa na cor do corpo, vidro fumê, interior fosco com berços em gota, canaletas com 0,5 mm de folga e pinos dourados. A tampa abre 97°. Sem marca escrita. Dentro do estojo, o fone inclina 4,5° para a haste assentar na canaleta.
+
+**Projeto.** No fim dos Ajustes, o símbolo do GitHub leva à página do projeto: embaixo da lista de seções no Windows, e como última faixa da tela no Android.
+
+**Cara de aplicativo.** Na versão do Windows não há menu do botão direito, texto selecionável nem atalhos do navegador. Só os campos de digitar aceitam seleção.
+
 **Movimento**
 
 | Momento | Animação |

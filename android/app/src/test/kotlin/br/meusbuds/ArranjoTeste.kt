@@ -16,10 +16,10 @@ class ArranjoTeste {
         var saiuEm = 0f
         for (i in 1..300) {
             a.passo(.016f, i * .016f)
-            if (saiuEm == 0f && a.esquerdo.tamanho > .63f) saiuEm = -a.tampa / 104
+            if (saiuEm == 0f && a.esquerdo.tamanho > .52f) saiuEm = -a.tampa / 97
         }
         assertTrue("tampa em $saiuEm", saiuEm > .6f)
-        assertEquals(-104f, a.tampa, .5f)
+        assertEquals(-97f, a.tampa, .5f)
     }
 
     @Test fun `a cena para quando tudo chegou`() {

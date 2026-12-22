@@ -1,23 +1,33 @@
 package br.meusbuds.telas
 
+import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
+import br.meusbuds.R
 import br.meusbuds.config.CorDoFone
 import br.meusbuds.config.Destaque
 import br.meusbuds.config.Tema
@@ -32,6 +42,7 @@ import br.meusbuds.visual.LocalCores
 import br.meusbuds.visual.coresDe
 import java.util.Locale
 
+private const val PROJETO = "https://github.com/mathjonatha/meus-buds"
 private val PORTUGUES = Locale.forLanguageTag("pt-BR")
 private val TEMAS = listOf(Tema.Escuro to "Escuro", Tema.Claro to "Claro", Tema.Sistema to "Sistema")
 private val DESTAQUES = listOf(
@@ -60,6 +71,25 @@ fun TelaAjustes() {
     Ferramentas()
     Sobre()
     Restaurar()
+    Projeto()
+}
+
+@Composable
+private fun Projeto() {
+    val ctx = LocalContext.current
+    val c = LocalCores.current
+    Row(
+        Modifier.fillMaxWidth().padding(top = 28.dp).clip(RoundedCornerShape(14.dp)).background(c.alto)
+            .clickable(role = Role.Button) { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, PROJETO.toUri())) } }
+            .padding(horizontal = 18.dp, vertical = 16.dp),
+        Arrangement.spacedBy(16.dp), Alignment.CenterVertically,
+    ) {
+        Icon(painterResource(R.drawable.ic_github), null, Modifier.size(28.dp), c.tinta)
+        Column {
+            Text("Projeto de código aberto", color = c.tinta)
+            Text("Conheça e acompanhe no GitHub", color = c.cor, style = Letra.nota)
+        }
+    }
 }
 
 @Composable

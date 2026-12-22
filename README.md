@@ -16,6 +16,10 @@
 
 O app da Samsung só entrega tudo em um aparelho Galaxy. O Meus Buds leva os mesmos controles para o seu computador e para o seu Android, seja qual for a marca. Dê play em um ou no outro: o som vai junto, e o outro pausa sozinho.
 
+## Abriu o estojo, apareceu
+
+<p align="center"><img src="imagens/conexao.gif" width="520" alt="Aviso de conexão no Windows: o estojo abre, os fones saem e a bateria aparece"></p>
+
 ## No celular
 
 <p align="center"><img src="imagens/celular.png" width="300" alt="Tela inicial no celular"></p>
@@ -25,6 +29,14 @@ O app da Samsung só entrega tudo em um aparelho Galaxy. O Meus Buds leva os mes
 Avisos ao conectar, painel rápido, notificação com os modos e um aviso discreto quando o ruído muda.
 
 <p align="center"><img src="imagens/avisos.png" width="820" alt="Cartões, painel rápido, notificação do celular e aviso de modo"></p>
+
+## Seus fones, em cada detalhe
+
+O app mostra os fones em 3D, na sua cor, e acompanha o que acontece com eles: no ouvido, fora ou no estojo.
+
+<p align="center"><a href="imagens/buds4pro.stl"><img src="imagens/fones.gif" width="640" alt="Os fones em 3D dando uma volta completa"></a></p>
+
+<p align="center"><a href="imagens/buds4pro.stl"><b>Girar o modelo em 3D</b></a></p>
 
 ## O que o app faz
 
