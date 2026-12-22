@@ -2,7 +2,7 @@
 
 <h1 align="center">Meus Buds</h1>
 
-<p align="center">Seus <b>Galaxy Buds4 Pro</b> completos no Windows e em qualquer celular ou tablet Android,<br>conectados a dois aparelhos ao mesmo tempo.</p>
+<p align="center">Seus <b>Galaxy Buds4 Pro</b> completos no Windows e em qualquer celular ou tablet Android,<br>com o som passando de um aparelho para o outro.</p>
 
 <p align="center">
 <a href="../../releases/latest/download/MeusBuds-instalador.exe"><b>Baixar para Windows</b></a>
@@ -33,8 +33,8 @@ Avisos ao conectar, painel rápido, notificação com os modos e um aviso discre
 | Bateria de cada fone e do estojo | ✓ | ✓ |
 | Cancelamento de ruído, som ambiente e adaptativo, com intensidade | ✓ | ✓ |
 | Equalizador pronto ou feito por você | ✓ | ✓ |
-| Dois aparelhos conectados, com o som trocando ao dar play | ✓ | ✓ |
-| Trazer o som para o aparelho com um toque | ✓ | ✓ |
+| Som que troca de aparelho ao dar play | ✓ | ✓ |
+| "Trazer para cá": passar o som para qualquer aparelho seu com um toque | ✓ | ✓ |
 | Escolher o que cada toque na haste faz | ✓ | ✓ |
 | Responder com a cabeça: sim e não | ✓ | ✓ |
 | Detectar sua voz e sirenes | ✓ | ✓ |
@@ -71,7 +71,7 @@ Use um app por vez em cada aparelho: feche o Galaxy Wearable ou outro app dos fo
 
 - Feito para o **Galaxy Buds4 Pro**. Outros modelos não foram testados.
 - O app **não atualiza o software dos fones**.
-- Os fones mantêm dois aparelhos conectados. Quando entra um terceiro, sai o que está sem som.
+- Use no computador, no celular e no tablet, em quantos quiser. Se o som não vier sozinho, toque em **Trazer para cá**.
 - É um projeto pessoal, gratuito e sem vínculo com a Samsung. Galaxy Buds é marca da Samsung.
 
 ## Créditos
