@@ -61,6 +61,7 @@ pub enum Comando {
     RestauraFabrica(Confirmacao),
     TrocaAutomatica,
     TrazAudio,
+    TrazAudioPelosAjustes,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -90,7 +91,7 @@ impl Comando {
         !matches!(
             self,
             Self::LerEq | Self::Consulta(_) | Self::Identifica | Self::SensorLiga | Self::SensorMantem
-                | Self::SensorDesliga | Self::Autoteste | Self::TrocaAutomatica | Self::TrazAudio
+                | Self::SensorDesliga | Self::Autoteste | Self::TrocaAutomatica | Self::TrazAudio | Self::TrazAudioPelosAjustes
                 | Self::BuscaInicia | Self::BuscaPara | Self::Encaixe(_) | Self::Pareamento | Self::RestauraFabrica(_)
         )
     }
@@ -167,6 +168,7 @@ impl Comando {
             Self::RestauraFabrica(_) => vec![0x50],
             Self::TrocaAutomatica => vec![0x01, 0x43, 0x04, 0x03, 0x04, 0x00, 0x00, 0x0B, 0x02],
             Self::TrazAudio => vec![0x01, 0x71, 0x01],
+            Self::TrazAudioPelosAjustes => vec![0x71, 0x01],
         }
     }
 }

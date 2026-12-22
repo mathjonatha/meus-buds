@@ -9,6 +9,8 @@
 &nbsp;&nbsp;·&nbsp;&nbsp;
 <a href="../../releases/latest/download/MeusBuds-android.apk"><b>Baixar para Android</b></a>
 &nbsp;&nbsp;·&nbsp;&nbsp;
+<a href="https://mathjonatha.github.io/meus-buds/"><b>Usar no navegador</b></a>
+&nbsp;&nbsp;·&nbsp;&nbsp;
 <a href="../../releases/latest">Novidades da versão</a>
 </p>
 
@@ -40,31 +42,39 @@ O app mostra os fones em 3D, na sua cor, e acompanha o que acontece com eles: no
 
 ## O que o app faz
 
-| Função | Windows | Android |
-|---|:---:|:---:|
-| Bateria de cada fone e do estojo | ✓ | ✓ |
-| Cancelamento de ruído, som ambiente e adaptativo, com intensidade | ✓ | ✓ |
-| Equalizador pronto ou feito por você | ✓ | ✓ |
-| Som que troca de aparelho ao dar play | ✓ | ✓ |
-| "Trazer para cá": passar o som para qualquer aparelho seu com um toque | ✓ | ✓ |
-| Escolher o que cada toque na haste faz | ✓ | ✓ |
-| Responder com a cabeça: sim e não | ✓ | ✓ |
-| Detectar sua voz e sirenes | ✓ | ✓ |
-| Ouvir o ambiente pelo microfone do aparelho | ✓ | ✓ |
-| Achar os fones por som | ✓ | ✓ |
-| Teste de encaixe | ✓ | ✓ |
-| Aviso quando os fones estão por perto | ✓ | ✓ |
-| Desfazer tudo e voltar os fones ao que eram | ✓ | ✓ |
-| Temas claro e escuro, com cor à sua escolha | ✓ | ✓ |
-| Painel rápido no ícone perto do relógio | ✓ | |
-| Perfis que mudam conforme o programa aberto | ✓ | |
-| Atalhos de teclado e botões na barra de tarefas | ✓ | |
-| Comandos na Paleta do PowerToys | ✓ | |
-| Notificação com bateria e modos | | ✓ |
-| Widget e bloco rápido | | ✓ |
-| Desenho próprio para tablet | | ✓ |
+| Função | Windows | Android | Navegador |
+|---|:---:|:---:|:---:|
+| Bateria de cada fone e do estojo | ✓ | ✓ | ✓ |
+| Cancelamento de ruído, som ambiente e adaptativo, com intensidade | ✓ | ✓ | ✓ |
+| Equalizador pronto ou feito por você | ✓ | ✓ | ✓ |
+| Som que troca de aparelho ao dar play | ✓ | ✓ | |
+| "Trazer para cá": passar o som para qualquer aparelho seu com um toque | ✓ | ✓ | ✓ |
+| Escolher o que cada toque na haste faz | ✓ | ✓ | ✓ |
+| Responder com a cabeça: sim e não | ✓ | ✓ | ✓ |
+| Detectar sua voz e sirenes | ✓ | ✓ | ✓ |
+| Ouvir o ambiente pelo microfone do aparelho | ✓ | ✓ | ✓ |
+| Achar os fones por som | ✓ | ✓ | ✓ |
+| Teste de encaixe | ✓ | ✓ | ✓ |
+| Aviso quando os fones estão por perto | ✓ | ✓ | |
+| Desfazer tudo e voltar os fones ao que eram | ✓ | ✓ | ✓ |
+| Temas claro e escuro, com cor à sua escolha | ✓ | ✓ | ✓ |
+| Painel rápido no ícone perto do relógio | ✓ | | |
+| Janela flutuante com bateria e modos | | | ✓ |
+| Perfis que mudam conforme o programa aberto | ✓ | | |
+| Atalhos de teclado e botões na barra de tarefas | ✓ | | |
+| Comandos na Paleta do PowerToys | ✓ | | |
+| Notificação com bateria e modos | | ✓ | |
+| Widget e bloco rápido | | ✓ | |
+| Desenho próprio para tablet | | ✓ | |
 
 ## Como usar
+
+**No navegador, sem instalar nada**
+1. Conecte os fones pelo Bluetooth do computador, uma vez.
+2. Abra [Meus Buds no navegador](https://mathjonatha.github.io/meus-buds/) no Chrome ou no Edge do computador.
+3. Clique em **Escolher os fones** e selecione os Buds4 Pro na lista.
+
+Quer só conhecer? A página tem uma demonstração que funciona sem os fones.
 
 **No Windows 11**
 1. Conecte os fones pelo Bluetooth do Windows, uma vez.

@@ -1,11 +1,12 @@
 import { Vinculado } from '../vinculado.js';
 import { seguro } from '../../../nucleo/dom.js';
 import { chama } from '../../../nucleo/ponte.js';
+import { WEB } from '../../../nucleo/plataforma.js';
 import { ACOES, nomeDaAcao } from '../../../nucleo/textos.js';
 import { opcoesHtml } from '../menu/menu.js';
 import { grava } from '../atalho/atalho.js';
 
-const EXTRAS = [['abrir:', 'Abrir um programa…'], ['teclas:', 'Pressionar teclas…']];
+const EXTRAS = WEB ? [] : [['abrir:', 'Abrir um programa…'], ['teclas:', 'Pressionar teclas…']];
 
 class Acao extends Vinculado {
   monta() {

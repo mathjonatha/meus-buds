@@ -2,12 +2,8 @@ import { Vinculado } from '../vinculado.js';
 import { seguro } from '../../../nucleo/dom.js';
 import { configura } from '../../../nucleo/loja.js';
 import { escuta } from '../../../nucleo/ponte.js';
+import { combinacao } from '../../../nucleo/teclas.js';
 
-export function combinacao(e) {
-  const m = [e.ctrlKey && 'Ctrl', e.altKey && 'Alt', e.shiftKey && 'Shift', e.metaKey && 'Super'].filter(Boolean);
-  const t = /^Key(\w)$|^Digit(\d)$|^(F\d+)$/.exec(e.code), tecla = t ? t[1] ?? t[2] ?? t[3] : { Space: 'Space', ArrowUp: 'Up', ArrowDown: 'Down', ArrowLeft: 'Left', ArrowRight: 'Right' }[e.code];
-  return tecla && (m.length || t?.[3]) ? [...m, tecla].join('+') : '';
-}
 export function grava(botao, pronto) {
   botao.classList.add('grava');
   const antes = botao.textContent;

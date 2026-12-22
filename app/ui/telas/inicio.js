@@ -2,6 +2,7 @@ import { $ } from '../nucleo/dom.js';
 import { ouve } from '../nucleo/loja.js';
 import { age } from '../nucleo/ponte.js';
 import { notaDoLugar, ondeEsta } from '../sistema/componentes/rota/rota.js';
+import { AUSENTE_PROPRIO } from '../nucleo/plataforma.js';
 import { abreBusca } from './buscar.js';
 
 export const classe = 'inicio';
@@ -31,6 +32,7 @@ const AUSENTE = {
   nao_pareado: ['Pareie os fones primeiro', 'Com os fones no estojo aberto, segure o botão de trás por 3 segundos e adicione nas configurações do Windows.', [['abrir:ms-settings:bluetooth', 'Abrir configurações'], ['tentar', 'Procurar de novo']]],
   desconectado: ['Fones desconectados', 'Tire-os do estojo perto do computador.', [['conectar', 'Conectar agora']]],
   ocupado: ['Outro programa está usando os fones', 'Feche o GalaxyBudsClient ou o app da Samsung. O app tenta de novo sozinho.', [['tentar', 'Tentar agora']]],
+  ...AUSENTE_PROPRIO,
 };
 
 export function liga(el) {
@@ -43,7 +45,7 @@ export function liga(el) {
     const onde = ondeEsta(v), aqui = onde === 'Este computador', t = $('#trazer', el);
     $('#host', el).textContent = onde;
     $('#host-nota', el).textContent = notaDoLugar(v);
-    t.disabled = aqui || v.chamando;
+    t.disabled = aqui || v.chamando || onde === 'Nenhum' && v.situacao !== 'desconectado';
     t.textContent = v.chamando ? 'Conectando…' : aqui ? 'Já está aqui' : 'Trazer para cá';
     $('#perfil', el).textContent = v.perfil ?? 'Nenhum';
     $('#buscar', el).disabled = !v.fone.sincronizado;

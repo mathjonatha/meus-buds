@@ -1,4 +1,6 @@
-export const html = `
+import { AUTOMACAO_PROPRIA } from '../nucleo/plataforma.js';
+
+export const html = AUTOMACAO_PROPRIA ?? `
 <section><h1>Áudio entre aparelhos</h1><b4-rota></b4-rota>
   <b4-chave config="troca_automatica" titulo="Troca automática" descricao="Traz o áudio quando algo começa a tocar aqui, se você não estiver em chamada no outro aparelho"></b4-chave>
   <b4-chave config="chamar_ao_tocar" quando="config.troca_automatica" titulo="Chamar o fone mesmo desconectado" descricao="Ao dar play aqui, conecta o fone que está no celular. Nesse caso o app não sabe se há uma chamada nele"></b4-chave>

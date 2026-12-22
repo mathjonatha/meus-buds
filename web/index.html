@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark" data-cor="pessego">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Meus Buds</title>
+<meta name="description" content="Controle os Galaxy Buds4 Pro direto do navegador: bateria, ruído, equalizador, toques e mais.">
+<meta name="theme-color" content="#141617">
+<meta property="og:title" content="Meus Buds">
+<meta property="og:description" content="Galaxy Buds4 Pro completos, direto do navegador.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mathjonatha.github.io/meus-buds/">
+<meta property="og:image" content="https://raw.githubusercontent.com/mathjonatha/meus-buds/main/imagens/computador.png">
+<link rel="icon" href="icones/192.png">
+<link rel="apple-touch-icon" href="icones/192.png">
+<link rel="manifest" href="aplicativo.webmanifest">
+<script type="importmap">{"imports":{"/vendor/":"./vendor/"}}</script>
+<link rel="stylesheet" href="sistema/sistema.css">
+<link rel="stylesheet" href="telas/janela.css">
+<link rel="stylesheet" href="telas/telas.css">
+<link rel="stylesheet" href="web.css">
+</head>
+<body>
+<header class="barra">
+  <p class="fone"><b id="nome">Buds4 Pro</b><span id="situacao" role="status"></span></p>
+  <nav id="nav" aria-label="Seções">
+    <button data-ir="inicio">Início</button>
+    <button data-ir="som">Som</button>
+    <button data-ir="controles">Controles</button>
+    <button data-ir="automacao">Automação</button>
+  </nav>
+  <div class="cantos">
+    <button class="icone" id="flutuante" hidden aria-label="Abrir a janela flutuante"><svg viewBox="0 0 24 24"><rect x="3.500" y="5" width="17" height="14" rx="2"/><path d="M12 12.500h5.500v3.500H12z"/></svg></button>
+    <button class="icone" data-ir="ajustes" aria-label="Ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button>
+  </div>
+</header>
+<p class="demonstracao" hidden><span>Demonstração, sem fones de verdade</span><button class="elo">Sair</button></p>
+<main id="telas"></main>
+<noscript>O Meus Buds precisa do JavaScript ligado.</noscript>
+<script type="module" src="abre.js"></script>
+</body>
+</html>

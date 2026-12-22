@@ -1,11 +1,13 @@
 import { $, $$ } from '../nucleo/dom.js';
 import { ligaEnsino } from './ensino.js';
 import { ouve } from '../nucleo/loja.js';
+import { FORA_DAS_ACOES, NOTA_DOS_ATALHOS } from '../nucleo/plataforma.js';
+import { nomeDaAcao } from '../nucleo/textos.js';
 import { age, escuta } from '../nucleo/ponte.js';
 
 const toque = (campo, titulo, descricao, gesto) => `<b4-chave campo="${campo}" titulo="${titulo}" descricao="${descricao}" data-gesto="${gesto}"></b4-chave>`;
 const LEGENDAS = { 1: 'Aperte as laterais uma vez', 2: 'Aperte as laterais duas vezes', 3: 'Aperte as laterais três vezes', segura: 'Aperte as laterais e segure', desliza: 'Deslize o dedo pela lateral' };
-const ATALHOS = [['ruido', 'Alternar ruído'], ['modo:1', 'Ligar ANC'], ['modo:2', 'Ligar som ambiente'], ['trazer', 'Trazer áudio para cá'], ['microfone', 'Silenciar microfone'], ['ouvir', 'Ouvir pelo microfone'], ['eq', 'Próximo equalizador'], ['conversa', 'Detectar minha voz'], ['painel', 'Abrir painel rápido']];
+const ATALHOS = [['ruido', 'Alternar ruído'], ['modo:1', 'Ligar ANC'], ['modo:2', 'Ligar som ambiente'], ['trazer', 'Trazer áudio para cá'], ['microfone', 'Silenciar microfone'], ['ouvir', 'Ouvir pelo microfone'], ['eq', 'Próximo equalizador'], ['conversa', 'Detectar minha voz'], ['painel', 'Abrir painel rápido']].filter(([a]) => !FORA_DAS_ACOES.includes(a)).map(([a, t]) => [a, nomeDaAcao(a) || t]);
 
 export const html = `
 <div class="toques">
@@ -47,7 +49,7 @@ export const html = `
     <b4-acao config="bixby_acao" quando="bixby" titulo="Ação"></b4-acao>
   </section>
 </div>
-<section><h1>Atalhos do teclado</h1><div class="duas"><div>${ATALHOS.slice(0, 5).map(a => `<b4-atalho acao="${a[0]}" titulo="${a[1]}"></b4-atalho>`).join('')}</div><div>${ATALHOS.slice(5).map(a => `<b4-atalho acao="${a[0]}" titulo="${a[1]}"></b4-atalho>`).join('')}</div></div></section>`;
+<section><h1>Atalhos do teclado</h1>${NOTA_DOS_ATALHOS && `<p class="nota">${NOTA_DOS_ATALHOS}</p>`}<div class="duas"><div>${ATALHOS.slice(0, Math.ceil(ATALHOS.length / 2)).map(a => `<b4-atalho acao="${a[0]}" titulo="${a[1]}"></b4-atalho>`).join('')}</div><div>${ATALHOS.slice(Math.ceil(ATALHOS.length / 2)).map(a => `<b4-atalho acao="${a[0]}" titulo="${a[1]}"></b4-atalho>`).join('')}</div></div></section>`;
 
 export function liga(el) {
   const fone = $('b4-fone3d', el), legenda = $('figcaption', el), texto = $('#teste-texto', el), botao = $('#teste', el);

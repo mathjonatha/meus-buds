@@ -10,3 +10,4 @@
 *.pfx
 *.log
 __pycache__/
+/web/pronto/

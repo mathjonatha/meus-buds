@@ -1,0 +1,185 @@
+import { ligaAtalhos } from './atalhos.js';
+import * as avisos from './avisos.js';
+import { Cabeca } from './cabeca.js';
+import { Conexao } from './conexao.js';
+import { config, junta } from './config.js';
+import { Envio } from './envio.js';
+import { grava, le } from './guarda.js';
+import { anota } from './historico.js';
+import { comando, pede } from './nucleo.js';
+import { Ouvir } from './ouvir.js';
+import { Perfis } from './perfis.js';
+import { emite, erro } from './sinais.js';
+import { agora, cada } from './tempo.js';
+
+let fone = pede('estado'), original = le('original'), buscando = false, bandasEm = 0, abertoEm = 0, avisouBateria = false, pintando = false;
+const noOuvido = f => (f.lugar_e === 'no_ouvido') + (f.lugar_d === 'no_ouvido');
+const noEstojo = l => l === 'no_estojo' || l === 'estojo_fechado';
+const valor = chave => fone.ajustes[chave] ?? null;
+const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+export const visao = () => ({
+  situacao: conexao.situacao, nome: 'Galaxy Buds4 Pro', fone, perto: null, chamando: conexao.situacao === 'conectando', perfil: perfis.ativo, perfil_fixo: Boolean(perfis.ativo),
+  tocando: null, microfone_mudo: null, buscando, ouvindo: ouvir.ativa, troca_ocupada: false, tem_original: Boolean(original), config,
+});
+function mudou() {
+  if (pintando) return;
+  pintando = true;
+  queueMicrotask(() => { pintando = false; avisos.icone(fone); emite('visao', visao()); });
+}
+const envia = c => envio.poe(c);
+const manda = (nome, ...dados) => envia(comando(nome, ...dados));
+
+const envio = new Envio({
+  escreve: q => conexao.escreve(q),
+  enviado: p => emite('enviado', { chave: p.chave }),
+  venceu: p => { fone = pede('repoe', { chave: p.chave, valor: p.antes }); mudou(); erro(p.chave, 'O fone não respondeu. O ajuste voltou ao que era.'); },
+});
+const perfis = new Perfis(valor, (k, v) => ajusta(k, v));
+const ouvir = new Ouvir(() => mudou());
+const cabeca = new Cabeca({ envia, age: a => age(a), aviso: avisos.postura, mudou });
+const conexao = new Conexao({
+  mudou, chegou: b => pede('recebe', { bytes: [...b] }).forEach(recebe),
+  abriu: () => { abertoEm = agora(); },
+  caiu: () => { fone = pede('caiu'); envio.limpa(); cabeca.desligou(); perfis.desligou(); ouvir.desliga(); buscando = avisouBateria = false; mudou(); },
+});
+
+function guardaOriginal() {
+  if (original || !fone.sincronizado || envio.ocupado) return;
+  original = structuredClone(fone.ajustes);
+  grava('original', original);
+}
+export function ajusta(chave, v) {
+  if (!fone.sincronizado) return erro(chave, 'O fone não está conectado.');
+  guardaOriginal();
+  const antes = valor(chave);
+  let r;
+  try { r = pede('ajusta', { chave, valor: v }); } catch (e) { return erro(chave, e.message); }
+  fone = r.estado;
+  r.comandos.forEach(envia);
+  const u = r.comandos.at(-1);
+  if (u) envio.aguarda(chave, u, antes, valor(chave));
+  emite('enviando', { chave });
+  mudou();
+}
+export function usuario(chave, v) { perfis.usuarioMudou(chave); ajusta(chave, v); }
+
+function primeira() {
+  ['identifica', 'ler_eq', 'multiponto', 'diagnostico', 'estojo', 'serie', 'ciclos'].forEach(c => manda(c));
+  bandasEm = agora();
+  avisos.conectado(fone);
+}
+function reaplica() {
+  if (fone.ajustes.eq !== 7 || !fone.ajustes.eq_bandas || agora() - bandasEm < 700) return;
+  bandasEm = agora();
+  pede('ajusta', { chave: 'eq_bandas', valor: fone.ajustes.eq_bandas }).comandos.forEach(envia);
+}
+function confereBateria() {
+  const soltos = [[fone.bateria_e, fone.carregando_e, fone.lugar_e], [fone.bateria_d, fone.carregando_d, fone.lugar_d]].filter(([b, c, l]) => b != null && !c && !noEstojo(l)).map(([b]) => b);
+  if (!soltos.length) return;
+  const menor = Math.min(...soltos);
+  if (menor <= config.alerta_bateria && !avisouBateria) { avisouBateria = true; avisos.bateriaBaixa(fone); } else if (menor > config.alerta_bateria + 5) avisouBateria = false;
+}
+function recebe(n) {
+  if (n.tipo === 'cabeca') return cabeca.moveu(n.q);
+  const antes = fone;
+  fone = n.estado;
+  if (n.tipo === 'completo' && !antes.sincronizado) primeira();
+  if (n.tipo === 'bandas') guardaOriginal();
+  if (n.tipo === 'modo') reaplica();
+  if (n.tipo === 'busca_parou') buscando = false;
+  if (n.tipo === 'encaixe') { manda('encaixe', false); emite('encaixe', { e: n.e, d: n.d }); }
+  if (n.tipo === 'autoteste') emite('autoteste', { erros: n.erros });
+  if (n.tipo === 'acao') age(n.lado === 'e' ? config.segurar_e : config.segurar_d);
+  if (n.tipo === 'bixby') age(config.bixby_acao);
+  if (n.tipo === 'quente') emite('aviso', { texto: 'O fone está quente. Tire-o do ouvido por alguns minutos.' });
+  if (n.tipo === 'confirmado') {
+    const p = envio.confirma(n.id);
+    if (p && igual(valor(p.chave), p.posto)) emite('confirmado', { chave: p.chave });
+    else if (p) erro(p.chave, p.chave === 'modo' ? 'O controle de ruído só liga com os fones no ouvido.' : 'O fone não aceitou este ajuste agora.');
+    if (n.id === 0x78 && antes.ajustes.modo !== fone.ajustes.modo) reaplica();
+  }
+  if (antes.bateria_e !== fone.bateria_e || antes.bateria_d !== fone.bateria_d) confereBateria();
+  if (antes.multiponto?.aqui && fone.multiponto && !fone.multiponto.aqui) ouvir.desliga();
+  mudou();
+}
+
+function busca(lado) {
+  if (!fone.sincronizado) return erro('busca', 'O fone não está conectado.');
+  if (noOuvido(fone) || [fone.lugar_e, fone.lugar_d].includes('desconhecido')) return erro('busca', 'Tire os fones do ouvido antes de tocar.');
+  manda('busca'); manda('mudo', lado === 'd', lado === 'e');
+  buscando = true; mudou();
+}
+function paraBusca() { manda('para_busca'); buscando = false; mudou(); }
+
+async function ouve(quer) {
+  if (quer && !fone.sincronizado) return erro('ouvir', 'O fone não está conectado.');
+  try { if (quer) await ouvir.liga(); else ouvir.desliga(); } catch (e) { erro('ouvir', e.message); }
+  mudou();
+}
+const inverte = chave => { if (typeof valor(chave) === 'boolean') usuario(chave, !valor(chave)); };
+const ACOES = {
+  nada() {},
+  ruido: () => usuario('modo', (fone.ajustes.modo + 1) % 4),
+  modo: n => usuario('modo', +n),
+  conversa: () => inverte('conversa'),
+  eq: () => usuario('eq', [0, 1, 2, 3, 4, 5].find(n => n > fone.ajustes.eq) ?? 0),
+  ouvir: q => ouve(q ? q === 'sim' : !ouvir.ativa),
+  trazer: () => fone.sincronizado ? manda('traz_audio') : conexao.pede(),
+  conectar: () => conexao.pede(), tentar: () => conexao.pede(), desconectar: () => conexao.solta(),
+  esquecer_fone: () => conexao.esquece(),
+  pareamento: () => manda('pareamento'),
+  buscar: busca, parar_busca: paraBusca,
+  encaixe: () => manda('encaixe', true), parar_encaixe: () => manda('encaixe', false),
+  autoteste: () => manda('autoteste'),
+  informacoes: () => { if (fone.sincronizado) ['sku', 'serie', 'estojo', 'ciclos', 'tipo_bateria', 'diagnostico'].forEach(c => manda(c)); },
+  testar_cabeca: () => cabeca.testa(),
+  ensinar: q => cabeca.ensina(q === 'sim', noOuvido(fone) > 0),
+  esquecer_movimentos: () => { junta({ eixo_sim: null, eixo_nao: null }); cabeca.prepara(); mudou(); },
+  centralizar: () => cabeca.centraliza(),
+  perfil: nome => { if (!fone.sincronizado) return erro('perfil', 'O fone não está conectado.'); perfis.troca(nome || null); mudou(); },
+  abrir: alvo => { if (alvo.startsWith('https://')) open(alvo, '_blank', 'noopener'); },
+  painel: async () => { const { alterna } = await import('./flutuante.js'); alterna(age); },
+  janela: () => window.focus(),
+};
+export function age(acao) {
+  const [nome, ...resto] = acao.split(':'), f = ACOES[nome];
+  if (!f) return erro('acao', 'Esta ação não existe na versão do navegador.');
+  return f(resto.join(':'));
+}
+export function configura(partes) {
+  const mic = config.escuta_microfone;
+  try { junta(partes); } catch (e) { return erro('config', e.message); }
+  if ('escuta_volume' in partes) ouvir.volume();
+  if (ouvir.ativa && mic !== config.escuta_microfone) { ouvir.desliga(); ouve(true); }
+  mudou();
+}
+export function desfazTudo() {
+  if (!fone.sincronizado) return erro('desfazer', 'O fone não está conectado.');
+  if (!original) return erro('desfazer', 'Ainda não há uma configuração original guardada.');
+  perfis.desligou();
+  const r = pede('desfaz', { original });
+  fone = r.estado;
+  r.comandos.forEach(envia);
+  emite('aviso', { texto: 'Configuração original enviada ao fone.' });
+  mudou();
+}
+export function fabrica(texto) {
+  if (!fone.sincronizado) return erro('fabrica', 'O fone não está conectado.');
+  if (noOuvido(fone)) return erro('fabrica', 'Tire os fones do ouvido antes de restaurar.');
+  let c;
+  try { c = comando('fabrica', texto); } catch (e) { return erro('fabrica', e.message); }
+  envio.limpa(); envia(c);
+  emite('aviso', { texto: 'Restauração enviada. O fone vai desconectar; pareie de novo nas configurações do sistema.' });
+}
+
+cada(1000, () => {
+  cabeca.tique(fone, noOuvido(fone) > 0);
+  if (buscando && noOuvido(fone)) { paraBusca(); erro('busca', 'Um fone voltou ao ouvido. O som foi interrompido.'); }
+  if (abertoEm && agora() - abertoEm > 8000) guardaOriginal();
+  anota(fone);
+});
+ligaAtalhos(age);
+navigator.serviceWorker?.addEventListener('message', e => { if (e.data?.acao) age(e.data.acao); });
+window.launchQueue?.setConsumer(p => { const a = p.targetURL && new URL(p.targetURL).searchParams.get('acao'); if (a) age(a); });
+conexao.comeca();

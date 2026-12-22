@@ -1,0 +1,17 @@
+html,body{height:100dvh}
+.demonstracao{position:relative;z-index:3;flex:none;display:flex;justify-content:center;align-items:center;gap:14px;margin:0;padding:7px 16px;background:var(--toque);font-size:var(--t-nota);color:var(--apagado)}
+.demonstracao[hidden]{display:none}
+.ausente .acoes{flex-wrap:wrap;justify-content:center}
+.so-no-app[hidden]{display:none}
+@media(display-mode:window-controls-overlay){
+  .barra{height:env(titlebar-area-height,56px);padding-left:calc(env(titlebar-area-x,0px) + 22px);padding-right:calc(100vw - env(titlebar-area-x,0px) - env(titlebar-area-width,100vw) + 10px);-webkit-app-region:drag;app-region:drag}
+  .barra button{-webkit-app-region:no-drag;app-region:no-drag}
+}
+@media(max-width:860px){
+  #telas{overflow-y:auto}
+  .inicio{height:auto;min-height:100%}
+  .palco{min-height:420px}
+  .palco:has(.ausente:not([hidden])){grid-template-rows:230px auto}
+  .palco:has(.ausente:not([hidden])) .comando{display:none}
+  .palco .ausente:not([hidden]){position:relative!important;grid-column:1/-1;padding-top:6px;background:none}
+}

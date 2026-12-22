@@ -1,9 +1,10 @@
 import { Vinculado } from '../vinculado.js';
 import { age } from '../../../nucleo/ponte.js';
 
+const SEM_FONE = ['desconectado', 'nao_pareado', 'sem_bluetooth', 'sem_suporte', 'outra_aba'];
 export function ondeEsta(v) {
   const m = v.fone.multiponto;
-  if (v.situacao === 'desconectado') return v.perto?.em_uso ? 'Outro aparelho' : 'Nenhum';
+  if (SEM_FONE.includes(v.situacao)) return v.perto?.em_uso ? 'Outro aparelho' : 'Nenhum';
   return !m || m.aqui ? 'Este computador' : 'Outro aparelho';
 }
 export function notaDoLugar(v) {

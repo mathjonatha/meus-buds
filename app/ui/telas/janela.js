@@ -5,6 +5,7 @@ import { recado } from '../sistema/componentes/recado/recado.js';
 import { $, $$, calmo } from '../nucleo/dom.js';
 import { ouve, ouveEnvio } from '../nucleo/loja.js';
 import { escuta, janela } from '../nucleo/ponte.js';
+import { SITUACOES_PROPRIAS } from '../nucleo/plataforma.js';
 import * as inicio from './inicio.js';
 import * as som from './som.js';
 import * as controles from './controles.js';
@@ -35,7 +36,7 @@ document.addEventListener('click', e => {
   if (b?.dataset.janela) janela(b.dataset.janela);
 });
 
-const SITUACOES = { procurando: 'Procurando…', sem_bluetooth: 'Bluetooth desligado', nao_pareado: 'Não pareado', desconectado: 'Desconectado', conectando: 'Conectando…', ocupado: 'Em uso por outro app', conectado: 'Conectado' };
+const SITUACOES = { procurando: 'Procurando…', sem_bluetooth: 'Bluetooth desligado', nao_pareado: 'Não pareado', desconectado: 'Desconectado', conectando: 'Conectando…', ocupado: 'Em uso por outro app', conectado: 'Conectado', ...SITUACOES_PROPRIAS };
 const sit = $('#situacao');
 let tempo, normal = '';
 ouve(v => { $('#nome').textContent = v.nome.replace(/^Galaxy /, ''); normal = SITUACOES[v.situacao]; if (!sit.className) sit.textContent = normal; });

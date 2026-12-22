@@ -57,6 +57,8 @@ Ao trocar, o modo novo se espalha a partir dos fones em 1,25 s. Atrás dos núme
 
 **Projeto.** No fim dos Ajustes, o símbolo do GitHub leva à página do projeto: embaixo da lista de seções no Windows, e como última faixa da tela no Android.
 
+**No navegador.** Mesmas telas e componentes do Windows. Some o que o navegador não faz, em vez de aparecer desligado. Sem fone, o primeiro botão é sempre o próximo passo possível. A janela flutuante mostra só bateria e modos.
+
 **Cara de aplicativo.** Na versão do Windows não há menu do botão direito, texto selecionável nem atalhos do navegador. Só os campos de digitar aceitam seleção.
 
 **Movimento**

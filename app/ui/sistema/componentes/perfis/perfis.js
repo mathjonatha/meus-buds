@@ -2,6 +2,7 @@ import { Vinculado } from '../vinculado.js';
 import { $, $$, seguro } from '../../../nucleo/dom.js';
 import { configura } from '../../../nucleo/loja.js';
 import { age, chama } from '../../../nucleo/ponte.js';
+import { WEB } from '../../../nucleo/plataforma.js';
 import { EQ, LISTAS, MODOS, nomeDe } from '../../../nucleo/textos.js';
 import { opcoesHtml } from '../menu/menu.js';
 
@@ -18,12 +19,13 @@ const le = s => s === '' ? undefined : JSON.parse(s);
 
 function resumo(p) {
   const a = p.ajustes, partes = [a.modo != null && nomeDe(MODOS, a.modo), a.eq != null && `equalizador ${nomeDe(EQ, a.eq)}`, a.conversa != null && `detectar voz ${a.conversa ? 'ligado' : 'desligado'}`, a.propria_voz && 'ouvir minha voz', a.baixa_latencia && 'baixa latência'].filter(Boolean);
-  return `${p.programas.map(semExe).join(', ') || 'Nenhum programa'}: ${partes.join(', ') || 'nada muda'}`;
+  const texto = partes.join(', ') || 'nada muda';
+  return WEB ? texto[0].toUpperCase() + texto.slice(1) : `${p.programas.map(semExe).join(', ') || 'Nenhum programa'}: ${texto}`;
 }
 
 class Perfis extends Vinculado {
   monta() {
-    this.innerHTML = `<div class="topo"><h1>Perfis por aplicativo</h1><button type="button" class="botao novo"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Novo perfil</button></div><div class="lista"></div><dialog></dialog>`;
+    this.innerHTML = `<div class="topo"><h1>${WEB ? 'Perfis' : 'Perfis por aplicativo'}</h1><button type="button" class="botao novo"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Novo perfil</button></div><div class="lista"></div><dialog></dialog>`;
     [this.lista, this.dialogo] = ['.lista', 'dialog'].map(s => $(s, this));
     $('.novo', this).onclick = () => this.edita(-1);
     this.lista.onclick = e => {
@@ -39,16 +41,16 @@ class Perfis extends Vinculado {
     const chave = JSON.stringify(this.perfis) + v.perfil + v.perfil_fixo + v.fone.sincronizado;
     if (chave === this.antes) return;
     this.antes = chave;
-    this.lista.innerHTML = this.perfis.map((p, i) => `<div class="perfil"><button type="button" class="elo" data-edita="${i}">${seguro(p.nome)}</button><p>${seguro(resumo(p))}</p><button type="button" class="elo" data-usa="${i}" ${!v.fone.sincronizado || (v.perfil === p.nome && !v.perfil_fixo) ? 'disabled' : ''}>${v.perfil !== p.nome ? 'Usar agora' : v.perfil_fixo ? 'Parar de usar' : 'Em uso'}</button><input type="checkbox" role="switch" class="chave" data-liga="${i}" aria-label="Ativar sozinho o perfil ${seguro(p.nome)}" ${p.ativo ? 'checked' : ''}></div>`).join('') || '<p class="nota">Nenhum perfil. Crie um para mudar o som conforme o programa.</p>';
+    this.lista.innerHTML = this.perfis.map((p, i) => `<div class="perfil"><button type="button" class="elo" data-edita="${i}">${seguro(p.nome)}</button><p>${seguro(resumo(p))}</p><button type="button" class="elo" data-usa="${i}" ${!v.fone.sincronizado || (v.perfil === p.nome && !v.perfil_fixo) ? 'disabled' : ''}>${v.perfil !== p.nome ? 'Usar agora' : v.perfil_fixo ? 'Parar de usar' : 'Em uso'}</button>${WEB ? '' : `<input type="checkbox" role="switch" class="chave" data-liga="${i}" aria-label="Ativar sozinho o perfil ${seguro(p.nome)}" ${p.ativo ? 'checked' : ''}>`}</div>`).join('') || '<p class="nota">Nenhum perfil. Crie um para mudar vários ajustes de uma vez.</p>';
   }
   async edita(i) {
     const p = structuredClone(this.perfis[i] ?? { nome: '', programas: [], quando: 'na_frente', ativo: true, ajustes: {} }), d = this.dialogo;
     const abertos = await chama('programas');
     d.innerHTML = `<h1>${i < 0 ? 'Novo perfil' : 'Editar perfil'}</h1><form method="dialog">
       <div class="linha"><label class="rotulo" for="p-nome">Nome</label><input type="text" id="p-nome" maxlength="24" required style="width:220px"></div>
-      <div class="linha"><span class="rotulo">Programas</span><div class="fichas"></div></div>
+      <div class="so-no-app" ${WEB ? 'hidden' : ''}><div class="linha"><span class="rotulo">Programas</span><div class="fichas"></div></div>
       <div class="linha"><span class="rotulo"></span><select id="p-mais" aria-label="Adicionar programa">${opcoesHtml([['', 'Adicionar programa…'], ...abertos.map(a => [a.exe, `${semExe(a.exe)} (${a.titulo.slice(0, 34)})`]), ['?', 'Escolher no computador…']])}</select></div>
-      <div class="linha"><span class="rotulo">Vale quando o programa</span><select id="p-quando" aria-label="Quando">${opcoesHtml(LISTAS.quando)}</select></div>
+      <div class="linha"><span class="rotulo">Vale quando o programa</span><select id="p-quando" aria-label="Quando">${opcoesHtml(LISTAS.quando)}</select></div></div>
       ${CAMPOS.map(([c, t, o]) => `<div class="linha"><span class="rotulo">${t}</span><select data-c="${c}" aria-label="${t}">${opcoesHtml(o)}</select></div>`).join('')}
       <div class="fim">${i < 0 ? '' : '<button type="button" class="elo apaga">Apagar perfil</button>'}<button type="button" class="botao cancela">Cancelar</button><button class="botao cheio">Salvar</button></div></form>`;
     const nome = $('#p-nome', d), mais = $('#p-mais', d), quando = $('#p-quando', d), fichas = $('.fichas', d);

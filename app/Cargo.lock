@@ -263,6 +263,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "b4-web"
+version = "0.1.2"
+dependencies = [
+ "b4-protocolo",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "b4-windows"
 version = "0.1.2"
 dependencies = [

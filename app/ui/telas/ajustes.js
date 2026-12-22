@@ -1,6 +1,7 @@
 import { $, $$, calmo } from '../nucleo/dom.js';
 import { atual, configura, ouve } from '../nucleo/loja.js';
 import { age, chama, escuta } from '../nucleo/ponte.js';
+import { LIGA_PROPRIA, ORDEM_DAS_SECOES, SECOES_PROPRIAS, WEB } from '../nucleo/plataforma.js';
 import { abreFabrica } from './fabrica.js';
 
 export const classe = 'ajustes';
@@ -55,16 +56,18 @@ const SECOES = {
     <div class="linha"><span class="rotulo">Apagar tudo no fone<small>Ajustes, nome e aparelhos pareados. Será preciso parear de novo em cada aparelho</small></span><button class="botao perigo" id="fabrica">Restaurar</button></div></section></section>`],
 };
 
-export const html = `<aside>${Object.entries(SECOES).map(([k, [t]]) => `<button data-secao="${k}">${t}</button>`).join('')}<button class="projeto" aria-label="Projeto de código aberto. Abrir a página no GitHub"><svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span>Código aberto<small>Ver no GitHub</small></span></button></aside><div></div>`;
+Object.assign(SECOES, SECOES_PROPRIAS);
 
-const CORES = [['pessego', 'Pêssego', '#f4ad88'], ['gelo', 'Gelo', '#a5dbee'], ['rosa', 'Rosa', '#f7a8c2'], ['aco', 'Aço', '#aeb5b8'], ['windows', 'Cor do Windows', '']];
+export const html = `<aside>${(ORDEM_DAS_SECOES ?? Object.keys(SECOES)).map(k => [k, SECOES[k]]).map(([k, [t]]) => `<button data-secao="${k}">${t}</button>`).join('')}<button class="projeto" aria-label="Projeto de código aberto. Abrir a página no GitHub"><svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span>Código aberto<small>Ver no GitHub</small></span></button></aside><div></div>`;
+
+const CORES = [['pessego', 'Pêssego', '#f4ad88'], ['gelo', 'Gelo', '#a5dbee'], ['rosa', 'Rosa', '#f7a8c2'], ['aco', 'Aço', '#aeb5b8'], ['windows', 'Cor do Windows', '']].filter(([k]) => !WEB || k !== 'windows');
 const INFOS = [['firmware_e', 'Firmware esquerdo'], ['firmware_d', 'Firmware direito'], ['hardware', 'Hardware'], ['estojo_versao', 'Versão do estojo'], ['serie_e', 'Série esquerdo'], ['serie_d', 'Série direito'], ['estojo_serie', 'Série do estojo'], ['sku_e', 'SKU'], ['ciclos_e', 'Ciclos de carga esquerdo'], ['ciclos_d', 'Ciclos de carga direito'], ['temperatura_e', 'Temperatura esquerdo', '°C'], ['temperatura_d', 'Temperatura direito', '°C'], ['tensao_e', 'Tensão esquerdo', 'V'], ['tensao_d', 'Tensão direito', 'V'], ['versao_voz', 'Pacote de voz']];
 
 const LIGA = {
   aparencia(el) {
     const c = $('.cores', el);
     c.innerHTML = CORES.map(([k, t, x]) => `<button role="radio" data-cor="${k}" aria-label="${t}" title="${t}" style="--c:${x}"></button>`).join('');
-    chama('cor_do_windows', { escuro: true }).then(x => c.lastChild.style.setProperty('--c', x ?? '#888'));
+    if (!WEB) chama('cor_do_windows', { escuro: true }).then(x => c.lastChild.style.setProperty('--c', x ?? '#888'));
     c.onclick = e => { const k = e.target.dataset.cor; if (k) configura({ cor: k }); };
     return ouve(v => $$('button', c).forEach(b => b.setAttribute('aria-checked', b.dataset.cor === v.config.cor)));
   },
@@ -121,6 +124,8 @@ const LIGA = {
     return ouve(v => { d.disabled = !v.fone.sincronizado || !v.tem_original; f.disabled = !v.fone.sincronizado; if (!v.tem_original) $('#r-original', el).textContent = 'A configuração original será guardada na próxima conexão'; });
   },
 };
+
+Object.assign(LIGA, LIGA_PROPRIA);
 
 const PROJETO = 'https://github.com/mathjonatha/meus-buds';
 

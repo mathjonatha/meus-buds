@@ -1,6 +1,7 @@
 import { Vinculado } from '../vinculado.js';
 import { configura } from '../../../nucleo/loja.js';
 import { age, chama } from '../../../nucleo/ponte.js';
+import { PADRAO_DO_MICROFONE } from '../../../nucleo/plataforma.js';
 import { opcoesHtml } from '../menu/menu.js';
 
 class Escuta extends Vinculado {
@@ -18,7 +19,7 @@ class Escuta extends Vinculado {
 
   async procura() {
     const achados = await chama('microfones') ?? [];
-    this.lista.innerHTML = opcoesHtml([['', 'Padrão do Windows'], ...achados.map(m => [m.id, m.nome])]);
+    this.lista.innerHTML = opcoesHtml([['', PADRAO_DO_MICROFONE], ...achados.map(m => [m.id, m.nome])]);
     this.escolhe();
   }
   escolhe() {
