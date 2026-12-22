@@ -1,0 +1,6 @@
+b4-ciclo .fichas{display:flex;flex-wrap:wrap;gap:6px}
+b4-ciclo button{padding:6px 12px;border-radius:var(--r-p);background:var(--toque);color:var(--apagado);transition:background var(--rapido),color var(--rapido)}
+b4-ciclo button:hover{color:var(--tinta)}
+b4-ciclo button:active{transform:scale(.96)}
+b4-ciclo [aria-pressed=true]{background:var(--cor);color:var(--sobre-cor);font-weight:600}
+@container (max-width:420px){b4-ciclo .linha{flex-wrap:wrap;gap:8px 14px;padding:10px 0}b4-ciclo .linha>.rotulo{flex:1 0 100%}}

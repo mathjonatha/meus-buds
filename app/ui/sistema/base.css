@@ -1,0 +1,75 @@
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;color:var(--tinta);background:var(--fundo);font:var(--t-texto)/1.45 var(--fonte);overflow:hidden;user-select:none;cursor:default}
+h1,h2,p,figure,dl,dd,ul{margin:0;padding:0}
+h1{font:600 var(--t-titulo)/1.2 var(--fonte-titulo)}
+h2{font-size:var(--t-nota);font-weight:400;color:var(--apagado)}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+button:disabled{cursor:default}
+svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:2px solid var(--cor);outline-offset:2px}
+b4-segmento,b4-nivel,b4-chave,b4-menu,b4-bateria,b4-equalizador,b4-campo,b4-fone3d,b4-grafico,b4-atalho,b4-rota,b4-acao,b4-ciclo,b4-perfis{display:block}
+
+.so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.apagado{color:var(--apagado)}
+.nota{font-size:var(--t-nota);color:var(--apagado)}
+.valor{font-size:var(--t-valor);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.botao{display:inline-flex;gap:8px;align-items:center;justify-content:center;min-height:38px;padding:0 16px;border-radius:10px;background:var(--toque);transition:filter var(--rapido),transform var(--rapido)}
+.botao:hover:enabled{filter:brightness(1.08)}
+.botao:active:enabled{transform:scale(.97)}
+.botao:disabled{color:var(--apagado)}
+.botao svg{width:16px;height:16px}
+.botao.cheio:enabled{background:var(--cor);color:var(--sobre-cor);font-weight:600}
+.botao.perigo:enabled{background:var(--alerta);color:var(--fundo);font-weight:600}
+.elo{color:var(--cor);padding:3px 0;text-align:left}
+.elo:hover:enabled{text-decoration:underline;text-underline-offset:3px}
+.elo:disabled{color:var(--apagado)}
+.icone{width:40px;height:36px;display:grid;place-items:center;border-radius:var(--r-p);transition:background var(--rapido)}
+.icone:hover,.icone[aria-current]{background:var(--toque)}
+.icone svg{width:20px;height:20px;transition:transform var(--rapido)}
+.icone:active svg{transform:scale(.88)}
+
+.linha{display:flex;align-items:center;gap:14px;min-height:52px;padding:7px 0;border-top:1px solid var(--fio)}
+.linha:first-child,.sem-fio>.linha,.sem-fio{border-top:0}
+.linha>.rotulo{flex:1}
+.linha small{display:block;text-wrap:pretty;font-size:var(--t-nota);color:var(--apagado)}
+section>h1{margin-bottom:14px}
+.topo{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:14px}
+.topo h1{margin:0}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:34px 56px;align-items:start}
+.duas>*{container-type:inline-size}
+.acoes{display:flex;flex-wrap:wrap;gap:8px}
+
+input[type=text]{height:42px;width:100%;padding:0 12px;border:1px solid var(--fio);border-radius:9px;background:var(--fundo);user-select:text}
+
+[data-envio=enviando] .rotulo{opacity:.65}
+[data-envio=confirmado] .rotulo::after,[data-envio=enviado] .rotulo::after{content:"✓";margin-left:8px;color:var(--cor);animation:surge var(--normal) var(--mola)}
+[data-envio=falhou]{animation:treme .36s}
+.indisponivel{opacity:.45;pointer-events:none}
+
+[quando]{interpolate-size:allow-keywords;overflow:clip;overflow-clip-margin:14px}
+[quando][hidden]{height:0;opacity:0}
+.assentada [quando]{transition:height var(--normal) var(--sai),opacity var(--normal) var(--sai),display var(--normal) allow-discrete}
+@starting-style{.assentada [quando]{height:0;opacity:0}}
+.pilha{display:grid}
+.pilha>*{grid-area:1/1}
+.pilha>[quando][hidden]{height:auto}
+@starting-style{.assentada .pilha>[quando]{height:auto;opacity:0}}
+
+dialog{width:min(480px,calc(100% - 32px));max-height:calc(100% - 40px);overflow:auto;border:0;border-radius:var(--r-g);padding:26px;background:var(--alto);color:var(--tinta);box-shadow:var(--sombra)}
+dialog::backdrop{background:var(--veu)}
+dialog[open]{animation:abre var(--normal) var(--sai)}
+dialog .fim{display:flex;gap:8px;justify-content:flex-end;margin-top:22px}
+dialog p{margin:10px 0}
+
+@keyframes surge{from{opacity:0;transform:scale(.4)}}
+@keyframes treme{25%{transform:translateX(-5px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}
+@keyframes abre{from{opacity:0;transform:translateY(20px) scale(.97)}}
+
+@media(max-width:860px){.duas{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){
+  *,::before,::after,::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}

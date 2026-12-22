@@ -1,0 +1,44 @@
+use crate::config::Config;
+use b4_protocolo::Ajustes;
+use b4_windows::letreiro::{self, Cores, Letreiro};
+use b4_windows::sistema::{cor_do_windows, em_primeiro_plano, nao_incomodar, windows_claro};
+
+fn destaque(cor: &str, claro: bool) -> String {
+    let (c, e) = match cor {
+        "gelo" => ("#1f6f8b", "#a5dbee"),
+        "rosa" => ("#ab3a62", "#f7a8c2"),
+        "aco" => ("#2b3032", "#e4e8e9"),
+        "windows" => return cor_do_windows(!claro).unwrap_or_else(|| "#888888".into()),
+        _ => ("#b4552a", "#f4ad88"),
+    };
+    if claro { c } else { e }.into()
+}
+
+pub fn cores(c: &Config) -> Cores {
+    let claro = match c.tema.as_str() {
+        "light" => true,
+        "dark" => false,
+        _ => windows_claro(),
+    };
+    let [fundo, fio, tinta, apagado] =
+        if claro { ["#ffffff", "#d3d8d9", "#16191a", "#596063"] } else { ["#1f2224", "#2c3032", "#f1f3f3", "#9ba3a6"] }.map(String::from);
+    Cores { fundo, fio, tinta, apagado, destaque: destaque(&c.cor, claro) }
+}
+
+pub fn textos(a: &Ajustes) -> (&'static str, String) {
+    let de_cinco = |nome: &str, n: u8| format!("{nome} {} de 5", n + 1);
+    match a.modo {
+        1 => ("ANC", de_cinco("Intensidade", a.nivel_anc)),
+        2 => ("Som ambiente", de_cinco("Volume", a.volume_ambiente)),
+        3 => ("Adaptativo", a.nivel_adaptativo.map_or(String::new(), |n| de_cinco("Resposta", n))),
+        _ => ("Desligado", "Sem controle de ruído".into()),
+    }
+}
+
+pub fn mostra(antes: u8, a: &Ajustes, c: &Config) {
+    if nao_incomodar() || em_primeiro_plano().as_deref() == Some("meus-buds.exe") {
+        return;
+    }
+    let (titulo, detalhe) = textos(a);
+    letreiro::mostra(Letreiro { titulo: titulo.into(), detalhe, modo: a.modo, antes, cores: cores(c) });
+}

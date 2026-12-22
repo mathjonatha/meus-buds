@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark" data-cor="pessego">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meus Buds</title>
+<link rel="stylesheet" href="sistema/sistema.css">
+<link rel="stylesheet" href="telas/janela.css">
+<link rel="stylesheet" href="telas/telas.css">
+</head>
+<body>
+<header class="barra" data-tauri-drag-region>
+  <p class="fone" data-tauri-drag-region><b id="nome">Buds4 Pro</b><span id="situacao" role="status"></span></p>
+  <nav id="nav" aria-label="Seções">
+    <button data-ir="inicio">Início</button>
+    <button data-ir="som">Som</button>
+    <button data-ir="controles">Controles</button>
+    <button data-ir="automacao">Automação</button>
+  </nav>
+  <div class="cantos">
+    <button class="icone" data-ir="ajustes" aria-label="Ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button>
+    <button class="icone" data-janela="minimizar" aria-label="Minimizar"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
+    <button class="icone" data-janela="maximizar" aria-label="Maximizar"><svg viewBox="0 0 24 24"><rect x="6.500" y="6.500" width="11" height="11" rx="1.500"/></svg></button>
+    <button class="icone sair" data-janela="fechar" aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="m6.500 6.500 11 11M17.500 6.500l-11 11"/></svg></button>
+  </div>
+</header>
+<main id="telas"></main>
+<script type="module" src="telas/janela.js"></script>
+</body>
+</html>

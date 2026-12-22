@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="trazer" android:icon="@drawable/ic_troca_cor" android:shortcutShortLabel="@string/atalho_trazer">
+        <intent android:action="br.meusbuds.ATALHO" android:data="meusbuds:Trazer" android:targetPackage="br.meusbuds" android:targetClass="br.meusbuds.Atalho" />
+    </shortcut>
+    <shortcut android:shortcutId="anc" android:icon="@drawable/ic_fone_cor" android:shortcutShortLabel="@string/atalho_anc">
+        <intent android:action="br.meusbuds.ATALHO" android:data="meusbuds:Anc" android:targetPackage="br.meusbuds" android:targetClass="br.meusbuds.Atalho" />
+    </shortcut>
+    <shortcut android:shortcutId="ambiente" android:icon="@drawable/ic_som_cor" android:shortcutShortLabel="@string/atalho_ambiente">
+        <intent android:action="br.meusbuds.ATALHO" android:data="meusbuds:Ambiente" android:targetPackage="br.meusbuds" android:targetClass="br.meusbuds.Atalho" />
+    </shortcut>
+</shortcuts>

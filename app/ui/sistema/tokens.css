@@ -1,0 +1,31 @@
+:root{
+  color-scheme:dark light;
+  --fundo:light-dark(#eef0f0,#141617);
+  --alto:light-dark(#ffffff,#1f2224);
+  --toque:light-dark(#dfe3e4,#2b2f31);
+  --fio:light-dark(#d3d8d9,#2c3032);
+  --tinta:light-dark(#16191a,#f1f3f3);
+  --apagado:light-dark(#596063,#9ba3a6);
+  --alerta:light-dark(#b3261e,#ff8a75);
+  --cor:light-dark(#b4552a,#f4ad88);
+  --sobre-cor:light-dark(#ffffff,#2a1408);
+  --aco:linear-gradient(90deg,#6f7578,#c3c8ca 45%,#8a9093);
+  --r-p:8px;--r-m:12px;--r-g:14px;
+  --fonte:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  --fonte-titulo:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;
+  --t-nota:13px;--t-texto:15px;--t-valor:17px;--t-titulo:20px;--t-numero:52px;
+  --mola:cubic-bezier(.3,1.35,.5,1);
+  --sai:cubic-bezier(.2,.8,.2,1);
+  --rapido:.15s;--normal:.3s;--lento:.5s;
+  --sombra:0 0 0 1px var(--fio),0 14px 34px #0007;
+  --sombra-p:0 1px 5px #0006;
+  --veu:#0008;
+  --brilho:#fff9;
+  --fechar:#c42b1c;--sobre-fechar:#fff;
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+:root[data-cor=gelo]{--cor:light-dark(#1f6f8b,#a5dbee);--sobre-cor:light-dark(#fff,#06222c)}
+:root[data-cor=rosa]{--cor:light-dark(#ab3a62,#f7a8c2);--sobre-cor:light-dark(#fff,#330d1b)}
+:root[data-cor=aco]{--cor:light-dark(#2b3032,#e4e8e9);--sobre-cor:light-dark(#fff,#16191a)}
+:root[data-cor=windows]{--sobre-cor:light-dark(#fff,#101213)}

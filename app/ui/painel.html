@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark" data-cor="pessego">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel rápido</title>
+<link rel="stylesheet" href="sistema/sistema.css">
+<link rel="stylesheet" href="telas/painel.css">
+</head>
+<body>
+<main class="folha">
+  <header>
+    <img id="foto" alt="">
+    <p><b id="nome">Buds4 Pro</b><span id="host"></span></p>
+    <button class="icone" id="ajustes" aria-label="Abrir os ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button>
+  </header>
+  <div class="baterias"><b4-bateria pequena lado="e"></b4-bateria><b4-bateria pequena lado="c"></b4-bateria><b4-bateria pequena lado="d"></b4-bateria></div>
+  <b4-segmento campo="modo" opcoes="modos" grande aria-label="Modo de ruído"></b4-segmento>
+  <div class="niveis pilha">
+    <b4-nivel solto campo="nivel_anc" quando="modo=1" titulo="Intensidade"></b4-nivel>
+    <b4-nivel solto campo="volume_ambiente" quando="modo=2" titulo="Volume"></b4-nivel>
+    <b4-nivel solto campo="nivel_adaptativo" quando="modo=3" titulo="Resposta"></b4-nivel>
+    <p class="nota" id="sem-ruido">Sem controle de ruído</p>
+  </div>
+  <div class="grupo">
+    <div class="linha"><span class="rotulo">Perfil</span><select id="perfil" aria-label="Perfil"></select></div>
+    <b4-menu campo="eq" opcoes="eq" titulo="Equalizador"></b4-menu>
+    <div class="linha midia"><p class="rotulo" id="faixa"></p>
+      <button class="icone" data-acao="anterior" aria-label="Faixa anterior"><svg viewBox="0 0 24 24"><path d="M18 6 9 12l9 6zM6 6v12"/></svg></button>
+      <button class="icone" data-acao="tocar" aria-label="Tocar ou pausar"><svg viewBox="0 0 24 24"><path id="toca"/></svg></button>
+      <button class="icone" data-acao="proxima" aria-label="Próxima faixa"><svg viewBox="0 0 24 24"><path d="m6 6 9 6-9 6zM18 6v12"/></svg></button>
+      <button class="icone" data-acao="microfone" id="mic" aria-label="Silenciar microfone" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21"/><path class="corte" d="m4 4 16 16"/></svg></button></div>
+  </div>
+  <footer><button class="botao cheio" id="trazer"></button><button class="botao" id="abrir">Abrir app</button></footer>
+</main>
+<script type="module" src="telas/painel.js"></script>
+</body>
+</html>

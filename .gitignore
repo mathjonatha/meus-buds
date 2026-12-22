@@ -1,0 +1,12 @@
+/instalador/
+/app/target/
+/app/src-tauri/gen/
+/android/.gradle/
+/android/.kotlin/
+/android/**/build/
+/android/local.properties
+*.jks
+*.keystore
+*.pfx
+*.log
+__pycache__/

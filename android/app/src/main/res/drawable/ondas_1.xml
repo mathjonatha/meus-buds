@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector android:width="120dp" android:height="90dp" android:viewportWidth="120" android:viewportHeight="90">
+            <path android:name="l0" android:strokeWidth="1" android:strokeLineCap="round" android:pathData="M0,6.5L5,7.5L10,9.6L15,11.3L20,11.2L25,9.3L30,8.3L35,8.8L40,8.9L45,9.0L50,9.1L55,9.1L60,9.0L65,9.1L70,9.1L75,9.0L80,8.9L85,8.8L90,8.3L95,9.3L100,11.2L105,11.3L110,9.6L115,7.5L120,6.5">
+                <aapt:attr name="android:strokeColor">
+                    <gradient android:startX="0" android:startY="0" android:endX="120" android:endY="0" android:type="linear">
+                        <item android:offset="0" android:color="#00FFFFFF" />
+                        <item android:offset=".5" android:color="#4CFFFFFF" />
+                        <item android:offset="1" android:color="#00FFFFFF" />
+                    </gradient>
+                </aapt:attr>
+            </path>
+            <path android:name="l1" android:strokeWidth="1" android:strokeLineCap="round" android:pathData="M0,19.5L5,18.5L10,19.5L15,21.7L20,23.3L25,22.6L30,21.1L35,20.9L40,20.9L45,21.0L50,21.0L55,21.1L60,21.1L65,21.1L70,21.0L75,21.0L80,20.9L85,20.9L90,21.1L95,22.6L100,23.3L105,21.7L110,19.5L115,18.5L120,19.5">
+                <aapt:attr name="android:strokeColor">
+                    <gradient android:startX="0" android:startY="0" android:endX="120" android:endY="0" android:type="linear">
+                        <item android:offset="0" android:color="#00FFFFFF" />
+                        <item android:offset=".5" android:color="#7BFFFFFF" />
+                        <item android:offset="1" android:color="#00FFFFFF" />
+                    </gradient>
+                </aapt:attr>
+            </path>
+            <path android:name="l2" android:strokeWidth="1" android:strokeLineCap="round" android:pathData="M0,33.6L5,31.4L10,30.5L15,31.5L20,33.7L25,34.8L30,33.8L35,33.0L40,32.9L45,32.9L50,33.0L55,33.0L60,33.1L65,33.0L70,33.0L75,32.9L80,32.9L85,33.0L90,33.8L95,34.8L100,33.7L105,31.5L110,30.5L115,31.4L120,33.6">
+                <aapt:attr name="android:strokeColor">
+                    <gradient android:startX="0" android:startY="0" android:endX="120" android:endY="0" android:type="linear">
+                        <item android:offset="0" android:color="#00FFFFFF" />
+                        <item android:offset=".5" android:color="#AAFFFFFF" />
+                        <item android:offset="1" android:color="#00FFFFFF" />
+                    </gradient>
+                </aapt:attr>
+            </path>
+            <path android:name="l3" android:strokeWidth="1" android:strokeLineCap="round" android:pathData="M0,47.3L5,45.5L10,43.4L15,42.5L20,43.6L25,45.6L30,45.9L35,45.2L40,45.0L45,44.9L50,44.9L55,45.0L60,45.0L65,45.0L70,44.9L75,44.9L80,45.0L85,45.2L90,45.9L95,45.6L100,43.6L105,42.5L110,43.4L115,45.5L120,47.3">
+                <aapt:attr name="android:strokeColor">
+                    <gradient android:startX="0" android:startY="0" android:endX="120" android:endY="0" android:type="linear">
+                        <item android:offset="0" android:color="#00FFFFFF" />
+                        <item android:offset=".5" android:color="#D9FFFFFF" />
+                        <item android:offset="1" android:color="#00FFFFFF" />
+                    </gradient>
+                </aapt:attr>
+            </path>
+            <path android:name="l4" android:strokeWidth="1" android:strokeLineCap="round" android:pathData="M0,59.2L5,59.2L10,57.5L15,55.4L20,54.5L25,55.9L30,57.3L35,57.2L40,57.1L45,57.0L50,56.9L55,56.9L60,57.0L65,56.9L70,56.9L75,57.0L80,57.1L85,57.2L90,57.3L95,55.9L100,54.5L105,55.4L110,57.5L115,59.2L120,59.2">
+                <aapt:attr name="android:strokeColor">
+                    <gradient android:startX="0" android:startY="0" android:endX="120" android:endY="0" android:type="linear">
+                        <item android:offset="0" android:color="#00FFFFFF" />
+                        <item android:offset=".5" android:color="#AAFFFFFF" />
+                        <item android:offset="1" android:color="#00FFFFFF" />
+                    </gradient>
+                </aapt:attr>
+            </path>
+            <path android:name="l5" android:strokeWidth="1" android:strokeLineCap="round" android:pathData="M0,69.5L5,71.3L10,71.2L15,69.5L20,67.3L25,67.1L30,68.5L35,69.1L40,69.1L45,69.1L50,69.0L55,68.9L60,68.9L65,68.9L70,69.0L75,69.1L80,69.1L85,69.1L90,68.5L95,67.1L100,67.3L105,69.5L110,71.2L115,71.3L120,69.5">
+                <aapt:attr name="android:strokeColor">
+                    <gradient android:startX="0" android:startY="0" android:endX="120" android:endY="0" android:type="linear">
+                        <item android:offset="0" android:color="#00FFFFFF" />
+                        <item android:offset=".5" android:color="#7BFFFFFF" />
+                        <item android:offset="1" android:color="#00FFFFFF" />
+                    </gradient>
+                </aapt:attr>
+            </path>
+            <path android:name="l6" android:strokeWidth="1" android:strokeLineCap="round" android:pathData="M0,79.4L5,81.6L10,83.3L15,83.2L20,81.4L25,79.7L30,80.1L35,80.9L40,81.0L45,81.1L50,81.1L55,81.0L60,80.9L65,81.0L70,81.1L75,81.1L80,81.0L85,80.9L90,80.1L95,79.7L100,81.4L105,83.2L110,83.3L115,81.6L120,79.4">
+                <aapt:attr name="android:strokeColor">
+                    <gradient android:startX="0" android:startY="0" android:endX="120" android:endY="0" android:type="linear">
+                        <item android:offset="0" android:color="#00FFFFFF" />
+                        <item android:offset=".5" android:color="#4CFFFFFF" />
+                        <item android:offset="1" android:color="#00FFFFFF" />
+                    </gradient>
+                </aapt:attr>
+            </path>
+        </vector>
+    </aapt:attr>
+    <target android:name="l0">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="pathData" android:valueType="pathType" android:duration="1500" android:repeatCount="infinite" android:repeatMode="reverse" android:interpolator="@android:interpolator/accelerate_decelerate"
+                android:valueFrom="M0,6.5L5,7.5L10,9.6L15,11.3L20,11.2L25,9.3L30,8.3L35,8.8L40,8.9L45,9.0L50,9.1L55,9.1L60,9.0L65,9.1L70,9.1L75,9.0L80,8.9L85,8.8L90,8.3L95,9.3L100,11.2L105,11.3L110,9.6L115,7.5L120,6.5" android:valueTo="M0,11.5L5,10.5L10,8.4L15,6.7L20,6.8L25,8.7L30,9.7L35,9.2L40,9.1L45,9.0L50,8.9L55,8.9L60,9.0L65,8.9L70,8.9L75,9.0L80,9.1L85,9.2L90,9.7L95,8.7L100,6.8L105,6.7L110,8.4L115,10.5L120,11.5" />
+        </aapt:attr>
+    </target>
+    <target android:name="l1">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="pathData" android:valueType="pathType" android:duration="1630" android:repeatCount="infinite" android:repeatMode="reverse" android:interpolator="@android:interpolator/accelerate_decelerate"
+                android:valueFrom="M0,19.5L5,18.5L10,19.5L15,21.7L20,23.3L25,22.6L30,21.1L35,20.9L40,20.9L45,21.0L50,21.0L55,21.1L60,21.1L65,21.1L70,21.0L75,21.0L80,20.9L85,20.9L90,21.1L95,22.6L100,23.3L105,21.7L110,19.5L115,18.5L120,19.5" android:valueTo="M0,22.5L5,23.5L10,22.5L15,20.3L20,18.7L25,19.4L30,20.9L35,21.1L40,21.1L45,21.0L50,21.0L55,20.9L60,20.9L65,20.9L70,21.0L75,21.0L80,21.1L85,21.1L90,20.9L95,19.4L100,18.7L105,20.3L110,22.5L115,23.5L120,22.5" />
+        </aapt:attr>
+    </target>
+    <target android:name="l2">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="pathData" android:valueType="pathType" android:duration="1760" android:repeatCount="infinite" android:repeatMode="reverse" android:interpolator="@android:interpolator/accelerate_decelerate"
+                android:valueFrom="M0,33.6L5,31.4L10,30.5L15,31.5L20,33.7L25,34.8L30,33.8L35,33.0L40,32.9L45,32.9L50,33.0L55,33.0L60,33.1L65,33.0L70,33.0L75,32.9L80,32.9L85,33.0L90,33.8L95,34.8L100,33.7L105,31.5L110,30.5L115,31.4L120,33.6" android:valueTo="M0,32.4L5,34.6L10,35.5L15,34.5L20,32.3L25,31.2L30,32.2L35,33.0L40,33.1L45,33.1L50,33.0L55,33.0L60,32.9L65,33.0L70,33.0L75,33.1L80,33.1L85,33.0L90,32.2L95,31.2L100,32.3L105,34.5L110,35.5L115,34.6L120,32.4" />
+        </aapt:attr>
+    </target>
+    <target android:name="l3">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="pathData" android:valueType="pathType" android:duration="1890" android:repeatCount="infinite" android:repeatMode="reverse" android:interpolator="@android:interpolator/accelerate_decelerate"
+                android:valueFrom="M0,47.3L5,45.5L10,43.4L15,42.5L20,43.6L25,45.6L30,45.9L35,45.2L40,45.0L45,44.9L50,44.9L55,45.0L60,45.0L65,45.0L70,44.9L75,44.9L80,45.0L85,45.2L90,45.9L95,45.6L100,43.6L105,42.5L110,43.4L115,45.5L120,47.3" android:valueTo="M0,42.7L5,44.5L10,46.6L15,47.5L20,46.4L25,44.4L30,44.1L35,44.8L40,45.0L45,45.1L50,45.1L55,45.0L60,45.0L65,45.0L70,45.1L75,45.1L80,45.0L85,44.8L90,44.1L95,44.4L100,46.4L105,47.5L110,46.6L115,44.5L120,42.7" />
+        </aapt:attr>
+    </target>
+    <target android:name="l4">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="pathData" android:valueType="pathType" android:duration="2020" android:repeatCount="infinite" android:repeatMode="reverse" android:interpolator="@android:interpolator/accelerate_decelerate"
+                android:valueFrom="M0,59.2L5,59.2L10,57.5L15,55.4L20,54.5L25,55.9L30,57.3L35,57.2L40,57.1L45,57.0L50,56.9L55,56.9L60,57.0L65,56.9L70,56.9L75,57.0L80,57.1L85,57.2L90,57.3L95,55.9L100,54.5L105,55.4L110,57.5L115,59.2L120,59.2" android:valueTo="M0,54.8L5,54.8L10,56.5L15,58.6L20,59.5L25,58.1L30,56.7L35,56.8L40,56.9L45,57.0L50,57.1L55,57.1L60,57.0L65,57.1L70,57.1L75,57.0L80,56.9L85,56.8L90,56.7L95,58.1L100,59.5L105,58.6L110,56.5L115,54.8L120,54.8" />
+        </aapt:attr>
+    </target>
+    <target android:name="l5">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="pathData" android:valueType="pathType" android:duration="2150" android:repeatCount="infinite" android:repeatMode="reverse" android:interpolator="@android:interpolator/accelerate_decelerate"
+                android:valueFrom="M0,69.5L5,71.3L10,71.2L15,69.5L20,67.3L25,67.1L30,68.5L35,69.1L40,69.1L45,69.1L50,69.0L55,68.9L60,68.9L65,68.9L70,69.0L75,69.1L80,69.1L85,69.1L90,68.5L95,67.1L100,67.3L105,69.5L110,71.2L115,71.3L120,69.5" android:valueTo="M0,68.5L5,66.7L10,66.8L15,68.5L20,70.7L25,70.9L30,69.5L35,68.9L40,68.9L45,68.9L50,69.0L55,69.1L60,69.1L65,69.1L70,69.0L75,68.9L80,68.9L85,68.9L90,69.5L95,70.9L100,70.7L105,68.5L110,66.8L115,66.7L120,68.5" />
+        </aapt:attr>
+    </target>
+    <target android:name="l6">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="pathData" android:valueType="pathType" android:duration="2280" android:repeatCount="infinite" android:repeatMode="reverse" android:interpolator="@android:interpolator/accelerate_decelerate"
+                android:valueFrom="M0,79.4L5,81.6L10,83.3L15,83.2L20,81.4L25,79.7L30,80.1L35,80.9L40,81.0L45,81.1L50,81.1L55,81.0L60,80.9L65,81.0L70,81.1L75,81.1L80,81.0L85,80.9L90,80.1L95,79.7L100,81.4L105,83.2L110,83.3L115,81.6L120,79.4" android:valueTo="M0,82.6L5,80.4L10,78.7L15,78.8L20,80.6L25,82.3L30,81.9L35,81.1L40,81.0L45,80.9L50,80.9L55,81.0L60,81.1L65,81.0L70,80.9L75,80.9L80,81.0L85,81.1L90,81.9L95,82.3L100,80.6L105,78.8L110,78.7L115,80.4L120,82.6" />
+        </aapt:attr>
+    </target>
+</animated-vector>

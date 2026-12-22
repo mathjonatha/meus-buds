@@ -1,0 +1,10 @@
+{
+  "identifier": "padrao",
+  "description": "O mínimo para as três janelas do app",
+  "windows": ["principal", "painel", "cartao"],
+  "permissions": [
+    "core:event:default",
+    "core:window:allow-start-dragging",
+    "core:window:allow-internal-toggle-maximize"
+  ]
+}

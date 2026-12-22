@@ -1,0 +1,23 @@
+b4-equalizador .curva-area{display:block;width:100%;height:280px;touch-action:none;overflow:visible}
+b4-equalizador line{stroke:var(--fio)}b4-equalizador .zero{stroke:var(--apagado);stroke-dasharray:2 6}
+b4-equalizador .area{stroke:none}b4-equalizador stop{stop-color:var(--cor);stop-opacity:.3}b4-equalizador stop+stop{stop-opacity:0}
+b4-equalizador .curva{stroke:var(--cor);stroke-width:2.5}
+b4-equalizador text{fill:var(--apagado);stroke:none;font-size:13px;text-anchor:middle}
+b4-equalizador .banda{cursor:ns-resize;outline:none}
+b4-equalizador .banda rect{fill:transparent;stroke:none}
+b4-equalizador .banda circle{fill:var(--fundo);stroke:var(--cor);stroke-width:2.5;transition:r .2s var(--mola)}
+b4-equalizador .banda:hover circle,b4-equalizador .banda:focus-visible circle,b4-equalizador .banda.pega circle{r:10px;fill:var(--cor)}
+b4-equalizador .banda .v{fill:var(--tinta);font-weight:600;opacity:0;transition:opacity var(--rapido)}
+b4-equalizador .banda:is(:hover,:focus,.pega) .v{opacity:1}
+b4-equalizador .fichas{display:flex;flex-wrap:wrap;gap:4px}
+b4-equalizador .fichas button{padding:7px 13px;border-radius:9px;color:var(--apagado);transition:color var(--rapido),background var(--rapido)}
+b4-equalizador .fichas button:hover{color:var(--tinta)}
+b4-equalizador .fichas [aria-pressed=true]{background:var(--toque);color:var(--tinta);font-weight:600}
+b4-equalizador .salvos{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+b4-equalizador .salvos .ficha{display:inline-flex;align-items:center;border-radius:9px;background:var(--toque)}
+b4-equalizador .salvos .ficha button{padding:7px 12px}
+b4-equalizador .salvos .ficha button+button{padding-left:0;color:var(--apagado)}
+b4-equalizador .salvos input{width:170px;height:36px}
+b4-equalizador[mini]{height:34px}
+b4-equalizador[mini] svg{width:100%;height:100%;stroke:var(--cor);stroke-width:2;overflow:visible}
+b4-equalizador[mini] path{vector-effect:non-scaling-stroke}

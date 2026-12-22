@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/raiz" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingTop="2dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="82dp" android:gravity="center_vertical" android:orientation="horizontal">
+    <FrameLayout android:layout_width="98dp" android:layout_height="82dp">
+    <ProgressBar android:id="@+id/ondas_0" android:layout_width="match_parent" android:layout_height="match_parent" android:indeterminateOnly="true" android:indeterminateDrawable="@drawable/ondas_0" android:indeterminateDuration="4000" android:maxWidth="400dp" android:maxHeight="400dp" android:minWidth="10dp" android:minHeight="10dp" android:visibility="gone" />
+    <ProgressBar android:id="@+id/ondas_1" android:layout_width="match_parent" android:layout_height="match_parent" android:indeterminateOnly="true" android:indeterminateDrawable="@drawable/ondas_1" android:indeterminateDuration="4000" android:maxWidth="400dp" android:maxHeight="400dp" android:minWidth="10dp" android:minHeight="10dp" android:visibility="gone" />
+    <ProgressBar android:id="@+id/ondas_2" android:layout_width="match_parent" android:layout_height="match_parent" android:indeterminateOnly="true" android:indeterminateDrawable="@drawable/ondas_2" android:indeterminateDuration="4000" android:maxWidth="400dp" android:maxHeight="400dp" android:minWidth="10dp" android:minHeight="10dp" android:visibility="gone" />
+    <ProgressBar android:id="@+id/ondas_3" android:layout_width="match_parent" android:layout_height="match_parent" android:indeterminateOnly="true" android:indeterminateDrawable="@drawable/ondas_3" android:indeterminateDuration="4000" android:maxWidth="400dp" android:maxHeight="400dp" android:minWidth="10dp" android:minHeight="10dp" android:visibility="gone" />
+    <ProgressBar android:id="@+id/fone_preto" android:layout_width="82dp" android:layout_height="68dp" android:layout_gravity="center" android:indeterminateOnly="true" android:indeterminateDrawable="@drawable/volta_preto" android:maxWidth="400dp" android:maxHeight="400dp" android:minWidth="10dp" android:minHeight="10dp" android:visibility="gone" />
+    <ProgressBar android:id="@+id/fone_branco" android:layout_width="82dp" android:layout_height="68dp" android:layout_gravity="center" android:indeterminateOnly="true" android:indeterminateDrawable="@drawable/volta_branco" android:maxWidth="400dp" android:maxHeight="400dp" android:minWidth="10dp" android:minHeight="10dp" android:visibility="gone" />
+    <ProgressBar android:id="@+id/fone_pessego" android:layout_width="82dp" android:layout_height="68dp" android:layout_gravity="center" android:indeterminateOnly="true" android:indeterminateDrawable="@drawable/volta_pessego" android:maxWidth="400dp" android:maxHeight="400dp" android:minWidth="10dp" android:minHeight="10dp" android:visibility="gone" />
+    <ImageView android:id="@+id/estojo" android:layout_width="82dp" android:layout_height="68dp" android:layout_gravity="center" android:scaleType="fitCenter" android:visibility="gone" />
+    </FrameLayout>
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:layout_weight="1" android:orientation="vertical">
+        <TextView android:id="@+id/titulo" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:textSize="14sp" />
+        <LinearLayout android:id="@+id/baterias" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:orientation="horizontal">
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_vertical" android:orientation="horizontal">
+                <ImageView android:id="@+id/carga_e" android:layout_width="11dp" android:layout_height="34dp" android:scaleType="fitCenter" />
+                <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="3dp" android:orientation="vertical">
+                    <TextView android:id="@+id/numero_e" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="sans-serif-light" android:includeFontPadding="false" android:textSize="17sp" />
+                    <TextView android:id="@+id/nome_e" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:maxLines="1" android:text="Esquerdo" android:textSize="10sp" />
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_vertical" android:orientation="horizontal">
+                <ImageView android:id="@+id/carga_c" android:layout_width="11dp" android:layout_height="34dp" android:scaleType="fitCenter" />
+                <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="3dp" android:orientation="vertical">
+                    <TextView android:id="@+id/numero_c" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="sans-serif-light" android:includeFontPadding="false" android:textSize="17sp" />
+                    <TextView android:id="@+id/nome_c" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:maxLines="1" android:text="Estojo" android:textSize="10sp" />
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_vertical" android:orientation="horizontal">
+                <ImageView android:id="@+id/carga_d" android:layout_width="11dp" android:layout_height="34dp" android:scaleType="fitCenter" />
+                <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="3dp" android:orientation="vertical">
+                    <TextView android:id="@+id/numero_d" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="sans-serif-light" android:includeFontPadding="false" android:textSize="17sp" />
+                    <TextView android:id="@+id/nome_d" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:maxLines="1" android:text="Direito" android:textSize="10sp" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/modos" android:layout_width="match_parent" android:layout_height="42dp" android:layout_marginTop="8dp" android:background="@drawable/fundo_trilho" android:orientation="horizontal" android:padding="3dp">
+        <TextView android:id="@+id/modo_0" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="@drawable/fundo_ficha" android:gravity="center" android:maxLines="1" android:text="Desligado" android:textSize="13sp" />
+        <TextView android:id="@+id/modo_1" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="@drawable/fundo_ficha" android:gravity="center" android:maxLines="1" android:text="ANC" android:textSize="13sp" />
+        <TextView android:id="@+id/modo_2" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="@drawable/fundo_ficha" android:gravity="center" android:maxLines="1" android:text="Ambiente" android:textSize="13sp" />
+        <TextView android:id="@+id/modo_3" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="@drawable/fundo_ficha" android:gravity="center" android:maxLines="1" android:text="Adaptativo" android:textSize="13sp" />
+    </LinearLayout>
+    <TextView android:id="@+id/trazer" android:layout_width="match_parent" android:layout_height="42dp" android:layout_marginTop="8dp" android:background="@drawable/fundo_trilho" android:gravity="center" android:text="Trazer para cá" android:textSize="14sp" android:visibility="gone" />
+</LinearLayout>

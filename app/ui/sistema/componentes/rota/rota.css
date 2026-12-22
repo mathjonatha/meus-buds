@@ -1,0 +1,9 @@
+@property --onde{syntax:"<number>";inherits:true;initial-value:1}
+b4-rota .trilha{position:relative;display:grid;grid-template-columns:1fr 1fr}
+b4-rota .trilha::before{content:"";position:absolute;top:33px;left:25%;right:25%;height:2px;background:radial-gradient(circle at calc(var(--onde)*100%) 50%,var(--cor),#0000 62%),var(--fio);transition:--onde .8s var(--sai)}
+b4-rota .ponto{position:relative;display:grid;justify-items:center;gap:3px;text-align:center}
+b4-rota .ponto span{margin-bottom:9px;display:grid;place-items:center;width:68px;height:68px;border-radius:50%;background:var(--fundo);box-shadow:inset 0 0 0 2px var(--fio);transition:background .35s var(--sai),box-shadow .35s var(--sai)}
+b4-rota .ponto svg{width:28px;height:28px}
+b4-rota .ponto.aqui span{background:var(--cor);color:var(--sobre-cor);box-shadow:0 0 0 7px color-mix(in srgb,var(--cor) 20%,transparent)}
+b4-rota .botao{display:flex;margin:18px auto 16px}
+b4-rota .aviso{text-align:center;max-width:520px;margin:12px auto 6px}

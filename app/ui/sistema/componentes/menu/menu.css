@@ -1,0 +1,20 @@
+select{border:0;border-radius:var(--r-p);background:none;padding:6px 8px;margin-inline:-8px;font-weight:600;cursor:pointer;max-width:100%}
+select:hover{background:var(--toque)}
+option{background:var(--alto);color:var(--tinta)}
+@supports (appearance:base-select){
+  select,::picker(select){appearance:base-select}
+  select{display:inline-flex;align-items:center;gap:8px;min-height:36px;min-width:0;white-space:nowrap}
+  select::picker-icon{content:"";flex:none;width:7px;height:7px;margin:-4px 4px 0 auto;border:solid var(--apagado);border-width:0 1.6px 1.6px 0;transform:rotate(45deg);transition:transform var(--normal) var(--mola),margin var(--normal)}
+  select:open{background:var(--toque)}
+  select:open::picker-icon{transform:rotate(225deg);margin-top:4px}
+  ::picker(select){min-width:max(190px,anchor-size(width));max-height:min(340px,90vh);margin-block:6px;padding:6px;border:0;border-radius:var(--r-m);background:var(--alto);color:var(--tinta);box-shadow:var(--sombra);overflow:auto;scrollbar-width:thin;scrollbar-color:var(--toque) transparent;
+    opacity:0;transform:translateY(-8px) scale(.97);transition:opacity .16s,transform .26s var(--sai),display .26s allow-discrete,overlay .26s allow-discrete}
+  select:open::picker(select){opacity:1;transform:none}
+  @starting-style{select:open::picker(select){opacity:0;transform:translateY(-8px) scale(.97)}}
+  option{display:flex;align-items:center;gap:12px;min-height:36px;padding:0 12px;border-radius:var(--r-p);font-weight:400;outline:none;background:none}
+  option:hover,option:focus{background:var(--toque)}
+  option:checked{font-weight:600}
+  option::checkmark{content:"";order:2;width:6px;height:11px;margin:-3px 3px 0 auto;border:solid var(--cor);border-width:0 2px 2px 0;transform:rotate(45deg)}
+}
+b4-menu select{justify-content:space-between}
+b4-menu .linha .rotulo{flex:1}

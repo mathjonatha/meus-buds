@@ -1,0 +1,209 @@
+# Design system do Meus Buds
+
+Regras para manter o app coerente. O código está em `app/ui/sistema/`. Para ver tudo funcionando, abra `catalogo.html`.
+
+## 1. A ideia
+
+**O ruído de fora chega até você, e o fone decide quanto passa.** As linhas do fundo mostram isso, com um efeito para cada modo (seção 3b).
+
+O visual vem do próprio Buds4 Pro: grafite, metal escovado e a forma da haste. Há **uma** cor de destaque por vez.
+
+## 2. Regras que não se quebram
+
+1. **Cor só em `tokens.css`.** Nenhum outro arquivo CSS ou tela define cor. Exceções: as amostras de cor em Ajustes e os materiais do modelo 3D.
+2. **Destaque é para o que está ativo ou para a ação principal.** Nunca para enfeite. Um botão `cheio` por grupo.
+3. **Metal (`--aco`) só no puxador do nível.** A bateria usa a linha de carga, na cor de destaque.
+4. **Todo ajuste mostra se o fone confirmou.** Quem estende `Vinculado` ganha isso pronto.
+5. **Nada é escrito no fone ao abrir uma tela.** Só quando o usuário muda algo.
+6. **Ação perigosa** (`perigo`) pede confirmação e explica a consequência antes.
+7. Funciona com teclado, em tema claro e escuro, e com "reduzir animações" ligado.
+8. **Nenhum comentário no código.**
+9. **Os dois apps andam juntos.** Mudou um componente em um, muda no outro. Os equivalentes estão na seção 4b.
+10. **Textos em português, curtos, sem termos técnicos** fora de Ajustes. O botão diz o que acontece: "Trazer para cá", não "OK". Só a primeira letra maiúscula.
+
+## 3. Tokens
+
+| Grupo | Tokens |
+|---|---|
+| Superfícies | `--fundo` janela, `--alto` o que flutua, `--toque` controle em repouso, `--fio` divisórias |
+| Texto | `--tinta` principal, `--apagado` secundário, `--alerta` erro e bateria baixa |
+| Destaque | `--cor`, `--sobre-cor` (texto por cima dela) |
+| Metal | `--aco` |
+| Raios | `--r-p` 8, `--r-m` 12, `--r-g` 14 |
+| Texto | `--t-nota` 13, `--t-texto` 15, `--t-valor` 17, `--t-titulo` 20, `--t-numero` 52 |
+| Fontes | `--fonte` e `--fonte-titulo`: Segoe UI Variable, a do Windows 11 |
+| Movimento | `--mola` para o que o dedo move, `--sai` para o que aparece; `--rapido`, `--normal`, `--lento` |
+
+Tema: `data-theme="dark|light"` na raiz, ou nada para seguir o sistema. Cor: `data-cor="pessego|gelo|rosa|aco|windows"`.
+
+## 3b. Peças que dão identidade
+
+**Linha de carga.** Um traço vertical fino ao lado do número, na cor de destaque, com um ponto de luz no nível. Sobe junto com o número. Carregando, uma luz percorre o traço; com pouca carga, fica em `--alerta` e o ponto pulsa. Nada de anel nem barra grossa. Alturas: 104 px no Início, 48 no painel e no estojo, 44 nos cartões.
+
+**Ondas.** São o ruído de fora chegando aos fones. As contas são as mesmas nos dois apps (`campo/ondas.js` e `pecas/Ondas.kt`).
+
+| Modo | O que as linhas fazem |
+|---|---|
+| Desligado | Passam iguais, sem cor |
+| ANC | Batem em um escudo e se apagam perto dos fones |
+| Ambiente | São puxadas para dentro e crescem ao chegar |
+| Adaptativo | Só uma faixa atravessa, e ela passeia |
+
+Ao trocar, o modo novo se espalha a partir dos fones em 1,25 s. Atrás dos números e do controle, as ondas somem em um halo da cor do fundo, para o texto ficar legível.
+
+**Fones em 3D.** Lente longa de 9°, como nas fotos do produto. Cores em `materiais.js` e `Materiais.kt`, com os mesmos valores. No Android, as cores claras usam mais exposição (`clareza`). O sulco do toque é mais fraco nos fones claros.
+
+**Movimento**
+
+| Momento | Animação |
+|---|---|
+| Trocar de tela | Desliza para o lado da aba escolhida |
+| Trocar tema ou cor | As cores passam uma para a outra em 0,32 s |
+| Ajuste que depende de outro | Abre e fecha em altura (`quando`, `Quando`) |
+| Níveis de cada modo | Um some enquanto o outro aparece, no mesmo lugar (classe `pilha`, `AnimatedContent`) |
+| Botão, chave e puxador | Cedem ao toque |
+| Áudio entre aparelhos | A luz corre pelo fio até quem ficou com o som |
+| Cartão | A caixinha gira, a tampa abre, os fones saem e a bateria entra em sequência |
+
+Tudo respeita "reduzir animações".
+
+## 4. Componentes
+
+Todos são elementos HTML próprios com prefixo `b4-`. **A tela só declara; o componente cuida do estado.**
+
+| Componente | Para quê | Atributos próprios |
+|---|---|---|
+| `b4-segmento` | Escolher 1 entre 2 a 4 opções | `opcoes`, `grande` |
+| `b4-menu` | Escolher 1 entre 5 ou mais | `opcoes` |
+| `b4-chave` | Ligar e desligar | – |
+| `b4-nivel` | Valor em uma escala. No formato `de`, conta de 1 a 5 e mostra as marcas | `min`, `max`, `passo`, `formato` (`de`, `lados`, `%`, `°`), `solto` |
+| `b4-ciclo` | Modos que o toque longo percorre | – |
+| `b4-acao` | O que um gesto ou toque faz | `solto` |
+| `b4-atalho` | Gravar combinação de teclas | `acao` |
+| `b4-bateria` | Nível de um fone ou do estojo | `lado` (`e`, `d`, `c`), `pequena` |
+| `b4-equalizador` | Curva de nove bandas | `mini` |
+| `b4-rota` | Onde está o áudio | – |
+| `b4-grafico` | Histórico de bateria | `horas` |
+| `b4-perfis` | Lista e edição de perfis | – |
+| `b4-escuta` | Ouvir no fone o que um microfone do computador capta | – |
+| `b4-campo` | Linhas do fundo | – |
+| `b4-fone3d` | Fones e estojo em 3D | `cena` (`livre`, `gesto`). `gesto(n)` mostra um toque |
+
+`recado(texto, { erro })` mostra uma mensagem breve no rodapé.
+
+**Atributos comuns**, herdados de `componentes/vinculado.js`:
+
+| Atributo | Significado |
+|---|---|
+| `campo="sirene"` | Ajuste guardado no **fone**. Fica indisponível sem conexão |
+| `config="postura"` | Preferência guardada no **computador** |
+| `quando="amb_ligado"` | Só aparece se for verdadeiro. Aceita `modo=1,3`, `config.postura` e dois juntos com `&` |
+| `titulo`, `descricao` | Rótulo e explicação curta |
+
+Exemplo completo, sem nenhum JavaScript:
+
+```html
+<b4-chave campo="conversa" titulo="Detectar minha voz" descricao="Abre o som ambiente quando você fala"></b4-chave>
+<b4-segmento campo="conversa_tempo" quando="conversa" opcoes="tempos" titulo="Voltar depois de"></b4-segmento>
+```
+
+**Classes simples:** `botao`, `botao cheio`, `botao perigo`, `elo`, `icone`, `linha` + `rotulo`, `topo`, `duas`, `nota`, `valor`, `apagado`.
+
+**Menus:** todo `<select>` já nasce estilizado por `menu/menu.css`, inclusive a lista aberta. Nunca crie um menu com `div`.
+
+Dentro de `.duas`, `b4-nivel` e `b4-ciclo` se arrumam em duas linhas quando a coluna fica estreita.
+
+## 4b. Equivalentes no Android
+
+| Windows | Android (`pecas/`, salvo indicação) |
+|---|---|
+| `b4-segmento` | `Segmento` |
+| `b4-nivel` | `Nivel` (`deCinco` para "3 de 5") |
+| `b4-chave`, `b4-menu` | `Chave`, `Escolha` |
+| `b4-ciclo`, fichas do equalizador e dos toques | `Ficha` dentro de `Fileira`, que esmaece nas bordas e leva a escolhida ao centro |
+| `b4-bateria`, `.carga` | `Carga` e `Porcento`; no widget e na notificação, `DesenhoDaCarga` |
+| `b4-campo` | `Linhas` e `Ondas` |
+| `b4-rota` | `Rota` |
+| `b4-equalizador` | `Equalizador` |
+| `b4-fone3d` | `tresd/Fone3d` com `Controle3d(deLado, afasta)` |
+| `.demonstra`, em Controles | `telas/Demonstracao` |
+| Rolagem da tela | `Rolavel`: o conteúdo passa por baixo da barra de status e esmaece |
+
+## 4c. Fora da janela
+
+| Peça | O que tem |
+|---|---|
+| **Painel da bandeja** (`painel.html`) | Fones, onde está o som, três baterias, modo e nível, perfil, equalizador, música, microfone, "Trazer para cá" e "Abrir app". 412 × 520 |
+| **Cartão** (`cartao.html`, `popup/`) | Conectado, por perto, bateria acabando, sem resposta e postura |
+| **Notificação do Android** (`QuadroDaNotificacao`) | Fones que giram a cada 5 s, ondas do modo atual, três baterias, os quatro modos e "Trazer para cá" quando o som está fora. Segue o tema do sistema |
+| **Widget** (`widget/`) | Três baterias, ANC e Ambiente. Segue o tema do app |
+
+## 5. Organização
+
+```
+app/ui/
+  index.html, painel.html, cartao.html   as três janelas
+  catalogo.html                          componentes lado a lado
+  sistema/                               design system
+    tokens.css, base.css, sistema.css, sistema.js
+    componentes/<nome>/<nome>.css + .js
+  nucleo/                                sem aparência
+    ponte.js        fala com o Rust ou com o simulador
+    loja.js         o estado, única cópia
+    aparencia.js    aplica tema e cor
+    textos.js       nomes e listas de opções
+    simulador.js    dados de exemplo para o navegador
+  telas/                                 uma tela por arquivo
+```
+
+Uma tela exporta `html` e, se precisar, `liga(el)`, que devolve a função de limpeza.
+
+## 6. Receitas
+
+**Novo ajuste do fone**
+1. `Comando` em `nucleo/protocolo/src/comando/mod.rs`, com o byte e um teste.
+2. Campo em `estado/ajustes.rs`, leitura em `estado/status.rs`, confirmação em `estado/confirmado.rs`.
+3. Nome em `comando/por_nome.rs` e em `comando/diferenca.rs` (para "desfazer tudo").
+4. Uma linha na tela: `<b4-chave campo="…">`. E o valor de exemplo no `simulador.js`.
+
+**Nova preferência do app:** campo e valor padrão em `src-tauri/src/config/mod.rs`, uma linha na tela com `config="…"` e o valor no `simulador.js`.
+
+**Nova ação:** um caso em `src-tauri/src/motor/acoes.rs` e um item em `ACOES` (`nucleo/textos.js`). Passa a valer em gestos, toques, atalhos e voz.
+
+**Novo aviso:** variante em `motor/cartoes.rs`, texto em `integracao/avisos.rs` (Windows) e em `TIPOS` (`telas/cartao.js`).
+
+**Novo componente:** pasta em `componentes/`, estende `Vinculado`, entra em `sistema.css` e `sistema.js`, ganha um exemplo em `telas/catalogo.js` e uma linha na seção 4.
+
+## 7. Conferir antes de concluir
+
+- [ ] Nenhuma cor fora de `tokens.css`
+- [ ] Tema claro e escuro, janela larga e com 480 px
+- [ ] Só com o teclado
+- [ ] Sem fone conectado
+- [ ] O que o fone recusa volta ao valor anterior
+
+## Tablet e telas largas (Android)
+
+Abaixo de 600 dp nada muda: é o desenho do celular.
+
+| Largura | Menu | Início | Demais telas |
+|---|---|---|---|
+| Até 599 dp | Embaixo | Uma coluna | Uma coluna |
+| 600 a 899 dp (tablet em pé) | Embaixo, como no celular | Uma coluna, fones 30% maiores | Uma coluna, até 640 dp |
+| 900 dp ou mais (tablet deitado) | Na lateral | Fones à esquerda, comandos à direita | Duas colunas equilibradas pela altura |
+
+- Em pé, o menu na lateral ficou estranho e foi recusado: só deitado.
+- Com o menu na lateral, as ondas somem aos poucos nas pontas, sem corte seco.
+- As baterias nunca passam de 520 dp de largura: ficam perto dos fones.
+- O cartão de conexão tem 460 dp e fica no centro, embaixo.
+- Os textos dizem "tablet" no lugar de "celular", e o desenho do áudio usa um ícone de tablet.
+- Código: `visual/Tela.kt` (larguras e nome do aparelho), `pecas/DuasColunas.kt`, `telas/Casa.kt` e `telas/Inicio.kt`.
+- As colunas são divididas uma vez, na abertura da tela. Assim uma seção não pula de lado quando outra abre.
+
+## Aviso de modo e barras (Windows)
+
+- Cápsula de 60 px de altura, embaixo e no centro, acima do aviso de volume. Fundo `--alto`, borda `--fio`, sombra leve.
+- **Barras do modo:** cinco traços que resumem o que acontece com o ruído. Desligado: pontos iguais. ANC: alto nas pontas, quase nada no meio. Ambiente: cresce no meio. Adaptativo: irregular. Mudam de uma forma para a outra em 0,38 s.
+- As mesmas barras são o ícone do modo na miniatura da barra de tarefas.
+- Entra em 0,22 s subindo 16 px, fica 1,7 s e some em 0,2 s. Com animações reduzidas, só aparece e some.
+- Valores em `app/nucleo/windows/src/desenho/barras.rs` e `letreiro.rs`; cores em `integracao/letreiro.rs`, iguais às de `tokens.css`.

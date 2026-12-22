@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <instrumentation android:name="androidx.test.runner.AndroidJUnitRunner" android:targetPackage="br.meusbuds" android:label="Testes do Meus Buds" />
+
+    <application>
+        <receiver android:name=".teste.TesteDeRadio" android:exported="true" android:permission="android.permission.DUMP" />
+        <receiver android:name=".teste.TesteDeTela" android:exported="true" android:permission="android.permission.DUMP" />
+    </application>
+</manifest>

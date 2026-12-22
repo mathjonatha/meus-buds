@@ -1,0 +1,13 @@
+b4-nivel .rotulo{flex:1}
+b4-nivel input{flex:1.4;appearance:none;height:28px;margin:0;background:none;cursor:pointer;--p:50;--pontos:none}
+b4-nivel output{min-width:58px;text-align:right;font-variant-numeric:tabular-nums}
+b4-nivel input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--pontos),linear-gradient(90deg,var(--toque) var(--de),var(--cor) 0 var(--ate),var(--toque) 0);--de:var(--inicio,0px);--ate:calc(6px + (100% - 12px)*var(--p)/100)}
+b4-nivel input.contado{--pontos:radial-gradient(circle at 6px 50%,color-mix(in srgb,var(--apagado) 70%,transparent) 1px,#0000 1.8px) 0 0/calc((100% - 12px)/var(--vaos)) 100%}
+b4-nivel input::-webkit-slider-thumb{appearance:none;width:12px;height:26px;margin-top:-10px;border:0;border-radius:6px;background:var(--aco);box-shadow:var(--sombra-p);transition:transform var(--rapido) var(--mola)}
+b4-nivel input:hover::-webkit-slider-thumb{transform:scale(1.06)}
+b4-nivel input:active::-webkit-slider-thumb{transform:scale(1.16)}
+b4-nivel[solto] .linha{border:0}
+@container (max-width:420px){
+  b4-nivel .linha{flex-wrap:wrap;gap:2px 14px;padding:10px 0}
+  b4-nivel input{order:1;flex:1 0 100%}
+}

@@ -1,0 +1,25 @@
+[versions]
+agp = "9.2.1"
+kotlin = "2.4.0"
+compose = "2026.08.00"
+filament = "1.82.0"
+
+[libraries]
+compose-bom = { module = "androidx.compose:compose-bom", version.ref = "compose" }
+compose-material3 = { module = "androidx.compose.material3:material3" }
+activity-compose = { module = "androidx.activity:activity-compose", version = "1.13.1" }
+lifecycle-service = { module = "androidx.lifecycle:lifecycle-service", version = "2.11.1" }
+datastore = { module = "androidx.datastore:datastore", version = "1.2.0" }
+serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version = "1.9.0" }
+filament = { module = "com.google.android.filament:filament-android", version.ref = "filament" }
+filament-gltf = { module = "com.google.android.filament:gltfio-android", version.ref = "filament" }
+glance = { module = "androidx.glance:glance-appwidget", version = "1.2.0" }
+uiautomator = { module = "androidx.test.uiautomator:uiautomator", version = "2.3.0" }
+test-runner = { module = "androidx.test:runner", version = "1.7.0" }
+junit = { module = "junit:junit", version = "4.13.2" }
+
+[plugins]
+android = { id = "com.android.application", version.ref = "agp" }
+compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }

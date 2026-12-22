@@ -1,0 +1,4 @@
+b4-fone3d{position:relative;color:var(--cor)}
+b4-fone3d canvas{display:block;width:100%;height:100%;opacity:0;transition:opacity var(--lento) var(--sai)}
+b4-fone3d.pronta canvas{opacity:1}
+b4-fone3d img{position:absolute;inset:0;margin:auto;max-height:90%}

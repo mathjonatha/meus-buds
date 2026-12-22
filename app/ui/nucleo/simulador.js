@@ -1,0 +1,72 @@
+const ouvintes = {};
+export const escuta = (nome, f) => { (ouvintes[nome] ??= new Set()).add(f); return Promise.resolve(() => ouvintes[nome].delete(f)); };
+const emite = (nome, d) => ouvintes[nome]?.forEach(f => f(structuredClone(d)));
+
+const visao = {
+  situacao: 'conectado', nome: 'Galaxy Buds4 Pro', perto: null, chamando: false, perfil: null, perfil_fixo: false, microfone_mudo: false, buscando: false, ouvindo: false, troca_ocupada: false, tem_original: true,
+  tocando: { titulo: 'Faixa de exemplo', artista: 'Artista', tocando: true },
+  fone: {
+    bateria_e: 82, bateria_d: 79, bateria_estojo: 64, lugar_e: 'no_ouvido', lugar_d: 'no_ouvido', carregando_e: false, carregando_d: false, carregando_estojo: false,
+    cor: 359, revisao: 4, mudo_e: false, mudo_d: false, sincronizado: true, multiponto: { dois_aparelhos: true, aqui: true, tocando: true, em_chamada: false },
+    ajustes: {
+      modo: 1, nivel_anc: 4, volume_ambiente: 2, nivel_adaptativo: 1, sons_altos: false, conversa: true, conversa_tempo: 1, sirene: true, um_fone: false, volume_adaptativo: false,
+      pausa_auto: true, amb_ligado: true, amb_e: 2, amb_d: 2, amb_feixe: 0, amb_voz: true, amb_reducao: 6, amb_extra: false, eq: 7, eq_bandas: [4, 5, 2, -1, 0, 2, 3, 2, 4], eq_adaptativo: true,
+      balanco: 16, toque_um: true, toque_dois: true, toque_tres: true, toque_segurar: true, toque_deslizar: true, toque_dois_chamada: true, toque_segurar_chamada: true, acao_e: 2, acao_d: 6,
+      ciclo_e: 9, ciclo_d: 11, conexao_continua: true, propria_voz: false, caminho_chamada: true, chamada_nitida: false, baixa_latencia: false, falar_sem_parar: false, comandos_voz: false,
+      bixby: false, bixby_idioma: 7, espacial: false, rastreio: false,
+    },
+    info: { firmware_e: 'R640XXU0AZD2', firmware_d: 'R640XXU0AZD2', hardware: 'rev1.0', serie_e: 'EXEMPLO0001', serie_d: 'EXEMPLO0002', estojo_versao: 'R640XXUZD1', temperatura_e: 33.4, temperatura_d: 33.1, tensao_e: 4.12, tensao_d: 4.09, ciclos_e: 12, ciclos_d: 12 },
+  },
+  config: {
+    tema: 'dark', cor: 'pessego', cor_fone: 'auto', bandeja_bateria: false, aviso_de_modo: true, botoes_na_miniatura: true, paleta: true, widget: true, iniciar_com_windows: false, fechar_para_bandeja: true, cartao_ao_conectar: true, estilo_aviso: 'cartao', posicao_cartao: 'baixo_direita',
+    alerta_bateria: 15, proximidade: true, alcance: 'sala', conectar_sozinho: false, avisar_no_celular: false, troca_automatica: true, chamar_ao_tocar: true, pausar_ao_perder: true, tirar_bloqueia: false, tirar_pausa: false, colocar_retoma: false,
+    postura: false, postura_graus: 25, gestos_cabeca: false, gesto_sim: 'tocar', gesto_nao: 'proxima', segurar_e: 'microfone', segurar_d: 'microfone', bixby_acao: 'nada', atalhos: { ruido: 'Ctrl+Alt+N' }, perfis_voltam: true,
+    eq_salvos: [{ nome: 'Podcast', bandas: [-4, -3, 0, 2, 4, 4, 2, 0, -1] }], escuta_microfone: '', escuta_volume: 100, eixo_sim: null, eixo_nao: null, endereco: 1, dono: 1,
+    perfis: [{ nome: 'Reunião', programas: ['ms-teams.exe'], quando: 'na_frente', ativo: false, ajustes: { modo: 2, propria_voz: true } }, { nome: 'Música', programas: ['spotify.exe'], quando: 'na_frente', ativo: true, ajustes: { modo: 1, eq: 7 } }],
+  },
+};
+let cartao = { tipo: 'conectado', e: 82, d: 79, estojo: 64 };
+const muda = () => emite('visao', visao);
+function ajusta({ chave, valor }) {
+  const a = visao.fone.ajustes;
+  if (chave === 'eq_bandas') a.eq = 7;
+  a[chave] = valor;
+  emite('enviando', { chave }); muda();
+  setTimeout(() => emite('confirmado', { chave }), 260);
+}
+const ACOES = {
+  ruido: () => ajusta({ chave: 'modo', valor: (visao.fone.ajustes.modo + 1) % 4 }),
+  modo: n => ajusta({ chave: 'modo', valor: +n }),
+  trazer: () => { visao.fone.multiponto.aqui = true; muda(); },
+  microfone: () => { visao.microfone_mudo = !visao.microfone_mudo; muda(); },
+  ouvir: q => { visao.ouvindo = q ? q === 'sim' : !visao.ouvindo; muda(); },
+  tocar: () => { visao.tocando.tocando = !visao.tocando.tocando; muda(); },
+  buscar: () => { visao.buscando = true; muda(); }, parar_busca: () => { visao.buscando = false; muda(); },
+  encaixe: () => setTimeout(() => emite('encaixe', { e: 1, d: 0 }), 1500),
+  autoteste: () => setTimeout(() => emite('autoteste', { erros: 0 }), 900),
+  ensinar: q => setTimeout(() => { visao.config.eixo_sim = visao.config.eixo_nao = [0, 0, 1]; emite('ensinou', { sim: q === 'sim', ok: true }); muda(); }, 1500),
+  esquecer_movimentos: () => { visao.config.eixo_sim = visao.config.eixo_nao = null; muda(); },
+  testar_cabeca: () => setTimeout(() => emite('gesto', { sim: true }), 1800),
+  perfil: n => { visao.perfil = n || null; visao.perfil_fixo = Boolean(n); muda(); },
+};
+const FUNCOES = {
+  visao: () => visao, cartao: () => cartao, ajustar: ajusta,
+  agir: ({ acao }) => { const [n, ...r] = acao.split(':'); ACOES[n]?.(r.join(':')); },
+  configurar: ({ partes }) => { Object.assign(visao.config, partes); muda(); },
+  programas: () => [{ exe: 'spotify.exe', titulo: 'Spotify' }, { exe: 'chrome.exe', titulo: 'Página inicial' }],
+  microfones: () => [{ id: 'a', nome: 'Microfone (Realtek Audio)' }, { id: 'b', nome: 'Microfone USB' }],
+  historico: () => Array.from({ length: 60 }, (_, i) => ({ t: Date.now() / 1000 - (60 - i) * 1300, e: 100 - (i * 3) % 60, d: 98 - (i * 3) % 58, c: 90 - Math.floor(i / 2) })),
+  cor_do_windows: () => '#db9ee5', integracao_instalada: () => false, modo_de_desenvolvedor: () => false, instalar_integracao: () => true, sbc: () => false, definir_sbc: ({ ligado }) => ligado, escolher_programa: () => 'C:\\Exemplo\\programa.exe',
+  desfazer_tudo: () => emite('aviso', { texto: 'Configuração original enviada ao fone.' }),
+  restaurar_fabrica: ({ texto }) => emite(texto === 'RESTAURAR' ? 'aviso' : 'falhou', { chave: 'fabrica', texto: 'Simulação: nada foi enviado.' }),
+  janela: () => {},
+};
+export const chama = async (nome, d) => structuredClone(FUNCOES[nome]?.(d));
+
+window.buds = {
+  fone: p => { Object.assign(visao.fone, p); muda(); },
+  visao: p => { Object.assign(visao, p); muda(); },
+  config: p => { Object.assign(visao.config, p); muda(); },
+  lugar: () => structuredClone(visao),
+  cartao: c => { cartao = c; emite('cartao', c); },
+};

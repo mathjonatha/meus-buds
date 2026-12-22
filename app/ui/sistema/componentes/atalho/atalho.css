@@ -1,0 +1,6 @@
+b4-atalho .tecla{min-height:34px;padding:0 12px;border-radius:var(--r-p);background:var(--toque);color:var(--apagado)}
+b4-atalho .tecla.tem{color:var(--tinta);font-weight:600}
+b4-atalho .tecla.grava{outline:2px solid var(--cor);color:var(--cor)}
+b4-atalho .tira{color:var(--apagado);padding:4px 6px}
+b4-atalho .tira:hover{color:var(--tinta)}
+b4-atalho.recusado .rotulo small{color:var(--alerta)}

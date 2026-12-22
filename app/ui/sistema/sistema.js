@@ -1,0 +1,14 @@
+import './componentes/segmento/segmento.js';
+import './componentes/nivel/nivel.js';
+import './componentes/chave/chave.js';
+import './componentes/menu/menu.js';
+import './componentes/bateria/bateria.js';
+import './componentes/equalizador/equalizador.js';
+import './componentes/campo/campo.js';
+import './componentes/grafico/grafico.js';
+import './componentes/atalho/atalho.js';
+import './componentes/acao/acao.js';
+import './componentes/ciclo/ciclo.js';
+import './componentes/rota/rota.js';
+import './componentes/escuta/escuta.js';
+import './componentes/perfis/perfis.js';

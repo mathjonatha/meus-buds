@@ -1,0 +1,91 @@
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+mod arquivos;
+mod comandos;
+mod config;
+mod diario;
+mod integracao;
+mod janelas;
+mod motor;
+mod saida;
+
+use motor::{Evento, Motor, Pedido};
+use std::sync::mpsc::{channel, Sender};
+use std::sync::Mutex;
+use tauri::{Manager, RunEvent};
+
+pub const ID: &str = "MeusBuds.App";
+pub const NOME: &str = "Meus Buds";
+
+pub struct Central {
+    tx: Mutex<Sender<Evento>>,
+    pub visao: Mutex<Option<motor::Visao>>,
+    pub cartao: Mutex<Option<motor::Cartao>>,
+}
+
+impl Central {
+    pub fn pede(&self, p: Pedido) {
+        if let Ok(tx) = self.tx.lock() {
+            let _ = tx.send(Evento::Pedido(p));
+        }
+    }
+}
+
+fn main() {
+    std::panic::set_hook(Box::new(|p| diario::escreve(&format!("FALHA: {p}"))));
+    let mut config = config::Config::carrega();
+    let (tx, rx) = channel();
+    let central = Central { tx: Mutex::new(tx.clone()), visao: Mutex::default(), cartao: Mutex::default() };
+
+    tauri::Builder::default()
+        .plugin(tauri_plugin_single_instance::init(|app, args, _| integracao::linha_de_comando::executa(app, &args[1..], true)))
+        .plugin(tauri_plugin_autostart::init(tauri_plugin_autostart::MacosLauncher::LaunchAgent, Some(vec!["--bandeja"])))
+        .plugin(tauri_plugin_global_shortcut::Builder::new().build())
+        .plugin(tauri_plugin_dialog::init())
+        .manage(central)
+        .invoke_handler(tauri::generate_handler![
+            comandos::visao,
+            comandos::ajustar,
+            comandos::agir,
+            comandos::configurar,
+            comandos::desfazer_tudo,
+            comandos::restaurar_fabrica,
+            comandos::programas,
+            comandos::historico,
+            comandos::microfones,
+            comandos::cartao,
+            comandos::janela,
+            comandos::escolher_programa,
+            comandos::cor_do_windows,
+            comandos::sbc,
+            comandos::definir_sbc,
+            comandos::integracao_instalada,
+            comandos::instalar_integracao,
+            comandos::modo_de_desenvolvedor,
+        ])
+        .setup(move |app| {
+            let h = app.handle().clone();
+            integracao::le_inicio_automatico(&h, &mut config);
+            integracao::inicia(&h, &config)?;
+            let saida = saida::Tauri(h.clone());
+            std::thread::Builder::new().name("motor".into()).spawn(move || Motor::novo(Box::new(saida), tx, config).roda(rx))?;
+            let args: Vec<_> = std::env::args().skip(1).collect();
+            integracao::linha_de_comando::executa(&h, &args, false);
+            Ok(())
+        })
+        .build(tauri::generate_context!())
+        .expect("não foi possível iniciar o app")
+        .run(|_, e| {
+            if let RunEvent::ExitRequested { api, code: None, .. } = e {
+                api.prevent_exit();
+            }
+        });
+}
+
+pub fn encerra(app: &tauri::AppHandle) {
+    app.exit(0);
+}
+
+pub fn pede(app: &tauri::AppHandle, p: Pedido) {
+    app.state::<Central>().pede(p);
+}

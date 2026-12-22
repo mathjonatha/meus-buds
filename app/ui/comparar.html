@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Comparar o modelo</title>
+<style>body{margin:0;height:100vh;background:#466e96;display:grid;grid-template:1fr 1fr/repeat(3,1fr)}img,canvas{width:100%;height:100%;min-height:0;object-fit:contain}</style></head>
+<body><script type="module">
+import { Cena } from './sistema/componentes/fone3d/cena.js';
+const cores = ['Black', 'White', 'Apricot'];
+for (const c of cores) document.body.append(Object.assign(new Image(), { src: `img/${c}-e.png` }));
+for (const c of cores) {
+  const k = document.createElement('canvas'); document.body.append(k);
+  const n = new Cena(k); await n.abre();
+  n.arruma({ e: true, d: false, estojo: false, aberto: false }); n.instala(); n.cor(c);
+  n.tamanho(k.clientWidth, k.clientHeight); n.longe *= .42; n.fones[0].s = 0;
+  for (let i = 0; i < 3; i++) n.passo(.01, 0);
+}
+document.title = 'pronto';
+</script></body></html>

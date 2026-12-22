@@ -1,0 +1,109 @@
+package br.meusbuds.servico
+
+import android.content.Context
+import android.media.AudioAttributes
+import android.media.AudioManager
+import android.media.AudioPlaybackConfiguration
+import android.os.SystemClock
+import android.view.KeyEvent
+import br.meusbuds.fone.Fone
+import br.meusbuds.fone.Situacao
+import br.meusbuds.fone.tecla
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+
+class ReageAMusica(private val ctx: Context, private val fone: Fone) {
+    private val audio = ctx.getSystemService(AudioManager::class.java)
+    private var agora = false
+    private var ouvindo = false
+    private var pediuEm = -10_000L
+    private var outroEntrouEm = -OUTRO_CHEGANDO
+
+    private val tocando = callbackFlow {
+        val aviso = object : AudioManager.AudioPlaybackCallback() {
+            override fun onPlaybackConfigChanged(l: List<AudioPlaybackConfiguration>) {
+                trySend(l.any(::ehMusica))
+            }
+        }
+        audio.registerAudioPlaybackCallback(aviso, null)
+        trySend(audio.activePlaybackConfigurations.any(::ehMusica))
+        awaitClose { audio.unregisterAudioPlaybackCallback(aviso) }
+    }.distinctUntilChanged()
+
+    private fun ehMusica(c: AudioPlaybackConfiguration) =
+        c.audioAttributes.usage == AudioAttributes.USAGE_MEDIA || c.audioAttributes.usage == AudioAttributes.USAGE_GAME
+
+    fun observa(escopo: CoroutineScope) {
+        escopo.launch {
+            tocando.collectLatest { toca ->
+                agora = toca
+                if (toca && !ouvindo) {
+                    delay(200)
+                    ouvindo = true
+                    comecou()
+                } else if (!toca) {
+                    delay(2000)
+                    ouvindo = false
+                }
+            }
+        }
+        escopo.launch {
+            fone.estado.map { it.multiponto?.doisAparelhos == true }.distinctUntilChanged().drop(1).collect {
+                if (it) outroEntrouEm = SystemClock.elapsedRealtime()
+            }
+        }
+        escopo.launch {
+            fone.estado.map { it.multiponto?.aqui }.distinctUntilChanged().drop(1).collectLatest { aqui ->
+                if (aqui == false && ouvindo) perdeu()
+                if (aqui == true) retoma()
+            }
+        }
+    }
+
+    private fun comecou() {
+        if (!fone.preferencias.config.value.trocaAutomatica) return
+        val m = fone.estado.value.multiponto
+        if (m == null && fone.situacao.value == Situacao.Desconectado) return Unit.also { fone.trazAudio() }
+        if (m == null || m.aqui || m.emChamada) return
+        fone.diario.escreve("play aqui: pedindo o áudio")
+        pediuEm = SystemClock.elapsedRealtime()
+        fone.trazAudio()
+    }
+
+    private suspend fun retoma() {
+        if (SystemClock.elapsedRealtime() - pediuEm > 5000) return
+        pediuEm = -10_000
+        repeat(5) {
+            delay(500)
+            if (!agora) {
+                fone.diario.escreve("o fone pausou a música na troca: retomando")
+                return ctx.tecla(KeyEvent.KEYCODE_MEDIA_PLAY)
+            }
+        }
+    }
+
+    private fun perdeu() {
+        if (SystemClock.elapsedRealtime() - outroEntrouEm < OUTRO_CHEGANDO) {
+            outroEntrouEm = -OUTRO_CHEGANDO
+            fone.diario.escreve("o outro aparelho só entrou: a música daqui continua")
+            pediuEm = SystemClock.elapsedRealtime()
+            fone.trazAudio()
+        } else if (fone.preferencias.config.value.pausarAoPerder) pausa()
+    }
+
+    private fun pausa() {
+        fone.diario.escreve("o outro aparelho assumiu: pausando aqui")
+        ctx.tecla(KeyEvent.KEYCODE_MEDIA_PAUSE)
+    }
+
+    private companion object {
+        const val OUTRO_CHEGANDO = 10_000L
+    }
+}

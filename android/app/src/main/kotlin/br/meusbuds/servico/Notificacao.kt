@@ -1,0 +1,76 @@
+package br.meusbuds.servico
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.graphics.drawable.Icon
+import androidx.compose.ui.graphics.toArgb
+import br.meusbuds.JanelaPrincipal
+import br.meusbuds.R
+import br.meusbuds.config.Acao
+import br.meusbuds.fone
+import br.meusbuds.fone.Situacao
+import br.meusbuds.nucleo.Estado
+import br.meusbuds.visual.APARELHO
+import br.meusbuds.visual.coresDe
+
+class Notificacao(private val ctx: Context) {
+    private val central = ctx.getSystemService(NotificationManager::class.java)
+
+    init {
+        central.createNotificationChannels(
+            listOf(
+                NotificationChannel(FONE, "Fone conectado", NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) },
+                NotificationChannel(AVISOS, "Avisos do fone", NotificationManager.IMPORTANCE_HIGH),
+            ),
+        )
+    }
+
+    private val quadro = QuadroDaNotificacao(ctx)
+
+    fun doFone(s: Situacao, e: Estado): Notification {
+        val c = ctx.fone.preferencias.config.value
+        return Notification.Builder(ctx, FONE)
+            .setSmallIcon(R.drawable.ic_fone)
+            .setColor(coresDe(ctx, c.destaque, escuro = true).cor.toArgb())
+            .setContentTitle(quadro.titulo(s, e)).setContentText(quadro.resumo(s, e))
+            .setSubText(if (s == Situacao.Conectado) "Buds4 Pro" else null)
+            .setStyle(Notification.DecoratedCustomViewStyle())
+            .setCustomContentView(quadro.pequeno(s, e)).setCustomBigContentView(quadro.grande(s, e))
+            .setContentIntent(abre()).setOngoing(true).setOnlyAlertOnce(true).setShowWhen(false)
+            .setCategory(Notification.CATEGORY_STATUS).setVisibility(Notification.VISIBILITY_PUBLIC)
+            .setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_DEFERRED)
+            .build()
+    }
+
+    fun daEscuta(parar: PendingIntent): Notification = Notification.Builder(ctx, FONE)
+        .setSmallIcon(R.drawable.ic_microfone).setContentTitle("Ouvindo pelo microfone").setContentText("O som em volta do $APARELHO está indo para o fone")
+        .setContentIntent(abre()).setOngoing(true).setShowWhen(false)
+        .setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
+        .addAction(Notification.Action.Builder(Icon.createWithResource(ctx, R.drawable.ic_microfone), "Parar", parar).build())
+        .build()
+
+    fun mostra(id: Int, titulo: String, texto: String, acao: Pair<String, Acao>? = null) {
+        val b = Notification.Builder(ctx, AVISOS).setSmallIcon(R.drawable.ic_fone).setContentTitle(titulo).setContentText(texto)
+            .setContentIntent(abre()).setAutoCancel(true)
+        acao?.let { (t, a) -> b.addAction(botao(t, a)) }
+        central.notify(id, b.build())
+    }
+
+    fun atualiza(n: Notification) = central.notify(FIXA, n)
+
+    private fun abre() = PendingIntent.getActivity(ctx, 0, Intent(ctx, JanelaPrincipal::class.java), PendingIntent.FLAG_IMMUTABLE)
+
+    private fun botao(texto: String, a: Acao) =
+        Notification.Action.Builder(Icon.createWithResource(ctx, R.drawable.ic_fone), texto, ServicoFone.pede(ctx, a)).build()
+
+    companion object {
+        const val FIXA = 1
+        const val ESCUTA = 4
+        private const val FONE = "fone"
+        private const val AVISOS = "avisos"
+    }
+}
