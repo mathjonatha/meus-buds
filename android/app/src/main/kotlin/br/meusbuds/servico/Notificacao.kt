@@ -42,7 +42,7 @@ class Notificacao(private val ctx: Context) {
             .setCustomContentView(quadro.pequeno(s, e)).setCustomBigContentView(quadro.grande(s, e))
             .setContentIntent(abre()).setOngoing(true).setOnlyAlertOnce(true).setShowWhen(false)
             .setCategory(Notification.CATEGORY_STATUS).setVisibility(Notification.VISIBILITY_PUBLIC)
-            .setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_DEFERRED)
+            .setForegroundServiceBehavior(if (s == Situacao.Conectado) Notification.FOREGROUND_SERVICE_IMMEDIATE else Notification.FOREGROUND_SERVICE_DEFERRED)
             .build()
     }
 
