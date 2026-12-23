@@ -15,6 +15,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.glance.appwidget.updateAll
 import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.lifecycleScope
+import br.meusbuds.atualiza.Atualizador
 import br.meusbuds.config.Acao
 import br.meusbuds.fone
 import br.meusbuds.fone.Situacao
@@ -34,6 +35,7 @@ import kotlinx.coroutines.launch
 
 class ServicoFone : LifecycleService() {
     private val notificacao by lazy { Notificacao(this) }
+    private val mudo by lazy { Mudo(this) }
     private var naFrente = false
     private var visivel = false
     private var despedida: Job? = null
@@ -65,6 +67,10 @@ class ServicoFone : LifecycleService() {
         ContextCompat.registerReceiver(this, eventos, f, ContextCompat.RECEIVER_EXPORTED)
         ReageAMusica(this, fone).observa(lifecycleScope)
         ReageAoFone(this, fone, notificacao).observa(lifecycleScope)
+        AjustesDoMomento(this, fone).observa(lifecycleScope)
+        mudo.observa()
+        Perto.confere(this)
+        Atualizador.confereTroca(this)
         lifecycleScope.launch {
             combine(fone.situacao, fone.estado) { s, e -> s to e }.distinctUntilChanged().collectLatest { (s, e) ->
                 delay(300)
@@ -81,7 +87,7 @@ class ServicoFone : LifecycleService() {
             }
         }
         lifecycleScope.launch {
-            fone.situacao.drop(1).collect { if (it == Situacao.Desconectado) recolheEm(FONE_SAIU) }
+            fone.situacao.drop(1).collect { if (it == Situacao.Desconectado) { recolheEm(FONE_SAIU); Mudo.solta(this@ServicoFone) } }
         }
         fone.acorda()
     }
@@ -124,6 +130,7 @@ class ServicoFone : LifecycleService() {
 
     override fun onDestroy() {
         unregisterReceiver(eventos)
+        mudo.para()
         super.onDestroy()
     }
 

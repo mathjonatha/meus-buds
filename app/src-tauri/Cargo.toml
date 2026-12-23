@@ -15,6 +15,7 @@ tauri-build = { version = "2", features = [] }
 b4-idioma = { path = "../nucleo/idioma" }
 b4-protocolo = { path = "../nucleo/protocolo" }
 b4-windows = { path = "../nucleo/windows" }
+semver = "1"
 serde.workspace = true
 serde_json.workspace = true
 tauri = { version = "2", features = ["tray-icon", "image-ico"] }
@@ -22,6 +23,7 @@ tauri-plugin-autostart = "2"
 tauri-plugin-dialog = "2"
 tauri-plugin-global-shortcut = "2"
 tauri-plugin-single-instance = "2"
+tauri-plugin-updater = { version = "2.14", default-features = false, features = ["native-tls", "system-proxy"] }
 
 [features]
 custom-protocol = ["tauri/custom-protocol"]

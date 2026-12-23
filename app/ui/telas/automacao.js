@@ -1,11 +1,13 @@
 import { AUTOMACAO_PROPRIA } from '../nucleo/plataforma.js';
+import { DAQUI } from './daqui.js';
 import { tr } from '../nucleo/idioma.js';
 
 export const html = AUTOMACAO_PROPRIA ?? `
 <section><h1>${tr('Áudio entre aparelhos')}</h1><b4-rota></b4-rota>
-  <b4-chave config="troca_automatica" titulo="${tr('Troca automática')}" descricao="${tr('Traz o áudio quando algo começa a tocar aqui, se você não estiver em chamada no outro aparelho')}"></b4-chave>
+  <b4-chave config="troca_automatica" titulo="${tr('Troca automática')}" descricao="${tr('Traz o som quando algo começa a tocar aqui, menos durante uma chamada no outro aparelho. Desligada, o som só vem quando você tocar em “Trazer áudio para cá”')}"></b4-chave>
   <b4-chave config="chamar_ao_tocar" quando="config.troca_automatica" titulo="${tr('Chamar o fone mesmo desconectado')}" descricao="${tr('Ao dar play aqui, conecta o fone que está no celular. Nesse caso o app não sabe se há uma chamada nele')}"></b4-chave>
   <b4-chave config="pausar_ao_perder" titulo="${tr('Pausar aqui quando o fone sair')}"></b4-chave></section>
+${DAQUI}
 <section><b4-perfis></b4-perfis>
   <b4-chave config="perfis_voltam" titulo="${tr('Voltar ao que era ao sair do programa')}"></b4-chave></section>
 <section><h1>${tr('Regras')}</h1>

@@ -36,7 +36,7 @@ import br.meusbuds.visual.Ritmo
 import br.meusbuds.visual.tr
 
 @Composable
-fun Rota(aqui: Boolean, notaDaqui: String, notaDoOutro: String, modifier: Modifier = Modifier) {
+fun Rota(aqui: Boolean, outro: String, notaDaqui: String, notaDoOutro: String, modifier: Modifier = Modifier) {
     val c = LocalCores.current
     val onde by animateFloatAsState(if (aqui) 0f else 1f, tween(800, easing = Ritmo.sai), label = "onde")
     Row(
@@ -50,7 +50,7 @@ fun Rota(aqui: Boolean, notaDaqui: String, notaDoOutro: String, modifier: Modifi
         },
     ) {
         Ponto(if (E_TABLET) R.drawable.ic_tablet else R.drawable.ic_celular, tr("Este {0}", APARELHO), notaDaqui, aqui, Modifier.weight(1f))
-        Ponto(R.drawable.ic_computador, tr("Outro aparelho"), notaDoOutro, !aqui, Modifier.weight(1f))
+        Ponto(if (outro == tr("Outro celular")) R.drawable.ic_celular else R.drawable.ic_computador, outro, notaDoOutro, !aqui, Modifier.weight(1f))
     }
 }
 

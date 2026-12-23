@@ -16,12 +16,18 @@ pub struct Programa {
 unsafe fn exe_da_janela(h: HWND) -> Option<String> {
     let mut pid = 0;
     GetWindowThreadProcessId(h, Some(&mut pid));
-    let p = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid).ok()?;
+    exe_do_processo(pid)
+}
+
+pub fn exe_do_processo(pid: u32) -> Option<String> {
     let mut b = [0u16; 1024];
     let mut n = b.len() as u32;
-    let r = QueryFullProcessImageNameW(p, PROCESS_NAME_WIN32, PWSTR(b.as_mut_ptr()), &mut n);
-    let _ = CloseHandle(p);
-    r.ok()?;
+    unsafe {
+        let p = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid).ok()?;
+        let r = QueryFullProcessImageNameW(p, PROCESS_NAME_WIN32, PWSTR(b.as_mut_ptr()), &mut n);
+        let _ = CloseHandle(p);
+        r.ok()?;
+    }
     let c = String::from_utf16_lossy(&b[..n as usize]);
     c.rsplit('\\').next().map(str::to_lowercase)
 }

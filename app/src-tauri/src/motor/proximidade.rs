@@ -134,7 +134,7 @@ impl Motor {
         let agora = Instant::now();
         self.proximidade.conectando_ate = Some(agora + Duration::from_secs(20));
         self.mudou = true;
-        if self.config.troca_automatica && !self.conexao.ligado {
+        if !self.conexao.ligado {
             self.proximidade.ligar_som_ate = Some(agora + Duration::from_secs(6));
             self.marca_antes(end, agora);
         } else {

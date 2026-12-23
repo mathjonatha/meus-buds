@@ -1,4 +1,4 @@
-use super::area;
+use super::{area, insiste};
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::time::Duration;
 use tauri::{AppHandle, LogicalPosition, Manager, WebviewUrl, WebviewWindowBuilder};
@@ -6,8 +6,6 @@ use tauri::{AppHandle, LogicalPosition, Manager, WebviewUrl, WebviewWindowBuilde
 const LARGURA: f64 = 440.0;
 const ALTURA: f64 = 400.0;
 const DESCARTE: Duration = Duration::from_secs(45);
-const TENTATIVAS: u32 = 5;
-const ESPERA: Duration = Duration::from_millis(200);
 static VEZ: AtomicU32 = AtomicU32::new(0);
 static CRIANDO: AtomicBool = AtomicBool::new(false);
 
@@ -37,13 +35,7 @@ pub fn mostra(app: &AppHandle, posicao: &str) {
     }
     let app = app.clone();
     std::thread::spawn(move || {
-        for vez in 1..=TENTATIVAS {
-            match cria(&app, p) {
-                Ok(()) => break,
-                Err(e) if vez == TENTATIVAS => crate::diario::escreve(&format!("cartão: {e}")),
-                Err(_) => std::thread::sleep(ESPERA),
-            }
-        }
+        insiste("cartão", || cria(&app, p));
         CRIANDO.store(false, Ordering::SeqCst);
     });
 }

@@ -15,6 +15,10 @@ pub fn le<T: DeserializeOwned>(nome: &str) -> Option<T> {
     serde_json::from_slice(&fs::read(pasta().join(nome)).ok()?).ok()
 }
 
+pub fn copia(de: &str, para: &str) {
+    let _ = fs::copy(pasta().join(de), pasta().join(para));
+}
+
 pub fn grava<T: Serialize>(nome: &str, v: &T) {
     let p = pasta();
     let f = || -> std::io::Result<()> {

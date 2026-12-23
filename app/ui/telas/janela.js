@@ -4,13 +4,14 @@ import '../nucleo/aparencia.js';
 import { recado } from '../sistema/componentes/recado/recado.js';
 import { $, $$, calmo } from '../nucleo/dom.js';
 import { ouve, ouveEnvio } from '../nucleo/loja.js';
-import { escuta, janela } from '../nucleo/ponte.js';
+import { chama, escuta, janela } from '../nucleo/ponte.js';
 import { SITUACOES_PROPRIAS } from '../nucleo/plataforma.js';
 import * as inicio from './inicio.js';
 import * as som from './som.js';
 import * as controles from './controles.js';
 import * as automacao from './automacao.js';
 import * as ajustes from './ajustes.js';
+import { recebeCurva } from './curva.js';
 import { tr } from '../nucleo/idioma.js';
 
 const TELAS = { inicio, som, controles, automacao, ajustes }, ORDEM = Object.keys(TELAS);
@@ -52,7 +53,11 @@ escuta('aviso', d => recado(d.texto));
 escuta('microfone', d => recado(d.mudo ? tr('Microfone silenciado') : tr('Microfone ligado')));
 
 escuta('ir', vai);
+const curvaPorLink = async () => { const c = await chama('curva'); if (c) { vai('som'); recebeCurva(c); } };
+escuta('ir', t => { if (t === 'som') curvaPorLink(); });
+escuta('curva', curvaPorLink);
 const volta = sessionStorage.getItem('volta');
 sessionStorage.removeItem('volta');
 troca([volta, window.telaInicial].find(x => TELAS[x]) ?? 'inicio');
 setTimeout(() => janela('pronta'));
+curvaPorLink();

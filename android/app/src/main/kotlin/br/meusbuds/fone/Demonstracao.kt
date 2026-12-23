@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import br.meusbuds.nucleo.Ajustes
+import br.meusbuds.nucleo.Aparelho
 import br.meusbuds.nucleo.Estado
 import br.meusbuds.nucleo.Informacoes
 import br.meusbuds.nucleo.Lado
@@ -29,7 +30,7 @@ object Demonstracao {
             firmwareE = "R640XXU0AZD2", firmwareD = "R640XXU0AZD2", hardware = "rev1.0", serieE = "EXEMPLO0001", serieD = "EXEMPLO0002",
             temperaturaE = 33.4, temperaturaD = 33.1, ciclosE = 41, ciclosD = 40,
         ),
-        multiponto = Multiponto(doisAparelhos = true, aqui = true, tocando = true, emChamada = false), sincronizado = true,
+        multiponto = Multiponto(doisAparelhos = true, aqui = true, tocando = true, emChamada = false), outro = Aparelho.Computador, sincronizado = true,
     )
 
     enum class Cena(private val frase: String, val monta: (Estado) -> Estado) {

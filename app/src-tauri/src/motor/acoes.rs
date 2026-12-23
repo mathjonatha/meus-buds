@@ -21,10 +21,8 @@ impl Motor {
             "proxima" => self.tecla(Tecla::Proxima),
             "anterior" => self.tecla(Tecla::Anterior),
             "microfone" => {
-                if let Some(m) = audio::alterna_microfone() {
-                    self.som.mudo = Some(m);
-                    self.mudou = true;
-                    self.saida.sinal("microfone", json!({ "mudo": m }));
+                if audio::alterna_microfone().is_some() {
+                    self.confere_microfone();
                 }
             }
             "ouvir" => self.ouve_microfone(match arg {
@@ -78,6 +76,8 @@ impl Motor {
                 self.perfis.fixo = p.is_some();
                 self.troca_perfil(p);
             }
+            "verificar_atualizacao" => self.verifica_atualizacao(),
+            "atualizar" => self.atualiza_agora(),
             "painel" | "janela" | "sair" => self.saida.janela(nome),
             "bloquear" => drop(sistema::bloqueia_tela()),
             "abrir" => {

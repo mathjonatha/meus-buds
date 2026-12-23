@@ -12,3 +12,4 @@ import './componentes/ciclo/ciclo.js';
 import './componentes/rota/rota.js';
 import './componentes/escuta/escuta.js';
 import './componentes/perfis/perfis.js';
+import './componentes/versao/versao.js';

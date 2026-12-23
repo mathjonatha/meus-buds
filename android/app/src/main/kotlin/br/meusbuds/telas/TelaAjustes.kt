@@ -1,6 +1,5 @@
 package br.meusbuds.telas
 
-import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -26,7 +25,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.core.net.toUri
 import br.meusbuds.R
 import br.meusbuds.config.CorDoFone
 import br.meusbuds.config.Destaque
@@ -43,7 +41,6 @@ import br.meusbuds.visual.LocalCores
 import br.meusbuds.visual.coresDe
 import br.meusbuds.visual.tr
 
-private const val PROJETO = "https://github.com/mathjonatha/meus-buds"
 private val TEMAS get() = listOf(Tema.Escuro to tr("Escuro"), Tema.Claro to tr("Claro"), Tema.Sistema to tr("Sistema"))
 private val DESTAQUES get() = listOf(
     Destaque.Pessego to tr("Pêssego"), Destaque.Gelo to tr("Gelo"), Destaque.Rosa to tr("Rosa"), Destaque.Aco to tr("Aço"), Destaque.Sistema to tr("Cores do {0}", APARELHO),
@@ -73,16 +70,13 @@ fun TelaAjustes() {
     Restaurar()
     Idiomas()
     Projeto()
+    Versao()
 }
 
 @Composable
 private fun Idiomas() {
     val ctx = LocalContext.current
-    val c = LocalCores.current
-    Row(Modifier.padding(top = 28.dp), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
-        Icon(painterResource(R.drawable.ic_idioma), null, Modifier.size(24.dp), c.apagado)
-        Box(Modifier.weight(1f)) { Escolha(tr("Idioma"), Idioma.OPCOES.map { it to it.nome }, Idioma.atual) { Idioma.troca(ctx, it) } }
-    }
+    Box(Modifier.padding(top = 28.dp)) { Escolha(tr("Idioma"), Idioma.OPCOES.map { it to it.nome }, Idioma.atual) { Idioma.troca(ctx, it) } }
 }
 
 @Composable
@@ -91,7 +85,7 @@ private fun Projeto() {
     val c = LocalCores.current
     Row(
         Modifier.fillMaxWidth().padding(top = 16.dp).clip(RoundedCornerShape(14.dp)).background(c.alto)
-            .clickable(role = Role.Button) { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, PROJETO.toUri())) } }
+            .clickable(role = Role.Button) { ctx.abrePagina(PROJETO) }
             .padding(horizontal = 18.dp, vertical = 16.dp),
         Arrangement.spacedBy(16.dp), Alignment.CenterVertically,
     ) {

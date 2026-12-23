@@ -1,10 +1,11 @@
 use super::Motor;
 use crate::config::Quando;
-use b4_windows::sistema;
+use b4_windows::{audio, sistema};
 use serde_json::Value;
 use std::time::{Duration, Instant};
 
 const FIRMEZA: Duration = Duration::from_secs(2);
+const SOLTOU_O_MICROFONE: Duration = Duration::from_secs(12);
 
 struct Mudanca {
     chave: String,
@@ -20,6 +21,8 @@ pub struct Perfis {
     mudancas: Vec<Mudanca>,
     abertos: Vec<String>,
     abertos_em: Option<Instant>,
+    no_microfone: Vec<String>,
+    microfone_em: Option<Instant>,
 }
 
 impl Perfis {
@@ -28,6 +31,10 @@ impl Perfis {
     }
     pub fn usuario_mudou(&mut self, chave: &str) {
         self.mudancas.retain(|m| m.chave != chave);
+    }
+    pub fn segura(&mut self, chave: &str, antes: &Value) -> bool {
+        let m = self.mudancas.iter_mut().find(|m| m.chave == chave);
+        m.map(|m| m.antes = antes.clone()).is_some()
     }
 }
 
@@ -41,23 +48,31 @@ impl Motor {
             self.perfis.abertos_em = Some(agora);
             self.perfis.abertos = sistema::programas_abertos().into_iter().map(|p| p.exe).collect();
         }
+        let ve_microfone = self.config.perfis.iter().any(|p| p.ativo && p.quando == Quando::Microfone);
+        if ve_microfone && self.perfis.microfone_em.is_none_or(|t| agora - t >= Duration::from_secs(2)) {
+            self.perfis.microfone_em = Some(agora);
+            self.perfis.no_microfone = audio::usando_o_microfone();
+        }
         let frente = sistema::em_primeiro_plano();
-        if frente.as_deref() == Some("meus-buds.exe") {
+        let pelo_microfone = |nome: Option<&String>| self.config.perfis.iter().any(|p| Some(&p.nome) == nome && p.quando == Quando::Microfone);
+        let saindo_do_microfone = pelo_microfone(self.perfis.ativo.as_ref());
+        let vale = |so_microfone: bool| {
+            let mut l = self.config.perfis.iter().filter(|p| (p.quando == Quando::Microfone) == so_microfone);
+            l.find(|p| p.vale_para(frente.as_deref(), &self.perfis.abertos, &self.perfis.no_microfone)).map(|p| p.nome.clone())
+        };
+        let chamada = vale(true);
+        if chamada.is_none() && !saindo_do_microfone && frente.as_deref() == Some("meus-buds.exe") {
             return;
         }
-        let alvo = self
-            .config
-            .perfis
-            .iter()
-            .find(|p| p.vale_para(frente.as_deref(), &self.perfis.abertos))
-            .map(|p| p.nome.clone());
+        let alvo = chamada.or_else(|| vale(false));
+        let firmeza = if saindo_do_microfone { SOLTOU_O_MICROFONE } else { FIRMEZA };
         if alvo == self.perfis.ativo {
             self.perfis.candidato = None;
             return;
         }
         match &self.perfis.candidato {
             Some((c, t)) if *c == alvo => {
-                if agora - *t >= FIRMEZA {
+                if agora - *t >= firmeza {
                     self.troca_perfil(alvo);
                 }
             }

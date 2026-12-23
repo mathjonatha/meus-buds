@@ -1,7 +1,7 @@
 import { $ } from '../nucleo/dom.js';
 import { ouve } from '../nucleo/loja.js';
 import { age } from '../nucleo/ponte.js';
-import { AQUI, NENHUM, notaDoLugar, ondeEsta } from '../sistema/componentes/rota/rota.js';
+import { AQUI, NENHUM, nomeDoLugar, notaDoLugar, ondeEsta } from '../sistema/componentes/rota/rota.js';
 import { AUSENTE_PROPRIO } from '../nucleo/plataforma.js';
 import { nomeDoPerfil } from '../nucleo/textos.js';
 import { abreBusca } from './buscar.js';
@@ -45,7 +45,7 @@ export function liga(el) {
   let antes;
   return ouve(v => {
     const onde = ondeEsta(v), aqui = onde === AQUI, t = $('#trazer', el);
-    $('#host', el).textContent = onde;
+    $('#host', el).textContent = nomeDoLugar(v);
     $('#host-nota', el).textContent = notaDoLugar(v);
     t.disabled = aqui || v.chamando || onde === NENHUM && v.situacao !== 'desconectado';
     t.textContent = v.chamando ? tr('Conectando…') : aqui ? tr('Já está aqui') : tr('Trazer para cá');

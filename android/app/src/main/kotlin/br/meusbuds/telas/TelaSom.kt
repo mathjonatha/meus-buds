@@ -29,6 +29,7 @@ fun TelaSom() {
             EQ.forEach { (v, t) -> Ficha(t, a.eq == v, ativo = e.sincronizado) { fone.ajusta(Campos.eq, v) } }
         }
         Equalizador(bandasDe(a), Modifier.padding(top = 8.dp), e.sincronizado) { fone.ajusta(Campos.eqBandas, it) }
+        Curvas()
         Nivel(Campos.balanco, tr("Balanço"), 0..32, doMeio = true) {
             if (it == 16) tr("Centro") else if (it < 16) "Esquerda ${16 - it}" else "Direita ${it - 16}"
         }

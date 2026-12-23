@@ -4,6 +4,7 @@ import { cargaHtml, numero } from '../sistema/componentes/bateria/bateria.js';
 import { $ } from '../nucleo/dom.js';
 import { atual } from '../nucleo/loja.js';
 import { age, chama, escuta, janela } from '../nucleo/ponte.js';
+import { novidadesDe } from '../nucleo/projeto.js';
 import { tr } from '../nucleo/idioma.js';
 
 const espera = ms => new Promise(r => setTimeout(r, ms));
@@ -18,6 +19,8 @@ const TIPOS = {
   conectado: c => ({ titulo: tr('Buds4 Pro conectado'), texto: '', niveis: c, dura: 6500, cena: 'chegada' }),
   bateria: c => ({ titulo: tr('Bateria acabando'), texto: tr('Coloque os fones no estojo quando puder.'), niveis: c, dura: 9000, cena: 'par' }),
   nao_respondeu: () => ({ titulo: tr('Os fones não responderam'), texto: tr('Abra o estojo perto do computador e tente de novo.'), acoes: [['conectar', tr('Tentar de novo')], ['', tr('Fechar')]], dura: 10_000, cena: 'convite' }),
+  atualizacao: c => ({ titulo: tr('Versão {0} pronta', c.versao), texto: tr('O app fecha por alguns segundos e volta sozinho.'), acoes: [['atualizar', tr('Atualizar agora')], ['', tr('Depois')]], dura: 16_000, curto: true }),
+  atualizado: c => ({ titulo: tr('Meus Buds atualizado'), texto: tr('Agora na versão {0}.', c.versao), acoes: [[novidadesDe(c.versao), tr('Ver novidades')], ['', tr('Fechar')]], dura: 8000, curto: true }),
   postura: () => ({ titulo: tr('Hora de endireitar o pescoço'), texto: tr('Sua cabeça está inclinada há alguns minutos.'), acoes: [['centralizar', tr('Estou reto agora')], ['', tr('Certo')]], dura: 12_000, curto: true }),
 };
 

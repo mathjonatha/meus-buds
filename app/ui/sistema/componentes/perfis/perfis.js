@@ -21,7 +21,9 @@ const le = s => s === '' ? undefined : JSON.parse(s);
 function resumo(p) {
   const a = p.ajustes, partes = [a.modo != null && nomeDe(MODOS, a.modo), a.eq != null && tr('equalizador {0}', nomeDe(EQ, a.eq)), a.conversa != null && (a.conversa ? tr('detectar voz ligado') : tr('detectar voz desligado')), a.propria_voz && tr('ouvir minha voz'), a.baixa_latencia && tr('baixa latência')].filter(Boolean);
   const texto = partes.join(', ') || tr('nada muda');
-  return WEB ? texto[0].toUpperCase() + texto.slice(1) : `${p.programas.map(semExe).join(', ') || tr('Nenhum programa')}: ${texto}`;
+  if (WEB) return texto[0].toUpperCase() + texto.slice(1);
+  const programas = p.programas.map(semExe).join(', '), fala = p.quando === 'microfone';
+  return `${fala ? tr('{0} no microfone', programas || tr('Qualquer programa')) : programas || tr('Nenhum programa')}: ${texto}`;
 }
 
 class Perfis extends Vinculado {
@@ -57,7 +59,8 @@ class Perfis extends Vinculado {
     const nome = $('#p-nome', d), mais = $('#p-mais', d), quando = $('#p-quando', d), fichas = $('.fichas', d);
     nome.value = p.nome; quando.value = p.quando;
     $$('[data-c]', d).forEach(s => { s.value = String(p.ajustes[s.dataset.c] ?? ''); });
-    const pinta = () => { fichas.innerHTML = p.programas.map((x, k) => `<span>${seguro(semExe(x))}<button type="button" data-k="${k}" aria-label="${tr('Tirar {0}', seguro(x))}">✕</button></span>`).join('') || `<small class="nota">${tr('Escolha abaixo')}</small>`; };
+    const pinta = () => { fichas.innerHTML = p.programas.map((x, k) => `<span>${seguro(semExe(x))}<button type="button" data-k="${k}" aria-label="${tr('Tirar {0}', seguro(x))}">✕</button></span>`).join('') || `<small class="nota">${quando.value === 'microfone' ? tr('Qualquer programa') : tr('Escolha abaixo')}</small>`; };
+    quando.onchange = pinta;
     pinta();
     fichas.onclick = e => { if (e.target.dataset.k) { p.programas.splice(+e.target.dataset.k, 1); pinta(); } };
     mais.onchange = async () => {

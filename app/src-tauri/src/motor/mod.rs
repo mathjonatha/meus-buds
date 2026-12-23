@@ -1,7 +1,9 @@
 mod acoes;
+mod atualizacao;
 mod cabeca;
 mod cartoes;
 mod conexao;
+mod daqui;
 mod envio;
 mod escuta;
 mod historico;
@@ -15,6 +17,7 @@ mod som;
 mod troca;
 mod visao;
 
+pub use atualizacao::Achado;
 pub use cartoes::Cartao;
 pub use historico::Amostra;
 pub use visao::Visao;
@@ -26,6 +29,8 @@ use b4_windows::midia::Midia;
 use serde_json::Value;
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender};
 use std::time::{Duration, Instant};
+
+const LENTO: Duration = Duration::from_millis(700);
 
 #[derive(Debug)]
 pub enum Pedido {
@@ -44,6 +49,7 @@ pub enum Evento {
     AudioPedido(bool),
     PortaDaTroca(u32),
     EscutaAcabou(u32, b4_windows::audio::Fim),
+    Atualizacao(Achado),
 }
 
 pub trait Saida: Send {
@@ -52,6 +58,10 @@ pub trait Saida: Send {
     fn cartao(&self, c: &Cartao, config: &Config);
     fn janela(&self, qual: &str);
     fn modo_mudou(&self, antes: u8, agora: &Ajustes, config: &Config);
+    fn microfone_mudou(&self, mudo: bool, config: &Config);
+    fn procura_atualizacao(&self);
+    fn instala_atualizacao(&self);
+    fn janela_aberta(&self) -> bool;
     fn configurou(&self, antes: &Config, agora: &Config);
 }
 
@@ -73,6 +83,9 @@ pub struct Motor {
     ouvir: escuta::Ouvir,
     historico: historico::Historico,
     letreiro: letreiro::Letreiro,
+    daqui: b4_protocolo::Daqui,
+    atualizacao: atualizacao::Controle,
+    inicio: Instant,
     mudou: bool,
 }
 
@@ -96,6 +109,9 @@ impl Motor {
             ouvir: Default::default(),
             historico: historico::Historico::carrega(),
             letreiro: Default::default(),
+            daqui: Default::default(),
+            atualizacao: atualizacao::Controle::novo(),
+            inicio: Instant::now(),
             mudou: true,
         }
     }
@@ -124,6 +140,12 @@ impl Motor {
                 self.tique_som();
                 self.tique_chamado(agora);
                 self.tique_historico();
+                self.tique_daqui(agora);
+                self.tique_atualizacao(agora);
+            }
+            let demora = agora.elapsed();
+            if demora >= LENTO {
+                crate::diario::escreve(&format!("motor lento: {} ms", demora.as_millis()));
             }
             if std::mem::take(&mut self.mudou) {
                 self.confere_modo(agora);
@@ -142,6 +164,7 @@ impl Motor {
             Evento::AudioPedido(ok) => self.audio_respondeu(ok),
             Evento::PortaDaTroca(p) => self.aprendeu_porta(p),
             Evento::EscutaAcabou(v, f) => self.escuta_acabou(v, f),
+            Evento::Atualizacao(a) => self.achou_atualizacao(a),
         }
     }
 
@@ -168,6 +191,7 @@ impl Motor {
                 if antes != self.config {
                     self.config.salva();
                     self.saida.configurou(&antes, &self.config);
+                    self.daqui_configurou(&antes);
                     self.escuta_configurou(antes.escuta_microfone != self.config.escuta_microfone);
                 }
                 self.mudou = true;

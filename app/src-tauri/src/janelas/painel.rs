@@ -1,7 +1,7 @@
-use super::area;
+use super::{area, insiste};
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering::SeqCst};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
-use tauri::{AppHandle, Emitter, LogicalPosition, Manager, WebviewUrl, WebviewWindowBuilder, WindowEvent};
+use tauri::{AppHandle, Emitter, LogicalPosition, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent};
 
 const LARGURA: f64 = 412.0;
 const ALTURA: f64 = 520.0;
@@ -87,7 +87,9 @@ pub fn prepara(app: &AppHandle) {
     let app = app.clone();
     std::thread::spawn(move || {
         if let Some(p) = lugar(&app) {
-            cria(&app, p);
+            if let Some(w) = insiste("painel", || cria(&app, p)) {
+                fecha_ao_sair(&app, &w);
+            }
         }
         CRIANDO.store(false, SeqCst);
         if !QUER.load(SeqCst) {
@@ -96,8 +98,8 @@ pub fn prepara(app: &AppHandle) {
     });
 }
 
-fn cria(app: &AppHandle, p: LogicalPosition<f64>) {
-    let r = WebviewWindowBuilder::new(app, "painel", WebviewUrl::App("painel.html".into()))
+fn cria(app: &AppHandle, p: LogicalPosition<f64>) -> tauri::Result<WebviewWindow> {
+    WebviewWindowBuilder::new(app, "painel", WebviewUrl::App("painel.html".into()))
         .title(b4_idioma::tr("Painel rápido"))
         .inner_size(LARGURA, ALTURA)
         .position(p.x, p.y)
@@ -108,18 +110,16 @@ fn cria(app: &AppHandle, p: LogicalPosition<f64>) {
         .skip_taskbar(true)
         .always_on_top(true)
         .visible(false)
-        .build();
-    match r {
-        Ok(w) => {
-            let app = app.clone();
-            w.on_window_event(move |e| {
-                if let WindowEvent::Focused(false) = e {
-                    if app.get_webview_window("painel").is_some_and(|w| w.is_visible().unwrap_or(false)) {
-                        esconde(&app);
-                    }
-                }
-            });
+        .build()
+}
+
+fn fecha_ao_sair(app: &AppHandle, w: &WebviewWindow) {
+    let app = app.clone();
+    w.on_window_event(move |e| {
+        if let WindowEvent::Focused(false) = e {
+            if app.get_webview_window("painel").is_some_and(|w| w.is_visible().unwrap_or(false)) {
+                esconde(&app);
+            }
         }
-        Err(e) => crate::diario::escreve(&format!("painel: {e}")),
-    }
+    });
 }

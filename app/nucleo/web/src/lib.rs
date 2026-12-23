@@ -2,7 +2,7 @@ mod memoria;
 mod nomes;
 mod novidades;
 
-use b4_protocolo::{aprende_eixo, comando_de, Ajustes, Canal, Comando, DetectorCabeca, Eixos, Estado, GestoCabeca, Leitor, Quaternio};
+use b4_protocolo::{aprende_eixo, comando_de, Ajustes, Canal, Comando, Daqui, DetectorCabeca, Eixos, Estado, GestoCabeca, Leitor, Quaternio};
 use serde::de::DeserializeOwned;
 use serde_json::{json, Value};
 
@@ -10,11 +10,12 @@ pub struct Nucleo {
     leitor: Leitor,
     estado: Estado,
     detector: DetectorCabeca,
+    daqui: Daqui,
 }
 
 impl Default for Nucleo {
     fn default() -> Self {
-        Self { leitor: Leitor::novo(Canal::Ajustes), estado: Estado::default(), detector: DetectorCabeca::default() }
+        Self { leitor: Leitor::novo(Canal::Ajustes), estado: Estado::default(), detector: DetectorCabeca::default(), daqui: Daqui::default() }
     }
 }
 
@@ -59,9 +60,12 @@ impl Nucleo {
             "caiu" => {
                 self.leitor = Leitor::novo(Canal::Ajustes);
                 self.estado.desconecta();
+                self.daqui.desligou();
                 json!(self.estado)
             }
             "estado" => json!(self.estado),
+            "aceita_modo" => json!(self.estado.aceita_modo(pega(p, "modo")?)),
+            "som_chegou" => json!(self.daqui.passo(&self.estado, pega(p, "t")?)),
             "cabeca_inicia" => {
                 let padrao = Eixos::default();
                 let (sim, nao) = (pega(p, "sim").unwrap_or(padrao.sim), pega(p, "nao").unwrap_or(padrao.nao));

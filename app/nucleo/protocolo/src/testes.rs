@@ -72,6 +72,11 @@ fn multiponto_real() {
     for (h, (dois, aqui, toca, chamada)) in casos {
         e.aplica(&um(Canal::Ajustes, h));
         let m = e.multiponto.unwrap();
+        let outro = match (m.aqui, m.dois_aparelhos) {
+            (true, false) => None,
+            _ => Some(Aparelho::Celular),
+        };
+        assert_eq!(e.outro, outro);
         assert_eq!((m.dois_aparelhos, m.aqui, m.tocando, m.em_chamada), (dois, aqui, toca, chamada));
     }
 }
@@ -197,4 +202,53 @@ fn mensagens_curtas_nao_causam_erro() {
             e.aplica(&Quadro { id, dados: vec![0xFF; n], fragmento: false });
         }
     }
+}
+
+#[test]
+fn ajustes_daqui_so_quando_o_som_chega_de_verdade() {
+    let som = |aqui, tocando| Estado {
+        sincronizado: true,
+        lugar_e: Lugar::NoOuvido,
+        multiponto: Some(Multiponto { dois_aparelhos: true, aqui, tocando, em_chamada: false }),
+        ..Default::default()
+    };
+    let mut d = Daqui::default();
+    assert!(!d.passo(&som(true, false), 0.0));
+    assert!(!d.passo(&som(true, false), 9.0), "sem tocar, o fone só está passeando");
+    assert!(!d.passo(&som(true, true), 10.0));
+    assert!(d.passo(&som(true, true), 11.5));
+    assert!(!d.passo(&som(true, true), 20.0), "uma vez por chegada");
+    d.passo(&som(false, false), 21.0);
+    d.passo(&som(true, true), 22.0);
+    assert!(!d.passo(&som(true, true), 24.0), "o outro não tocou nada");
+    d.passo(&som(false, true), 30.0);
+    d.passo(&som(true, true), 31.0);
+    d.passo(&som(false, true), 32.0);
+    assert!(!d.passo(&som(true, true), 33.0), "tomada curta não conta");
+    assert!(d.passo(&som(true, true), 35.0));
+    d.desligou();
+    let fora = Estado { lugar_e: Lugar::Fora, ..som(true, true) };
+    d.passo(&fora, 40.0);
+    assert!(!d.passo(&fora, 45.0), "fora do ouvido o modo não liga");
+}
+
+#[test]
+fn com_um_fone_so_o_anc_espera_o_segundo() {
+    let e = |d| Estado {
+        sincronizado: true,
+        lugar_e: Lugar::NoOuvido,
+        lugar_d: d,
+        multiponto: Some(Multiponto { dois_aparelhos: false, aqui: true, tocando: true, em_chamada: false }),
+        ..Default::default()
+    };
+    let (um, dois) = (e(Lugar::Fora), e(Lugar::NoOuvido));
+    assert!(!um.aceita_modo(1) && !um.aceita_modo(3) && um.aceita_modo(2));
+    assert!(dois.aceita_modo(1));
+    let mut d = Daqui::default();
+    d.passo(&um, 0.0);
+    assert!(d.passo(&um, 2.0));
+    assert!(!d.passo(&um, 3.0));
+    assert!(d.passo(&dois, 4.0), "colocou o segundo");
+    assert!(!d.passo(&dois, 5.0));
+    assert!(!d.passo(&um, 6.0) && !d.passo(&dois, 7.0), "tirar e colocar não repete");
 }

@@ -54,7 +54,9 @@ Alerts when connected, a quick panel, a notification with the modes and a subtle
 | Battery of each earbud and the case | ✓ | ✓ | ✓ |
 | Noise cancelling, ambient sound and adaptive, with strength | ✓ | ✓ | ✓ |
 | Ready-made equalizer or your own | ✓ | ✓ | ✓ |
-| Sound that switches devices when you press play | ✓ | ✓ | |
+| Save equalizer curves and send them as a link | ✓ | ✓ | ✓ |
+| Sound that switches devices when you press play, or only with the button if you prefer | ✓ | ✓ | |
+| Separate mode and equalizer for each device | ✓ | ✓ | ✓ |
 | "Bring here": move the sound to any of your devices with one tap | ✓ | ✓ | ✓ |
 | Choose what each stem gesture does | ✓ | ✓ | ✓ |
 | Answer with your head: yes and no | ✓ | ✓ | ✓ |
@@ -69,6 +71,9 @@ Alerts when connected, a quick panel, a notification with the modes and a subtle
 | Quick panel on the icon next to the clock | ✓ | | |
 | Floating window with battery and modes | | | ✓ |
 | Profiles that change with the program in use | ✓ | | |
+| Meeting profile that starts on its own during calls | ✓ | ✓ | |
+| Notice when the microphone is muted | ✓ | ✓ | |
+| Updates from within the app | ✓ | ✓ | |
 | Keyboard shortcuts and taskbar buttons | ✓ | | |
 | Commands in the PowerToys Palette | ✓ | | |
 | Notification with battery and modes | | ✓ | |
@@ -95,7 +100,7 @@ Just curious? The page has a demo that works without the earbuds.
 2. [Download the app](../../releases/latest/download/MeusBuds-android.apk) and open it.
 3. Allow the installation when the phone asks and accept the Bluetooth access.
 
-The app follows the language of your system. To change it, go to **Settings** and choose next to the globe.
+The app follows the language of your system. To change it, go to **Settings** and choose under **Language**.
 
 Use one app at a time on each device: close Galaxy Wearable or any other earbuds app before opening Meus Buds.
 
@@ -103,6 +108,7 @@ Use one app at a time on each device: close Galaxy Wearable or any other earbuds
 
 - Made for the **Galaxy Buds4 Pro**. Other models have not been tested.
 - The app **does not update the earbuds' software**.
+- Starting with version 0.1.4, the app looks for new versions of itself on GitHub. It is the only internet connection it makes, and you can turn it off in **Settings**, under **Update automatically**.
 - Use it on the computer, the phone and the tablet, on as many as you like. If the sound does not come by itself, tap **Bring here**.
 - It is a personal project, free and not affiliated with Samsung. Galaxy Buds is a Samsung trademark.
 

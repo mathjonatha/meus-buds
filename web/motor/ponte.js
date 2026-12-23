@@ -3,9 +3,17 @@ import { config } from './config.js';
 import { historico } from './historico.js';
 import * as motor from './motor.js';
 import { microfones } from './ouvir.js';
-import { erro } from './sinais.js';
+import { emite, erro } from './sinais.js';
 
 export { escuta } from './sinais.js';
+
+function curva() {
+  if (!location.hash.startsWith('#curva=')) return null;
+  const c = location.hash.slice(1);
+  history.replaceState(null, '', location.pathname + location.search);
+  return c;
+}
+addEventListener('hashchange', () => { if (location.hash.startsWith('#curva=')) emite('curva'); });
 
 async function configura({ partes }) {
   if (partes.avisos_do_navegador && situacaoDosAvisos() !== 'granted' && !await permite()) {
@@ -21,7 +29,7 @@ const FUNCOES = {
   configurar: configura,
   desfazer_tudo: motor.desfazTudo,
   restaurar_fabrica: ({ texto }) => motor.fabrica(texto),
-  historico, microfones,
+  historico, microfones, curva,
   programas: () => [],
 };
 export const chama = async (nome, dados = {}) => {

@@ -25,6 +25,13 @@ class RegistroTeste {
     }
 
     @Test
+    fun diz_qual_e_o_outro() {
+        assertEquals(Aparelho.Computador, outroAparelho(celularEComputador.ligados()))
+        assertEquals(Aparelho.Celular, outroAparelho(listOf(Ligado(2, 1), Ligado(2, 1))))
+        assertNull(outroAparelho(soOCelular.ligados()))
+    }
+
+    @Test
     fun segue_a_conta_de_outro_celular() {
         val meu = Ligado(2, 0x4D42)
         assertEquals(0x1234, contaParaSeguir(listOf(meu, Ligado(2, 0x1234)), 0x4D42, 0x4D42))

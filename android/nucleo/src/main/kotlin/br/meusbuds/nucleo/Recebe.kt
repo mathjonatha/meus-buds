@@ -18,7 +18,7 @@ fun Estado.recebe(q: Quadro): Pair<Estado, Novidade> {
         0x69 -> bandas(p)?.let { copy(ajustes = ajustes.copy(eqBandas = it)) to Novidade.BandasEq } ?: nada
         0x76 -> if (p.size < 5) nada else {
             val m = Multiponto(p[2] == 1, p[3] == 0, p[4] and 0b0101 != 0, p[4] and 0b1_0010 != 0)
-            copy(multiponto = m) to Novidade.Mudou
+            copy(multiponto = m, outro = Aparelho.de(p.getOrNull(5)).takeIf { !m.aqui } ?: outro) to Novidade.Mudou
         }
         0xA3 -> if (p.size < 2) nada else copy(mudoE = p[0] == 1, mudoD = p[1] == 1) to Novidade.Mudou
         0xA1 -> this to Novidade.BuscaParou

@@ -25,6 +25,7 @@ data class Config(
     val destaque: Destaque = Destaque.Pessego,
     val corDoFone: CorDoFone = CorDoFone.Auto,
     val trocaAutomatica: Boolean = true,
+    val chamarAoTocar: Boolean = true,
     val pausarAoPerder: Boolean = true,
     val cartaoAoConectar: Boolean = true,
     val proximidade: Boolean = false,
@@ -38,12 +39,21 @@ data class Config(
     val segurarE: Acao = Acao.Microfone,
     val segurarD: Acao = Acao.Microfone,
     val curvas: List<Curva> = emptyList(),
+    val daquiLigado: Boolean = false,
+    val daquiModo: Int? = null,
+    val daquiEq: Int? = null,
+    val reuniao: Boolean = false,
+    val reuniaoModo: Int = 2,
+    val atualizarSozinho: Boolean = true,
     val escutaMicrofone: String = "",
     val escutaVolume: Int = 100,
     val eixoSim: List<Double>? = null,
     val eixoNao: List<Double>? = null,
     val conta: Int = CONTA_PADRAO,
-)
+) {
+    val chamaAoTocar get() = trocaAutomatica && chamarAoTocar
+    val escutaPorPerto get() = proximidade || chamaAoTocar
+}
 
 enum class Acao(private val frase: String) {
     Nada(marca("Nada")), Ruido(marca("Alternar ruído")), Anc(marca("Ligar ANC")), Ambiente(marca("Ligar som ambiente")), Conversa(marca("Detectar minha voz")),

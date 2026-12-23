@@ -54,7 +54,9 @@ Avisos al conectar, panel rápido, notificación con los modos y un aviso discre
 | Batería de cada audífono y del estuche | ✓ | ✓ | ✓ |
 | Cancelación de ruido, sonido ambiente y adaptativo, con intensidad | ✓ | ✓ | ✓ |
 | Ecualizador listo o hecho por ti | ✓ | ✓ | ✓ |
-| Sonido que cambia de dispositivo al reproducir | ✓ | ✓ | |
+| Guardar curvas del ecualizador y enviarlas por enlace | ✓ | ✓ | ✓ |
+| Sonido que cambia de dispositivo al reproducir, o solo con el botón si prefieres | ✓ | ✓ | |
+| Modo y ecualizador propios para cada dispositivo | ✓ | ✓ | ✓ |
 | "Traer aquí": pasar el sonido a cualquiera de tus dispositivos con un toque | ✓ | ✓ | ✓ |
 | Elegir qué hace cada toque en el tallo | ✓ | ✓ | ✓ |
 | Responder con la cabeza: sí y no | ✓ | ✓ | ✓ |
@@ -69,6 +71,9 @@ Avisos al conectar, panel rápido, notificación con los modos y un aviso discre
 | Panel rápido en el icono junto al reloj | ✓ | | |
 | Ventana flotante con batería y modos | | | ✓ |
 | Perfiles que cambian según el programa abierto | ✓ | | |
+| Perfil de reunión que se activa solo en las llamadas | ✓ | ✓ | |
+| Aviso al silenciar el micrófono | ✓ | ✓ | |
+| Actualización desde la propia aplicación | ✓ | ✓ | |
 | Atajos de teclado y botones en la barra de tareas | ✓ | | |
 | Comandos en la Paleta de PowerToys | ✓ | | |
 | Notificación con batería y modos | | ✓ | |
@@ -95,7 +100,7 @@ Avisos al conectar, panel rápido, notificación con los modos y un aviso discre
 2. [Descarga la app](../../releases/latest/download/MeusBuds-android.apk) y ábrela.
 3. Permite la instalación cuando el teléfono pregunte y acepta el acceso al Bluetooth.
 
-La app sigue el idioma de tu sistema. Para cambiarlo, ve a **Ajustes** y elige junto al globo.
+La app sigue el idioma de tu sistema. Para cambiarlo, ve a **Ajustes** y elige en **Idioma**.
 
 Usa una app a la vez en cada dispositivo: cierra Galaxy Wearable u otra app de los audífonos antes de abrir Meus Buds.
 
@@ -103,6 +108,7 @@ Usa una app a la vez en cada dispositivo: cierra Galaxy Wearable u otra app de l
 
 - Hecha para los **Galaxy Buds4 Pro**. Otros modelos no se han probado.
 - La app **no actualiza el software de los audífonos**.
+- A partir de la versión 0.1.4, la aplicación busca versiones nuevas de sí misma en GitHub. Es la única conexión a internet que hace, y puedes desactivarla en **Ajustes**, en la opción **Actualizar automáticamente**.
 - Úsala en la computadora, el teléfono y la tablet, en todos los que quieras. Si el sonido no viene solo, toca **Traer aquí**.
 - Es un proyecto personal, gratuito y sin vínculo con Samsung. Galaxy Buds es una marca de Samsung.
 

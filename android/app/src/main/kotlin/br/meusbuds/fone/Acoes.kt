@@ -6,6 +6,8 @@ import android.media.AudioManager
 import android.view.KeyEvent
 import br.meusbuds.config.Acao
 import br.meusbuds.nucleo.Campos
+import br.meusbuds.servico.Mudo
+import br.meusbuds.visual.tr
 
 class Acoes(private val ctx: Context, private val fone: Fone) {
     fun faz(a: Acao) {
@@ -20,7 +22,7 @@ class Acoes(private val ctx: Context, private val fone: Fone) {
             Acao.Desligado -> fone.ajusta(Campos.modo, 0)
             Acao.Conversa -> fone.ajusta(Campos.conversa, !aj.conversa)
             Acao.Equalizador -> fone.ajusta(Campos.eq, (aj.eq + 1) % 6)
-            Acao.Microfone -> (!(e.mudoE && e.mudoD)).let { fone.calar(it, it) }
+            Acao.Microfone -> if (!Mudo.alterna(ctx)) fone.avisa(tr("Este aparelho não deixou silenciar o microfone."))
             Acao.Tocar -> tecla(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE)
             Acao.Proxima -> tecla(KeyEvent.KEYCODE_MEDIA_NEXT)
             Acao.Anterior -> tecla(KeyEvent.KEYCODE_MEDIA_PREVIOUS)

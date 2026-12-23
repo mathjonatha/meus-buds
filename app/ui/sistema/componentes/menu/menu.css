@@ -16,5 +16,8 @@ option{background:var(--alto);color:var(--tinta)}
   option:checked{font-weight:600}
   option::checkmark{content:"";order:2;width:6px;height:11px;margin:-3px 3px 0 auto;border:solid var(--cor);border-width:0 2px 2px 0;transform:rotate(45deg)}
 }
+@supports (position-area:block-end){
+  ::picker(select){position-area:block-end span-inline-start;position-try-fallbacks:flip-block}
+}
 b4-menu select{justify-content:space-between}
 b4-menu .linha .rotulo{flex:1}

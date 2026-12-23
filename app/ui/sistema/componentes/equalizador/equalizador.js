@@ -3,6 +3,7 @@ import { $, $$, calmo, novoId, seguro } from '../../../nucleo/dom.js';
 import { ajusta, configura } from '../../../nucleo/loja.js';
 import { EQ } from '../../../nucleo/textos.js';
 import { bandasDe, FREQ, traco } from './curva.js';
+import { enviaCurva, recebeCurva, salvaCurva } from '../../../telas/curva.js';
 import { tr } from '../../../nucleo/idioma.js';
 
 const ALTO = 280, FUNDO = 244, MARGEM = 34, Y = v => 122 - v * 10.6;
@@ -63,9 +64,11 @@ class Equalizador extends Vinculado {
   ligaSalvos() {
     const area = $('.salvos', this);
     area.onclick = e => {
-      const { usa, apaga, salva } = e.target.closest('button')?.dataset ?? {}, l = this.visao.config.eq_salvos;
+      const { usa, apaga, salva, envia, recebe } = e.target.closest('button')?.dataset ?? {}, l = this.visao.config.eq_salvos;
       if (usa) ajusta('eq_bandas', l[usa].bandas);
       if (apaga) configura({ eq_salvos: l.filter((_, i) => i !== +apaga) });
+      if (envia) enviaCurva(l[envia]);
+      if (recebe != null) recebeCurva();
       if (salva != null) this.nomeia(area);
     };
   }
@@ -77,7 +80,8 @@ class Equalizador extends Vinculado {
       if (feito) return; feito = true;
       const nome = i.value.trim();
       this.salvosAntes = null;
-      if (ok && nome) configura({ eq_salvos: [...this.visao.config.eq_salvos.filter(s => s.nome !== nome), { nome, bandas: this.curva.map(Math.round) }] });
+      i.remove();
+      if (ok && nome) salvaCurva({ nome, bandas: this.curva.map(Math.round) });
       else this.pintaSalvos(this.visao);
     };
     i.onkeydown = e => { if (e.key === 'Enter') fim(true); if (e.key === 'Escape') fim(false); };
@@ -129,7 +133,7 @@ class Equalizador extends Vinculado {
     const l = v.config.eq_salvos, meu = v.fone.ajustes.eq === 7, chave = JSON.stringify(l) + meu;
     if (chave === this.salvosAntes || $('.salvos input', this)) return;
     this.salvosAntes = chave;
-    $('.salvos', this).innerHTML = l.map((s, i) => `<span class="ficha"><button type="button" data-usa="${i}">${seguro(s.nome)}</button><button type="button" data-apaga="${i}" aria-label="${tr('Apagar {0}', seguro(s.nome))}">✕</button></span>`).join('') + (meu ? `<button type="button" class="elo" data-salva>${tr('Salvar esta curva')}</button>` : '');
+    $('.salvos', this).innerHTML = l.map((s, i) => `<span class="ficha"><button type="button" data-usa="${i}">${seguro(s.nome)}</button><button type="button" data-envia="${i}" title="${tr('Copiar link')}" aria-label="${tr('Copiar o link de {0}', seguro(s.nome))}"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1"/></svg></button><button type="button" data-apaga="${i}" aria-label="${tr('Apagar {0}', seguro(s.nome))}">✕</button></span>`).join('') + (meu ? `<button type="button" class="elo" data-salva>${tr('Salvar esta curva')}</button>` : '') + `<button type="button" class="elo" data-recebe>${tr('Adicionar por link')}</button>`;
   }
 }
 customElements.define('b4-equalizador', Equalizador);

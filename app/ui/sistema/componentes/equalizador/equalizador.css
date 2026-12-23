@@ -17,7 +17,12 @@ b4-equalizador .salvos{display:flex;flex-wrap:wrap;gap:8px;align-items:center;ma
 b4-equalizador .salvos .ficha{display:inline-flex;align-items:center;border-radius:9px;background:var(--toque)}
 b4-equalizador .salvos .ficha button{padding:7px 12px}
 b4-equalizador .salvos .ficha button+button{padding-left:0;color:var(--apagado)}
+b4-equalizador .salvos .ficha svg{display:block;width:17px;height:17px}
 b4-equalizador .salvos input{width:170px;height:36px}
 b4-equalizador[mini]{height:34px}
 b4-equalizador[mini] svg{width:100%;height:100%;stroke:var(--cor);stroke-width:2;overflow:visible}
 b4-equalizador[mini] path{vector-effect:non-scaling-stroke}
+.receber label{display:grid;gap:8px;margin-top:14px}.receber input{width:100%}
+.receber .achada svg{width:100%;height:96px;margin-top:14px;stroke:var(--cor);stroke-width:2.5;overflow:visible}
+.receber .achada[hidden],.receber .colar[hidden]{display:none}
+.receber .fim{flex-wrap:wrap}.receber .no-app{margin-right:auto}

@@ -1,7 +1,6 @@
 package br.meusbuds.servico
 
 import android.content.Context
-import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.AudioPlaybackConfiguration
 import android.os.SystemClock
@@ -29,16 +28,13 @@ class ReageAMusica(private val ctx: Context, private val fone: Fone) {
     private val tocando = callbackFlow {
         val aviso = object : AudioManager.AudioPlaybackCallback() {
             override fun onPlaybackConfigChanged(l: List<AudioPlaybackConfiguration>) {
-                trySend(l.any(::ehMusica))
+                trySend(l.any(ChamaAoTocar::ehMusica))
             }
         }
         audio.registerAudioPlaybackCallback(aviso, null)
-        trySend(audio.activePlaybackConfigurations.any(::ehMusica))
+        trySend(audio.activePlaybackConfigurations.any(ChamaAoTocar::ehMusica))
         awaitClose { audio.unregisterAudioPlaybackCallback(aviso) }
     }.distinctUntilChanged()
-
-    private fun ehMusica(c: AudioPlaybackConfiguration) =
-        c.audioAttributes.usage == AudioAttributes.USAGE_MEDIA || c.audioAttributes.usage == AudioAttributes.USAGE_GAME
 
     fun observa(escopo: CoroutineScope) {
         escopo.launch {
@@ -51,8 +47,12 @@ class ReageAMusica(private val ctx: Context, private val fone: Fone) {
                 } else if (!toca) {
                     delay(2000)
                     ouvindo = false
+                    ChamaAoTocar.parou()
                 }
             }
+        }
+        escopo.launch {
+            fone.situacao.drop(1).collect { if (agora && (it == Situacao.Conectado || it == Situacao.Desconectado)) ChamaAoTocar.gasta() }
         }
         escopo.launch {
             fone.estado.map { it.multiponto?.doisAparelhos == true }.distinctUntilChanged().drop(1).collect {
@@ -67,10 +67,10 @@ class ReageAMusica(private val ctx: Context, private val fone: Fone) {
         }
     }
 
-    private fun comecou() {
+    private suspend fun comecou() {
         if (!fone.preferencias.config.value.trocaAutomatica) return
         val m = fone.estado.value.multiponto
-        if (m == null && fone.situacao.value == Situacao.Desconectado) return Unit.also { fone.trazAudio() }
+        if (m == null && fone.situacao.value == Situacao.Desconectado) return Unit.also { ChamaAoTocar.tenta(ctx) }
         if (m == null || m.aqui || m.emChamada) return
         fone.diario.escreve("play aqui: pedindo o áudio")
         pediuEm = SystemClock.elapsedRealtime()

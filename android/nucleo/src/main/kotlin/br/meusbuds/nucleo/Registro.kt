@@ -23,5 +23,11 @@ fun Quadro.ligados(): List<Ligado> {
         .map { b -> Ligado(dados[b + TIPO], dados[b + CONTA + 1] shl 8 or dados[b + CONTA]) }
 }
 
+fun outroAparelho(ligados: List<Ligado>): Aparelho? {
+    if (ligados.size < 2) return null
+    val eu = ligados.indexOfFirst { it.celular }.coerceAtLeast(0)
+    return Aparelho.de(ligados[1 - eu].tipo)
+}
+
 fun contaParaSeguir(ligados: List<Ligado>, minha: Int, padrao: Int): Int? =
     ligados.takeIf { it.size > 1 }?.firstOrNull { it.celular && it.conta != 0 && it.conta != minha && it.conta != padrao }?.conta

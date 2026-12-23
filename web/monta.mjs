@@ -17,6 +17,9 @@ execFileSync('cargo', ['build', '--release', '-p', 'b4-web', '--target', ALVO], 
 const { target_directory } = JSON.parse(execFileSync('cargo', ['metadata', '--format-version', '1', '--no-deps'], { cwd: APP }));
 cpSync(join(target_directory, ALVO, 'release/b4_web.wasm'), join(SAIDA, 'protocolo.wasm'));
 
+const versao = /^version = "([^"]+)"/m.exec(readFileSync(join(APP, 'Cargo.toml'), 'utf8'))[1];
+for (const a of ['motor/versao.js', 'nucleo/simulador.js']) writeFileSync(join(SAIDA, a), readFileSync(join(SAIDA, a), 'utf8').replace("'0.0.0'", `'${versao}'`));
+
 const todos = p => readdirSync(p).flatMap(a => statSync(join(p, a)).isDirectory() ? todos(join(p, a)) : [join(p, a)]);
 const lista = todos(SAIDA).filter(a => !/trabalhador\.js$|\.md$|LICENSE$/.test(a)).sort(), soma = createHash('sha256');
 for (const a of lista) soma.update(nome(SAIDA, a)).update(readFileSync(a));

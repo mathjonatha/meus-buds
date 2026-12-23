@@ -1,7 +1,6 @@
 use b4_idioma::tr;
 use super::{Evento, Motor};
 use crate::diario;
-use b4_protocolo::Comando;
 use b4_windows::audio::{Escuta, Fim};
 
 #[derive(Default)]
@@ -31,7 +30,7 @@ impl Motor {
         let fim = move |f| drop(tx.send(Evento::EscutaAcabou(vez, f)));
         diario::escreve("ouvindo pelo microfone");
         if self.estado.multiponto.is_some_and(|m| !m.aqui && !m.em_chamada) {
-            self.envia(Comando::TrazAudio);
+            self.pede_audio();
         }
         self.ouvir.ativa = Some(Escuta::comeca(self.config.escuta_microfone.clone(), end, self.config.escuta_volume.into(), fim));
     }

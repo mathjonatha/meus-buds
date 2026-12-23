@@ -15,7 +15,9 @@ export const LISTAS = {
   avisos: [['cartao', tr('Cartão animado')], ['windows', tr('Notificação do Windows')]],
   posicoes: [['baixo_direita', tr('Embaixo, à direita')], ['cima_direita', tr('Em cima, à direita')], ['cima_centro', tr('Em cima, no centro')], ['baixo_centro', tr('Embaixo, no centro')], ['baixo_esquerda', tr('Embaixo, à esquerda')]],
   alcances: [['perto', tr('Ao lado')], ['sala', tr('Na sala')], ['longe', tr('Em toda a casa')]],
-  quando: [['na_frente', tr('Está em uso')], ['aberto', tr('Está aberto')]],
+  quando: [['na_frente', tr('Está em uso')], ['aberto', tr('Está aberto')], ['microfone', tr('Está usando o microfone')]],
+  daqui_modo: [[null, tr('Não mudar')], ...MODOS],
+  daqui_eq: [[null, tr('Não mudar')], ...EQ],
   bixby: [[7, tr('Português')], [2, tr('Inglês (EUA)')], [1, tr('Inglês (Reino Unido)')], [3, tr('Espanhol')], [4, tr('Francês')], [0, tr('Alemão')], [5, tr('Italiano')], [6, tr('Coreano')], [8, tr('Chinês')], [9, tr('Húngaro')]],
   ...LISTAS_PROPRIAS,
 };

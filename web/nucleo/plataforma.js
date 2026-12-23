@@ -1,5 +1,6 @@
 import { $ } from './dom.js';
 import { instala, instalado, ouveInstalacao, podeInstalar } from '../motor/instala.js';
+import { DAQUI } from '../telas/daqui.js';
 import { tr } from './idioma.js';
 
 const BAIXAR = 'https://github.com/mathjonatha/meus-buds/releases/latest/download/';
@@ -61,7 +62,9 @@ export const LIGA_PROPRIA = {
   },
 };
 export const AUTOMACAO_PROPRIA = `
-<section><h1>${tr('Áudio entre aparelhos')}</h1><b4-rota></b4-rota></section>
+<section><h1>${tr('Áudio entre aparelhos')}</h1><b4-rota></b4-rota>
+  <p class="nota">${tr('No navegador, o som só vem quando você pede. A troca automática existe nos aplicativos.')}</p></section>
+${DAQUI}
 <section><b4-perfis></b4-perfis>
   <b4-chave config="perfis_voltam" titulo="${tr('Voltar ao que era ao parar de usar o perfil')}"></b4-chave></section>
 <section><h1>${tr('Regras')}</h1>

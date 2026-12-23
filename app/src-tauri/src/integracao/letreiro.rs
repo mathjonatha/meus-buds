@@ -1,7 +1,7 @@
 use b4_idioma::{com, tr};
 use crate::config::Config;
 use b4_protocolo::Ajustes;
-use b4_windows::letreiro::{self, Cores, Letreiro};
+use b4_windows::letreiro::{self, Cores, Desenho, Letreiro};
 use b4_windows::sistema::{cor_do_windows, em_primeiro_plano, nao_incomodar, windows_claro};
 
 fn destaque(cor: &str, claro: bool) -> String {
@@ -21,9 +21,9 @@ pub fn cores(c: &Config) -> Cores {
         "dark" => false,
         _ => windows_claro(),
     };
-    let [fundo, fio, tinta, apagado] =
-        if claro { ["#ffffff", "#d3d8d9", "#16191a", "#596063"] } else { ["#1f2224", "#2c3032", "#f1f3f3", "#9ba3a6"] }.map(String::from);
-    Cores { fundo, fio, tinta, apagado, destaque: destaque(&c.cor, claro) }
+    let [fundo, fio, tinta, apagado, alerta] =
+        if claro { ["#ffffff", "#d3d8d9", "#16191a", "#596063", "#b3261e"] } else { ["#1f2224", "#2c3032", "#f1f3f3", "#9ba3a6", "#ff8a75"] }.map(String::from);
+    Cores { fundo, fio, tinta, apagado, destaque: destaque(&c.cor, claro), alerta }
 }
 
 pub fn textos(a: &Ajustes) -> (&'static str, String) {
@@ -41,5 +41,13 @@ pub fn mostra(antes: u8, a: &Ajustes, c: &Config) {
         return;
     }
     let (titulo, detalhe) = textos(a);
-    letreiro::mostra(Letreiro { titulo: titulo.into(), detalhe, modo: a.modo, antes, cores: cores(c) });
+    letreiro::mostra(Letreiro { titulo: titulo.into(), detalhe, desenho: Desenho::Modo { antes, modo: a.modo }, cores: cores(c) });
+}
+
+pub fn mostra_microfone(mudo: bool, c: &Config) {
+    if em_primeiro_plano().as_deref() == Some("meus-buds.exe") {
+        return;
+    }
+    let (titulo, detalhe) = if mudo { (tr("Microfone silenciado"), tr("Ninguém ouve você")) } else { (tr("Microfone ligado"), tr("Já podem ouvir você")) };
+    letreiro::mostra(Letreiro { titulo: titulo.into(), detalhe: detalhe.into(), desenho: Desenho::Microfone { mudo }, cores: cores(c) });
 }

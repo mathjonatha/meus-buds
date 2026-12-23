@@ -10,7 +10,8 @@ fn main() {
     println!("programas abertos: {}", sistema::programas_abertos().len());
     println!("cor do Windows: {:?}", sistema::cor_do_windows(true));
     println!("não incomodar: {}  sbc forçado: {}", sistema::nao_incomodar(), sistema::sbc_forcado());
-    println!("microfone mudo: {:?}", audio::microfone_mudo());
+    println!("microfone mudo: {:?}", audio::microfone());
+    println!("usando o microfone: {:?}", audio::usando_o_microfone());
     println!("mídia: {}", midia::Midia::abre().and_then(|m| m.atual()).map_or("nada", |t| if t.tocando { "tocando" } else { "pausada" }));
 
     let (tx, rx) = channel();

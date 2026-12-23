@@ -22,6 +22,7 @@ import br.meusbuds.visual.MODOS
 import br.meusbuds.visual.coresDe
 import br.meusbuds.visual.nome
 import br.meusbuds.visual.porcento
+import br.meusbuds.visual.somNoOutro
 import br.meusbuds.visual.tr
 import br.meusbuds.widget.DesenhoDaCarga
 
@@ -35,7 +36,7 @@ class QuadroDaNotificacao(private val ctx: Context) {
 
     fun titulo(s: Situacao, e: Estado) = when {
         s != Situacao.Conectado -> tr("Buds4 Pro por perto")
-        e.multiponto?.aqui == false -> tr("Som no outro aparelho")
+        e.multiponto?.aqui == false -> somNoOutro(e)
         else -> tr("Som neste {0}", APARELHO)
     }
 

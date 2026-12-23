@@ -131,9 +131,7 @@ impl Motor {
     }
 
     fn abre_canais(&mut self, end: u64, agora: Instant) {
-        if self.config.troca_automatica {
-            self.abre_se_preciso(Canal::Troca, end, agora);
-        }
+        self.abre_se_preciso(Canal::Troca, end, agora);
         self.abre_se_preciso(Canal::Ajustes, end, agora);
     }
 
@@ -169,7 +167,7 @@ impl Motor {
         self.conexao.ajustes.tentar_em = Some(agora + Duration::from_millis(800));
         self.situacao(Situacao::Conectando);
         self.proximidade_ligou(agora);
-        if let (true, Some(end)) = (self.config.troca_automatica, self.conexao.endereco) {
+        if let Some(end) = self.conexao.endereco {
             self.abre_se_preciso(Canal::Troca, end, agora);
         }
     }
@@ -188,6 +186,7 @@ impl Motor {
         self.troca.desligou();
         self.cabeca.desligou();
         self.perfis.desligou();
+        self.daqui.desligou();
         self.regras.desligou();
         self.situacao(Situacao::Desconectado);
         self.mudou = true;

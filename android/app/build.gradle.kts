@@ -12,8 +12,8 @@ android {
         applicationId = "br.meusbuds"
         minSdk = 31
         targetSdk = 36
-        versionCode = 4
-        versionName = "0.1.3"
+        versionCode = 104
+        versionName = "0.1.4"
         ndk { abiFilters += "arm64-v8a" }
     }
     buildTypes {
@@ -43,6 +43,7 @@ dependencies {
     implementation(libs.filament)
     implementation(libs.filament.gltf)
     implementation(libs.glance)
+    implementation(libs.work)
     testImplementation(libs.junit)
     debugImplementation(libs.junit)
     debugImplementation(libs.test.runner)

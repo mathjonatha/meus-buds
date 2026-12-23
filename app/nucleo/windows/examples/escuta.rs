@@ -29,7 +29,7 @@ fn main() {
     for m in audio::microfones(f.endereco) {
         println!("{}  {}", m.id, m.nome);
     }
-    println!("padrão mudo: {:?}", audio::microfone_mudo());
+    println!("padrão mudo: {:?}", audio::microfone());
     let id = std::env::args().nth(1).unwrap_or_default();
     let _e = audio::Escuta::comeca(id, f.endereco, 100, |m| println!("terminou: {m:?}"));
     for _ in 0..6 {

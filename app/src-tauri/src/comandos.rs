@@ -24,6 +24,11 @@ pub fn cartao(c: C) -> Option<Cartao> {
 }
 
 #[tauri::command]
+pub fn curva(c: C) -> Option<String> {
+    c.curva.lock().ok()?.take()
+}
+
+#[tauri::command]
 pub fn ajustar(c: C, chave: String, valor: Value) {
     c.pede(Pedido::Ajustar(chave, valor));
 }
@@ -81,8 +86,8 @@ pub fn definir_sbc(ligado: bool) -> bool {
 }
 
 #[tauri::command(async)]
-pub fn integracao_instalada() -> bool {
-    integracao::pacote::instalado()
+pub fn integracao_instalada() -> integracao::pacote::Situacao {
+    integracao::pacote::situacao()
 }
 
 #[tauri::command]

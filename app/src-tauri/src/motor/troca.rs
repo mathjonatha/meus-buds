@@ -105,7 +105,7 @@ impl Motor {
     }
 
     pub(super) fn tique_troca(&mut self, agora: Instant) {
-        if !self.conexao.ligado || !(self.config.troca_automatica || self.config.pausar_ao_perder) {
+        if !self.conexao.ligado {
             return;
         }
         let t = &mut self.troca;
@@ -123,9 +123,9 @@ impl Motor {
         };
         let midia = self.midia.as_ref();
         let comecou = t.demanda.passo(som, || midia.and_then(|m| m.atual()).is_some_and(|t| t.tocando), agora);
-        if t.trazer_ao_abrir && self.conexao.aberta(Canal::Troca) {
+        if t.trazer_ao_abrir && (self.conexao.aberta(Canal::Troca) || self.conexao.aberta(Canal::Ajustes)) {
             self.troca.trazer_ao_abrir = false;
-            self.envia(Comando::TrazAudio);
+            self.pede_audio();
         }
         if comecou && self.config.troca_automatica && self.estado.multiponto.is_some_and(|m| !m.aqui && !m.em_chamada) {
             diario::escreve("som começou aqui: pedindo o áudio");
@@ -169,12 +169,17 @@ impl Motor {
         if !self.conexao.ligado {
             return self.conecta();
         }
-        if self.conexao.aberta(Canal::Troca) {
-            self.envia(Comando::TrazAudio);
+        if self.conexao.aberta(Canal::Troca) || self.conexao.aberta(Canal::Ajustes) {
+            self.pede_audio();
         } else {
             self.troca.trazer_ao_abrir = true;
             self.tenta_agora();
         }
+    }
+
+    pub(super) fn pede_audio(&mut self) {
+        let pela_troca = self.conexao.aberta(Canal::Troca);
+        self.envia(if pela_troca { Comando::TrazAudio } else { Comando::TrazAudioPelosAjustes });
     }
 }
 

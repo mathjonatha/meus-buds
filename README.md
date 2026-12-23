@@ -54,7 +54,9 @@ Avisos ao conectar, painel rápido, notificação com os modos e um aviso discre
 | Bateria de cada fone e do estojo | ✓ | ✓ | ✓ |
 | Cancelamento de ruído, som ambiente e adaptativo, com intensidade | ✓ | ✓ | ✓ |
 | Equalizador pronto ou feito por você | ✓ | ✓ | ✓ |
-| Som que troca de aparelho ao dar play | ✓ | ✓ | |
+| Salvar curvas do equalizador e enviar por link | ✓ | ✓ | ✓ |
+| Som que troca de aparelho ao dar play, com opção de deixar só no botão | ✓ | ✓ | |
+| Modo e equalizador próprios para cada aparelho | ✓ | ✓ | ✓ |
 | "Trazer para cá": passar o som para qualquer aparelho seu com um toque | ✓ | ✓ | ✓ |
 | Escolher o que cada toque na haste faz | ✓ | ✓ | ✓ |
 | Responder com a cabeça: sim e não | ✓ | ✓ | ✓ |
@@ -69,6 +71,9 @@ Avisos ao conectar, painel rápido, notificação com os modos e um aviso discre
 | Painel rápido no ícone perto do relógio | ✓ | | |
 | Janela flutuante com bateria e modos | | | ✓ |
 | Perfis que mudam conforme o programa aberto | ✓ | | |
+| Perfil de reunião, que entra sozinho em chamadas | ✓ | ✓ | |
+| Aviso ao silenciar o microfone | ✓ | ✓ | |
+| Atualização pelo próprio app | ✓ | ✓ | |
 | Atalhos de teclado e botões na barra de tarefas | ✓ | | |
 | Comandos na Paleta do PowerToys | ✓ | | |
 | Notificação com bateria e modos | | ✓ | |
@@ -95,7 +100,7 @@ Quer só conhecer? A página tem uma demonstração que funciona sem os fones.
 2. [Baixe o app](../../releases/latest/download/MeusBuds-android.apk) e abra.
 3. Permita a instalação quando o celular perguntar e aceite o acesso ao Bluetooth.
 
-O app segue o idioma do seu sistema. Para trocar, vá em **Ajustes** e escolha ao lado do globo.
+O app segue o idioma do seu sistema. Para trocar, vá em **Ajustes** e escolha em **Idioma**.
 
 Use um app por vez em cada aparelho: feche o Galaxy Wearable ou outro app dos fones antes de abrir o Meus Buds.
 
@@ -103,6 +108,7 @@ Use um app por vez em cada aparelho: feche o Galaxy Wearable ou outro app dos fo
 
 - Feito para o **Galaxy Buds4 Pro**. Outros modelos não foram testados.
 - O app **não atualiza o software dos fones**.
+- A partir da versão 0.1.4, o app procura versões novas dele mesmo no GitHub. É a única conexão que ele faz com a internet, e dá para desligar em **Ajustes**, na opção **Atualizar sozinho**.
 - Use no computador, no celular e no tablet, em quantos quiser. Se o som não vier sozinho, toque em **Trazer para cá**.
 - É um projeto pessoal, gratuito e sem vínculo com a Samsung. Galaxy Buds é marca da Samsung.
 

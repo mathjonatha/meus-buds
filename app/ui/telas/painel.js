@@ -4,7 +4,7 @@ import { $, $$ } from '../nucleo/dom.js';
 import { nomeDoPerfil } from '../nucleo/textos.js';
 import { ouve } from '../nucleo/loja.js';
 import { age, escuta, janela } from '../nucleo/ponte.js';
-import { AQUI, ondeEsta } from '../sistema/componentes/rota/rota.js';
+import { AQUI, ondeEsta, somNoOutro } from '../sistema/componentes/rota/rota.js';
 import { opcoesHtml } from '../sistema/componentes/menu/menu.js';
 import { tr } from '../nucleo/idioma.js';
 
@@ -27,7 +27,7 @@ ouve(v => {
   document.body.classList.toggle('ligado', ligado);
   $('#nome').textContent = v.nome.replace(/^Galaxy /, '');
   $('#foto').src = `img/${corDoFone(v)}-e.png`;
-  $('#host').textContent = !ligado ? v.perto ? tr('Por perto, sem conexão') : tr('Desconectado') : aqui ? tr('Som neste computador') : tr('Conectado. Som no outro aparelho');
+  $('#host').textContent = !ligado ? v.perto ? tr('Por perto, sem conexão') : tr('Desconectado') : aqui ? tr('Som neste computador') : tr('Conectado') + '. ' + somNoOutro(v);
   $('#sem-ruido').style.opacity = !ligado || !v.fone.ajustes.modo ? 1 : 0;
   $('#sem-ruido').textContent = ligado ? tr('Sem controle de ruído') : tr('Conecte para mudar o som');
   $('#faixa').textContent = t ? [t.titulo, t.artista].filter(Boolean).join(', ') : tr('Nada tocando');

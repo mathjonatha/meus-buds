@@ -10,6 +10,7 @@ import br.meusbuds.config.CONTA_PADRAO
 import br.meusbuds.config.Config
 import br.meusbuds.config.Preferencias
 import br.meusbuds.nucleo.Ajustes
+import br.meusbuds.nucleo.Aparelho
 import br.meusbuds.nucleo.Campo
 import br.meusbuds.nucleo.Campos
 import br.meusbuds.nucleo.Canal
@@ -21,8 +22,8 @@ import br.meusbuds.nucleo.Lugar
 import br.meusbuds.nucleo.Novidade
 import br.meusbuds.nucleo.Quadro
 import br.meusbuds.nucleo.contaParaSeguir
-import br.meusbuds.nucleo.eRegistro
 import br.meusbuds.nucleo.ligados
+import br.meusbuds.nucleo.outroAparelho
 import br.meusbuds.nucleo.recebe
 import br.meusbuds.visual.APARELHO
 import br.meusbuds.visual.tr
@@ -39,7 +40,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
 val TROCA_DO_SISTEMA = Build.MANUFACTURER.equals("samsung", ignoreCase = true)
@@ -154,13 +154,7 @@ class Fone(private val ctx: Context) {
         if (som.ligadoA(d)) ligou(d)
     }
 
-    fun seForaDaqui(depois: () -> Unit, faz: () -> Unit) = escopo.launch {
-        val fora = ctx.fonePareado()?.let { !som.ligadoA(it) } ?: true
-        withContext(Dispatchers.Main) {
-            if (fora) faz()
-            depois()
-        }
-    }
+    suspend fun foraDaqui() = ctx.fonePareado()?.let { !som.ligadoA(it) } ?: true
 
     fun conectou(d: BluetoothDevice) = escopo.launch { ligou(d) }
 
@@ -187,17 +181,17 @@ class Fone(private val ctx: Context) {
         desconectou(d)
     }
 
-    private val usaCanalDeTroca get() = config.trocaAutomatica && !TROCA_DO_SISTEMA
+    private val usaCanalDeTroca get() = !TROCA_DO_SISTEMA
 
     private fun pedeAudio() = poe(if (usaCanalDeTroca) Comando.TrazAudio else Comando.TrazAudioPelosAjustes)
 
-    private fun foiDerrubado() = config.trocaAutomatica && ajustes.aberta &&
+    private fun foiDerrubado() = ajustes.aberta &&
         agora() - ajustesCaiu < 6000 && agora() - ultimaVolta >= VOLTA
 
     fun desconectou(d: BluetoothDevice?) = escopo.launch {
         if (_demonstrando.value || _situacao.value == Situacao.Desconectado || d != null && d.address != endereco) return@launch
         diario.escreve("fone desconectado")
-        val cortado = config.trocaAutomatica && agora() - outroEntrou < 6000 && agora() - ultimaVolta >= VOLTA
+        val cortado = agora() - outroEntrou < 6000 && agora() - ultimaVolta >= VOLTA
         val tinhaSom = _estado.value.multiponto?.let { it.aqui && it.tocando } == true
         _situacao.value = Situacao.Desconectado
         troca.desliga()
@@ -248,9 +242,10 @@ class Fone(private val ctx: Context) {
     }
 
     private fun recebeuTroca(q: Quadro) {
-        if (q.eRegistro()) diario.escreve("registro: " + q.dados.joinToString(" ") { "%02X".format(it) })
         val ligados = q.ligados()
         if (ligados.isEmpty()) return
+        diario.escreve("registro: ${ligados.map { Aparelho.de(it.tipo) }}")
+        outroAparelho(ligados)?.let { muda { copy(outro = it) } }
         contaParaSeguir(ligados, config.conta, CONTA_PADRAO)?.let { c ->
             diario.escreve("conta do outro aparelho aprendida")
             preferencias.muda { copy(conta = c) }
@@ -307,6 +302,9 @@ class Fone(private val ctx: Context) {
         if (!e.sincronizado) return@launch avisa(Aviso.Erro(tr("O fone não está conectado."), campo.nome))
         if (campo === Campos.modo && valor != 0 && e.noOuvido == 0) {
             return@launch avisa(Aviso.Erro(tr("O controle de ruído só liga com os fones no ouvido."), campo.nome))
+        }
+        if (campo === Campos.modo && !e.aceitaModo(valor as Int) && e.noOuvido == 1) {
+            return@launch avisa(Aviso.Erro(tr("Com um fone só, este modo não liga. Coloque o outro, ou ligue “Controlar ruído com um fone só” em Som."), campo.nome))
         }
         if (_demonstrando.value) {
             val novo = campo.muda(e.ajustes, valor)?.first ?: return@launch
@@ -379,7 +377,6 @@ class Fone(private val ctx: Context) {
         poe(if (liga) Comando.BuscaInicia else Comando.BuscaPara)
     }
 
-    fun calar(e: Boolean, d: Boolean) = escopo.launch { envia(Comando.Mudo(e, d)) }
     fun testaEncaixe(liga: Boolean) = escopo.launch { envia(Comando.Encaixe(liga)) }
     fun autoteste() = escopo.launch { envia(Comando.Autoteste) }
     fun pareamento() = escopo.launch { envia(Comando.Pareamento) }

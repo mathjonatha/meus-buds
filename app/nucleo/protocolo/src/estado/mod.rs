@@ -25,6 +25,24 @@ pub struct Multiponto {
     pub em_chamada: bool,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Aparelho {
+    Computador,
+    Celular,
+}
+
+impl Aparelho {
+    fn do_som(p: &[u8], aqui: bool, dois: bool) -> Option<Self> {
+        match (aqui, p.get(5)) {
+            (false, Some(1)) => Some(Self::Computador),
+            (false, Some(2)) => Some(Self::Celular),
+            (true, _) if dois => Some(Self::Celular),
+            _ => None,
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Estado {
@@ -41,6 +59,7 @@ pub struct Estado {
     pub ajustes: Ajustes,
     pub info: Informacoes,
     pub multiponto: Option<Multiponto>,
+    pub outro: Option<Aparelho>,
     pub mudo_e: bool,
     pub mudo_d: bool,
     pub sincronizado: bool,
@@ -50,7 +69,7 @@ impl Estado {
     pub fn desconecta(&mut self) {
         let info = std::mem::take(&mut self.info);
         let ajustes = std::mem::take(&mut self.ajustes);
-        *self = Estado { info, ajustes, cor: self.cor, bateria_estojo: self.bateria_estojo, ..Default::default() };
+        *self = Estado { info, ajustes, cor: self.cor, outro: self.outro, bateria_estojo: self.bateria_estojo, ..Default::default() };
     }
 
     fn lugares(&mut self, b: u8) {
@@ -106,9 +125,11 @@ impl Estado {
                 None => Novidade::Nada,
             },
             0x76 if p.len() >= 5 => {
+                let (dois, aqui) = (p[2] == 1, p[3] == 0);
+                self.outro = Aparelho::do_som(p, aqui, dois).or(self.outro);
                 self.multiponto = Some(Multiponto {
-                    dois_aparelhos: p[2] == 1,
-                    aqui: p[3] == 0,
+                    dois_aparelhos: dois,
+                    aqui,
                     tocando: p[4] & 0b0101 != 0,
                     em_chamada: p[4] & 0b1_0010 != 0,
                 });

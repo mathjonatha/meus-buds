@@ -40,6 +40,22 @@ impl Saida for Tauri {
         integracao::letreiro::mostra(antes, agora, config);
     }
 
+    fn microfone_mudou(&self, mudo: bool, config: &Config) {
+        integracao::letreiro::mostra_microfone(mudo, config);
+    }
+
+    fn procura_atualizacao(&self) {
+        integracao::atualizacao::procura(&self.0);
+    }
+
+    fn instala_atualizacao(&self) {
+        integracao::atualizacao::instala(&self.0);
+    }
+
+    fn janela_aberta(&self) -> bool {
+        janelas::alguma_aberta(&self.0)
+    }
+
     fn janela(&self, qual: &str) {
         match qual {
             "painel" => janelas::painel::alterna(&self.0),

@@ -3,6 +3,7 @@ import { atual, configura, ouve } from '../nucleo/loja.js';
 import { age, chama, escuta } from '../nucleo/ponte.js';
 import { LIGA_PROPRIA, ORDEM_DAS_SECOES, SECOES_PROPRIAS, WEB } from '../nucleo/plataforma.js';
 import { abreFabrica } from './fabrica.js';
+import { PROJETO } from '../nucleo/projeto.js';
 import { IDIOMA, IDIOMAS, REGIAO, tr, trocaIdioma } from '../nucleo/idioma.js';
 
 export const classe = 'ajustes';
@@ -40,6 +41,7 @@ const SECOES = {
     <div class="linha"><span class="rotulo">${tr('Modo de pareamento')}<small>${tr('Para conectar a um aparelho novo. O fone sai deste computador')}</small></span><button class="botao" id="parear">${tr('Iniciar')}</button></div></section>`],
   windows: [tr('Integração'), `<section><h1>${tr('Integração com o Windows')}</h1>
     <b4-chave config="aviso_de_modo" titulo="${tr('Aviso ao trocar o modo de ruído')}" descricao="${tr('Aparece embaixo por um instante, como o do volume')}"></b4-chave>
+    <b4-chave config="aviso_de_microfone" titulo="${tr('Aviso ao silenciar o microfone')}" descricao="${tr('Mostra se você ficou mudo, mesmo com o app fechado na bandeja')}"></b4-chave>
     <b4-chave config="botoes_na_miniatura" titulo="${tr('Botões na miniatura da barra de tarefas')}" descricao="${tr('Anterior, tocar, próxima e modo, com a janela do app aberta')}"></b4-chave>
     <b4-chave config="paleta" titulo="${tr('Comandos na Paleta do PowerToys')}" descricao="${tr('Modos, perfis e música pela busca da Paleta de Comandos')}"></b4-chave>
     <b4-chave config="widget" titulo="${tr('Cartão no painel de Widgets')}" descricao="${tr('Bateria e modos. Adicione pelo + do painel')}"></b4-chave>
@@ -47,7 +49,8 @@ const SECOES = {
     <div class="linha" id="pacote" hidden><span class="rotulo">${tr('Falta instalar a parte da Paleta e dos Widgets')}<small id="r-pacote">${tr('Só uma vez. O Windows pede permissão de administrador')}</small></span><button class="botao cheio" id="instalar">${tr('Instalar')}</button></div></section>`],
   aplicativo: [tr('Aplicativo'), `<section><h1>${tr('Aplicativo')}</h1>
     <b4-chave config="iniciar_com_windows" titulo="${tr('Iniciar com o Windows')}" descricao="${tr('Abre direto na bandeja')}"></b4-chave>
-    <b4-chave config="fechar_para_bandeja" titulo="${tr('Continuar na bandeja ao fechar')}" descricao="${tr('Necessário para avisos, perfis e atalhos')}"></b4-chave></section>`],
+    <b4-chave config="fechar_para_bandeja" titulo="${tr('Continuar na bandeja ao fechar')}" descricao="${tr('Necessário para avisos, perfis e atalhos')}"></b4-chave>
+    <b4-chave config="atualizar_sozinho" titulo="${tr('Atualizar sozinho')}" descricao="${tr('Baixa a versão nova do GitHub e instala quando os fones não estiverem em uso')}"></b4-chave></section>`],
   sobre: [tr('Sobre o fone'), `<section><h1>${tr('Sobre o fone')}</h1><dl id="infos"></dl>
     <section><p class="nota">${tr('Este app não atualiza o firmware. Para isso, use o app Galaxy Buds da Samsung ou o Galaxy Wearable.')}</p>
     <p class="nota">${tr('Modelo 3D: “SUMSUNG Buds 4 Pro”, de zhe_kan, CC BY-NC-SA 4.0. Protocolo: GalaxyBudsClient, Pods4, BudsBar, buds-connect e BudsSwitch.')}</p></section></section>`],
@@ -60,8 +63,8 @@ const SECOES = {
 Object.assign(SECOES, SECOES_PROPRIAS);
 
 export const html = `<aside>${(ORDEM_DAS_SECOES ?? Object.keys(SECOES)).map(k => [k, SECOES[k]]).map(([k, [t]]) => `<button data-secao="${k}">${t}</button>`).join('')}</aside><div class="conteudo"></div>
-<footer class="pe"><label class="idioma"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c2.400 2.300 3.600 5.100 3.600 8.500s-1.200 6.200-3.600 8.500c-2.400-2.300-3.600-5.100-3.600-8.500s1.200-6.200 3.600-8.500Z"/></svg><select aria-label="${tr('Idioma')}">${IDIOMAS.map(([id, nome]) => `<option value="${id}" lang="${id}">${nome}</option>`).join('')}</select></label>
-<button class="projeto" aria-label="${tr('Projeto de código aberto. Abrir a página no GitHub')}"><svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span>${tr('Código aberto')}<small>${tr('Ver no GitHub')}</small></span></button></footer>`;
+<footer class="pe"><label class="idioma"><span>${tr('Idioma')}</span><select>${IDIOMAS.map(([id, nome]) => `<option value="${id}" lang="${id}">${nome}</option>`).join('')}</select></label>
+<button class="projeto" aria-label="${tr('Projeto de código aberto. Abrir a página no GitHub')}"><svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span>${tr('Código aberto')}<small>${tr('Ver no GitHub')}</small></span></button><b4-versao></b4-versao></footer>`;
 
 const CORES = [['pessego', tr('Pêssego'), '#f4ad88'], ['gelo', tr('Gelo'), '#a5dbee'], ['rosa', tr('Rosa'), '#f7a8c2'], ['aco', tr('Aço'), '#aeb5b8'], ['windows', tr('Cor do Windows'), '']].filter(([k]) => !WEB || k !== 'windows');
 const INFOS = [['firmware_e', tr('Firmware esquerdo')], ['firmware_d', tr('Firmware direito')], ['hardware', tr('Hardware')], ['estojo_versao', tr('Versão do estojo')], ['serie_e', tr('Série esquerdo')], ['serie_d', tr('Série direito')], ['estojo_serie', tr('Série do estojo')], ['sku_e', 'SKU'], ['ciclos_e', tr('Ciclos de carga esquerdo')], ['ciclos_d', tr('Ciclos de carga direito')], ['temperatura_e', tr('Temperatura esquerdo'), '°C'], ['temperatura_d', tr('Temperatura direito'), '°C'], ['tensao_e', tr('Tensão esquerdo'), 'V'], ['tensao_d', tr('Tensão direito'), 'V'], ['versao_voz', tr('Pacote de voz')]];
@@ -84,7 +87,12 @@ const LIGA = {
     window.addEventListener('focus', confere);
     confere();
     const solta = ouve(mostra);
-    chama('integracao_instalada').then(x => { l.hidden = x; });
+    chama('integracao_instalada').then(x => {
+      l.hidden = x === 'em_dia';
+      if (x !== 'antigo') return;
+      $('.rotulo', l).firstChild.data = tr('Há uma versão nova da parte da Paleta e dos Widgets');
+      b.textContent = tr('Atualizar');
+    });
     b.onclick = async () => {
       b.disabled = true; r.textContent = tr('Instalando…');
       const ok = await chama('instalar_integracao');
@@ -130,8 +138,6 @@ const LIGA = {
 };
 
 Object.assign(LIGA, LIGA_PROPRIA);
-
-const PROJETO = 'https://github.com/mathjonatha/meus-buds';
 
 export function liga(el) {
   const area = $('.conteudo', el), idioma = $('.idioma select', el); let solta = null;

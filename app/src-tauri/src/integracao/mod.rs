@@ -1,4 +1,5 @@
 pub mod atalhos;
+pub mod atualizacao;
 pub mod avisos;
 pub mod bandeja;
 mod icone_bateria;
@@ -26,6 +27,7 @@ pub fn le_inicio_automatico(app: &AppHandle, c: &mut Config) {
 
 pub fn inicia(app: &AppHandle, c: &Config) -> tauri::Result<()> {
     sistema::registra_app(ID, NOME, None);
+    sistema::registra_link(linha_de_comando::ESQUEMA, NOME);
     std::thread::spawn(cria_lista_de_atalhos);
     bandeja::cria(app)?;
     aplica(app, None, c);

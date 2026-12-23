@@ -4,9 +4,11 @@ pub use perfil::{Perfil, Quando};
 
 use crate::arquivos;
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
 use std::collections::BTreeMap;
 
 const ARQUIVO: &str = "config.json";
+const RESERVA: &str = "config.antigo.json";
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct EqSalvo {
@@ -23,10 +25,12 @@ pub struct Config {
     pub cor_fone: String,
     pub bandeja_bateria: bool,
     pub aviso_de_modo: bool,
+    pub aviso_de_microfone: bool,
     pub botoes_na_miniatura: bool,
     pub paleta: bool,
     pub widget: bool,
     pub iniciar_com_windows: bool,
+    pub atualizar_sozinho: bool,
     pub fechar_para_bandeja: bool,
     pub cartao_ao_conectar: bool,
     pub estilo_aviso: String,
@@ -54,6 +58,9 @@ pub struct Config {
     pub perfis: Vec<Perfil>,
     pub perfis_voltam: bool,
     pub eq_salvos: Vec<EqSalvo>,
+    pub daqui_ligado: bool,
+    pub daqui_modo: Option<u8>,
+    pub daqui_eq: Option<u8>,
     pub escuta_microfone: String,
     pub escuta_volume: u16,
     pub eixo_sim: Option<[f32; 3]>,
@@ -73,10 +80,12 @@ impl Default for Config {
             cor_fone: s("auto"),
             bandeja_bateria: false,
             aviso_de_modo: true,
+            aviso_de_microfone: true,
             botoes_na_miniatura: true,
             paleta: true,
             widget: true,
             iniciar_com_windows: false,
+            atualizar_sozinho: true,
             fechar_para_bandeja: true,
             cartao_ao_conectar: true,
             estilo_aviso: s("cartao"),
@@ -104,6 +113,9 @@ impl Default for Config {
             perfis: Perfil::exemplos(),
             perfis_voltam: true,
             eq_salvos: Vec::new(),
+            daqui_ligado: false,
+            daqui_modo: None,
+            daqui_eq: None,
             escuta_microfone: String::new(),
             escuta_volume: 100,
             eixo_sim: None,
@@ -117,16 +129,40 @@ impl Default for Config {
 
 impl Config {
     pub fn carrega() -> Self {
-        arquivos::le(ARQUIVO).unwrap_or_default()
+        let Some(guardado) = arquivos::le::<Value>(ARQUIVO) else {
+            arquivos::copia(ARQUIVO, RESERVA);
+            return Self::default();
+        };
+        let (mut c, recusados) = Self::aproveita(guardado);
+        if !recusados.is_empty() {
+            crate::diario::escreve(&format!("preferências que não deu para ler: {recusados:?}"));
+            arquivos::copia(ARQUIVO, RESERVA);
+        }
+        c.perfis.iter_mut().for_each(Perfil::atualiza_exemplo);
+        c
+    }
+
+    fn aproveita(guardado: Value) -> (Self, Vec<String>) {
+        if let Ok(c) = serde_json::from_value(guardado.clone()) {
+            return (c, Vec::new());
+        }
+        let (mut c, mut recusados) = (Self::default(), Vec::new());
+        for (k, v) in guardado.as_object().cloned().unwrap_or_default() {
+            match c.junta(serde_json::json!({ k.as_str(): v })) {
+                Ok(n) => c = n,
+                Err(_) => recusados.push(k),
+            }
+        }
+        (c, recusados)
     }
 
     pub fn salva(&self) {
         arquivos::grava(ARQUIVO, self);
     }
 
-    pub fn junta(&self, partes: serde_json::Value) -> Result<Self, String> {
+    pub fn junta(&self, partes: Value) -> Result<Self, String> {
         let mut v = serde_json::to_value(self).map_err(|e| e.to_string())?;
-        let (Some(o), serde_json::Value::Object(p)) = (v.as_object_mut(), partes) else {
+        let (Some(o), Value::Object(p)) = (v.as_object_mut(), partes) else {
             return Err("formato inválido".into());
         };
         for (k, x) in p {
@@ -168,6 +204,13 @@ mod testes {
         assert_eq!(n.perfis, c.perfis);
         assert!(c.junta(json!({"inventado": 1})).is_err());
         assert!(c.junta(json!({"postura": "sim"})).is_err());
+    }
+
+    #[test]
+    fn um_campo_ruim_nao_derruba_os_outros() {
+        let (c, recusados) = Config::aproveita(json!({"tema": "light", "postura": "sim", "atalhos": {"ruido": "Ctrl+Alt+N"}, "inventado": 1}));
+        assert_eq!((c.tema.as_str(), c.postura, c.atalhos.len()), ("light", false, 1));
+        assert_eq!(recusados, ["inventado", "postura"]);
     }
 
     #[test]

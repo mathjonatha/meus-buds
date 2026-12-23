@@ -9,6 +9,8 @@ pub enum Cartao {
     Bateria { e: Option<u8>, d: Option<u8>, estojo: Option<u8> },
     NaoRespondeu,
     Postura,
+    Atualizacao { versao: String },
+    Atualizado { versao: String },
 }
 
 impl Motor {

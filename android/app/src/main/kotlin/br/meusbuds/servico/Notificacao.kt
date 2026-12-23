@@ -65,6 +65,11 @@ class Notificacao(private val ctx: Context) {
         central.notify(id, b.build())
     }
 
+    fun mostraTela(id: Int, titulo: String, texto: String, tela: Intent) {
+        val abre = PendingIntent.getActivity(ctx, id, tela, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        central.notify(id, Notification.Builder(ctx, AVISOS).setSmallIcon(R.drawable.ic_versao).setContentTitle(titulo).setContentText(texto).setContentIntent(abre).setAutoCancel(true).build())
+    }
+
     fun atualiza(n: Notification) = central.notify(FIXA, n)
 
     private fun abre() = PendingIntent.getActivity(ctx, 0, Intent(ctx, JanelaPrincipal::class.java), PendingIntent.FLAG_IMMUTABLE)

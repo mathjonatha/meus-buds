@@ -14,6 +14,7 @@ serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-jso
 filament = { module = "com.google.android.filament:filament-android", version.ref = "filament" }
 filament-gltf = { module = "com.google.android.filament:gltfio-android", version.ref = "filament" }
 glance = { module = "androidx.glance:glance-appwidget", version = "1.2.0" }
+work = { module = "androidx.work:work-runtime-ktx", version = "2.10.5" }
 uiautomator = { module = "androidx.test.uiautomator:uiautomator", version = "2.3.0" }
 test-runner = { module = "androidx.test:runner", version = "1.7.0" }
 junit = { module = "junit:junit", version = "4.13.2" }

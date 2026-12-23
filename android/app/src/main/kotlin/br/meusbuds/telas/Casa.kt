@@ -80,6 +80,7 @@ fun Casa() {
     BackHandler(aba != Aba.Inicio) { aba = Aba.Inicio }
     Recados(fone, recados, LocalContext.current)
     CompositionLocalProvider(LocalFone provides fone) {
+        CurvaQueChegou()
         BoxWithConstraints {
             val largura = Largura.de(maxWidth)
             CompositionLocalProvider(LocalLargura provides largura) {

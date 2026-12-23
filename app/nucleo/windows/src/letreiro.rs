@@ -1,4 +1,4 @@
-use crate::desenho::{alturas, area, barras, medida, mistura, Cor, Folha, LETRA};
+use crate::desenho::{alturas, area, barras, medida, mistura, Cor, Folha, LETRA, SIMBOLOS};
 use std::sync::mpsc::{channel, Receiver, RecvTimeoutError, Sender};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
@@ -27,14 +27,29 @@ pub struct Cores {
     pub tinta: String,
     pub apagado: String,
     pub destaque: String,
+    pub alerta: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Desenho {
+    Modo { antes: u8, modo: u8 },
+    Microfone { mudo: bool },
+}
+
+impl Desenho {
+    fn comeco(self) -> [f32; 5] {
+        alturas(if let Self::Modo { antes, .. } = self { antes } else { 0 })
+    }
+    fn fim(self) -> [f32; 5] {
+        alturas(if let Self::Modo { modo, .. } = self { modo } else { 0 })
+    }
 }
 
 #[derive(Debug, Clone)]
 pub struct Letreiro {
     pub titulo: String,
     pub detalhe: String,
-    pub modo: u8,
-    pub antes: u8,
+    pub desenho: Desenho,
     pub cores: Cores,
 }
 
@@ -77,7 +92,7 @@ impl Janela {
             RegisterClassW(&WNDCLASSW { lpfnWndProc: Some(mensagem), hInstance: modulo.into(), lpszClassName: nome, ..Default::default() });
             let hwnd = CreateWindowExW(
                 WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE,
-                nome, w!("Modo de ruído"), WS_POPUP, 0, 0, 0, 0, None, None, Some(modulo.into()), None,
+                nome, w!("Meus Buds"), WS_POPUP, 0, 0, 0, 0, None, None, Some(modulo.into()), None,
             )?;
             let mut rato = POINT::default();
             let _ = GetCursorPos(&mut rato);
@@ -97,7 +112,7 @@ impl Janela {
         let Ok(mut atual) = rx.recv() else { return };
         let nasceu = Instant::now();
         let mut trocou = nasceu;
-        let mut de = alturas(atual.antes);
+        let mut de = atual.desenho.comeco();
         let mut folha = self.folha(&atual);
         loop {
             unsafe {
@@ -112,7 +127,7 @@ impl Janela {
                 let Ok(mut aberto) = ABERTO.lock() else { break };
                 if let Ok(novo) = rx.try_recv() {
                     drop(aberto);
-                    (de, atual, trocou) = (alturas(atual.modo), novo, Instant::now());
+                    (de, atual, trocou) = (atual.desenho.fim(), novo, Instant::now());
                     folha = self.folha(&atual);
                     continue;
                 }
@@ -123,13 +138,13 @@ impl Janela {
             let saida = if fim > 0.0 { 1.0 - fim / SAI } else { 1.0 };
             let giro = if self.calma { 1.0 } else { sai(troca / TROCA) };
             if let Ok(f) = &folha {
-                self.pinta(f, &atual, mistura(de, alturas(atual.modo), giro), entrada, saida);
+                self.pinta(f, &atual, mistura(de, atual.desenho.fim(), giro), entrada, saida);
             }
             let parado = vida > ENTRA && troca > TROCA && fim < 0.0;
             let espera = if parado { Duration::from_secs_f32((-fim).max(0.005)) } else { Duration::from_millis(14) };
             match rx.recv_timeout(espera) {
                 Ok(novo) => {
-                    de = mistura(de, alturas(atual.modo), giro);
+                    de = mistura(de, atual.desenho.fim(), giro);
                     (atual, trocou) = (novo, Instant::now());
                     folha = self.folha(&atual);
                 }
@@ -163,8 +178,20 @@ impl Janela {
             }
             f.cheia(area(x, y, largo, alto), raio, Cor::de(&c.fundo));
             f.borda(area(x + 0.5, y + 0.5, largo - 1.0, alto - 1.0), raio, 1.0, Cor::de(&c.fio));
-            let cor = Cor::de(if l.modo == 0 { &c.apagado } else { &c.destaque });
-            barras(f, x + 20.0 * e, y + (alto - LADO * e) / 2.0, LADO * e, h, cor);
+            let cor = Cor::de(match l.desenho {
+                Desenho::Microfone { mudo: true } => &c.alerta,
+                Desenho::Modo { modo: 0, .. } => &c.apagado,
+                _ => &c.destaque,
+            });
+            match l.desenho {
+                Desenho::Modo { .. } => barras(f, x + 20.0 * e, y + (alto - LADO * e) / 2.0, LADO * e, h, cor),
+                Desenho::Microfone { mudo } => {
+                    if let Ok(t) = f.texto(if mudo { "\u{F781}" } else { "\u{E720}" }, SIMBOLOS, LADO * e, 400) {
+                        let (l, a) = medida(&t);
+                        f.escreve(&t, x + (20.0 + LADO / 2.0) * e - l / 2.0, y + (alto - a) / 2.0, cor);
+                    }
+                }
+            }
             let tx = x + (20.0 + LADO + 16.0) * e;
             let textos = (f.texto(&l.titulo, LETRA, 15.0 * e, 600), f.texto(&l.detalhe, LETRA, 12.5 * e, 400));
             if let (Ok(t), Ok(d)) = textos {

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="endereco_das_versoes" translatable="false">https://github.com/mathjonatha/meus-buds/releases/latest/download/latest.json</string>
+</resources>

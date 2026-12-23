@@ -80,6 +80,7 @@ pub fn atualiza(app: &AppHandle, v: &Visao) {
     } else {
         com(tr("{0}: fone desconectado"), &[&NOME])
     };
+    let dica = if v.microfone_mudo == Some(true) { format!("{}\n{dica}", tr("Microfone silenciado")) } else { dica };
     let modo = if ligado { f.ajustes.modo } else { 9 };
     let novo = (dica, menor.filter(|_| v.config.bandeja_bateria), modo);
     let Ok(mut i) = i.lock() else { return };

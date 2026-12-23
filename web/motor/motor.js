@@ -11,6 +11,7 @@ import { Ouvir } from './ouvir.js';
 import { Perfis } from './perfis.js';
 import { emite, erro } from './sinais.js';
 import { agora, cada } from './tempo.js';
+import { VERSAO } from './versao.js';
 import { tr } from '../nucleo/idioma.js';
 
 let fone = pede('estado'), original = le('original'), buscando = false, bandasEm = 0, abertoEm = 0, avisouBateria = false, pintando = false;
@@ -21,7 +22,7 @@ const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 export const visao = () => ({
   situacao: conexao.situacao, nome: 'Galaxy Buds4 Pro', fone, perto: null, chamando: conexao.situacao === 'conectando', perfil: perfis.ativo, perfil_fixo: Boolean(perfis.ativo),
-  tocando: null, microfone_mudo: null, buscando, ouvindo: ouvir.ativa, troca_ocupada: false, tem_original: Boolean(original), config,
+  tocando: null, microfone_mudo: null, buscando, ouvindo: ouvir.ativa, troca_ocupada: false, tem_original: Boolean(original), versao: VERSAO, atualizacao: { fase: 'parada' }, config,
 });
 function mudou() {
   if (pintando) return;
@@ -97,7 +98,7 @@ function recebe(n) {
   if (n.tipo === 'confirmado') {
     const p = envio.confirma(n.id);
     if (p && igual(valor(p.chave), p.posto)) emite('confirmado', { chave: p.chave });
-    else if (p) erro(p.chave, p.chave === 'modo' ? tr('O controle de ruído só liga com os fones no ouvido.') : tr('O fone não aceitou este ajuste agora.'));
+    else if (p) erro(p.chave, p.chave === 'modo' && noOuvido(fone) === 1 ? tr('Com um fone só, este modo não liga. Coloque o outro, ou ligue “Controlar ruído com um fone só” em Som.') : p.chave === 'modo' ? tr('O controle de ruído só liga com os fones no ouvido.') : tr('O fone não aceitou este ajuste agora.'));
     if (n.id === 0x78 && antes.ajustes.modo !== fone.ajustes.modo) reaplica();
   }
   if (antes.bateria_e !== fone.bateria_e || antes.bateria_d !== fone.bateria_d) confereBateria();
@@ -148,9 +149,16 @@ export function age(acao) {
   if (!f) return erro('acao', tr('Esta ação não existe na versão do navegador.'));
   return f(resto.join(':'));
 }
+function aplicaDaqui() {
+  for (const [chave, v] of [['modo', config.daqui_modo], ['eq', config.daqui_eq]]) {
+    const cabe = v === null || chave !== 'modo' || pede('aceita_modo', { modo: v });
+    if (v !== null && !perfis.segura(chave, v) && cabe && valor(chave) !== v) ajusta(chave, v);
+  }
+}
 export function configura(partes) {
   const mic = config.escuta_microfone;
   try { junta(partes); } catch (e) { return erro('config', e.message); }
+  if (config.daqui_ligado && fone.sincronizado && fone.multiponto?.aqui !== false && Object.keys(partes).some(k => k.startsWith('daqui_'))) aplicaDaqui();
   if ('escuta_volume' in partes) ouvir.volume();
   if (ouvir.ativa && mic !== config.escuta_microfone) { ouvir.desliga(); ouve(true); }
   mudou();
@@ -175,6 +183,7 @@ export function fabrica(texto) {
 }
 
 cada(1000, () => {
+  if (pede('som_chegou', { t: agora() / 1000 }) && config.daqui_ligado) aplicaDaqui();
   cabeca.tique(fone, noOuvido(fone) > 0);
   if (buscando && noOuvido(fone)) { paraBusca(); erro('busca', tr('Um fone voltou ao ouvido. O som foi interrompido.')); }
   if (abertoEm && agora() - abertoEm > 8000) guardaOriginal();

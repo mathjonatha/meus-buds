@@ -4,6 +4,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -39,6 +40,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -93,22 +95,30 @@ fun <T> Escolha(titulo: String, opcoes: List<Pair<T, String>>, valor: T, ativo: 
     Linha(titulo, ativo = ativo) {
         val c = LocalCores.current
         val vira by animateFloatAsState(if (aberto) 180f else 0f, label = "seta")
-        TextButton({ aberto = true }, Modifier.widthIn(max = 220.dp), ativo, contentPadding = PaddingValues(12.dp, 8.dp, 0.dp, 8.dp)) {
-            Text(opcoes.nome(valor).ifEmpty { tr("Escolher") }, Modifier.weight(1f, false), c.cor, maxLines = 1, overflow = TextOverflow.Ellipsis, style = Letra.texto)
-            Canvas(Modifier.padding(start = 10.dp, end = 4.dp).size(11.dp, 6.dp).rotate(vira)) {
-                val seta = Path().apply { moveTo(0f, 0f); lineTo(size.width / 2, size.height); lineTo(size.width, 0f) }
-                drawPath(seta, c.apagado, style = Stroke(1.6.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+        Box {
+            TextButton({ aberto = true }, Modifier.widthIn(max = 220.dp), ativo, contentPadding = PaddingValues(12.dp, 8.dp, 0.dp, 8.dp)) {
+                Text(opcoes.nome(valor).ifEmpty { tr("Escolher") }, Modifier.weight(1f, false), c.cor, maxLines = 1, overflow = TextOverflow.Ellipsis, style = Letra.texto)
+                Canvas(Modifier.padding(start = 10.dp, end = 4.dp).size(11.dp, 6.dp).rotate(vira)) {
+                    val seta = Path().apply { moveTo(0f, 0f); lineTo(size.width / 2, size.height); lineTo(size.width, 0f) }
+                    drawPath(seta, c.apagado, style = Stroke(1.6.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+                }
             }
-        }
-        DropdownMenu(aberto, { aberto = false }) {
-            opcoes.forEach { (v, texto) ->
-                DropdownMenuItem(
-                    { Text(texto, fontWeight = if (v == valor) FontWeight.SemiBold else FontWeight.Normal) },
-                    onClick = { aberto = false; muda(v) },
-                )
+            Box(Modifier.align(Alignment.BottomEnd)) {
+                DropdownMenu(aberto, { aberto = false }) {
+                    opcoes.forEach { (v, texto) -> Opcao(texto, v == valor) { aberto = false; muda(v) } }
+                }
             }
         }
     }
+}
+
+@Composable
+private fun Opcao(texto: String, atual: Boolean, faz: () -> Unit) {
+    val c = LocalCores.current
+    DropdownMenuItem(
+        { Text(texto, color = if (atual) c.cor else c.tinta, fontWeight = if (atual) FontWeight.SemiBold else FontWeight.Normal) },
+        onClick = faz, modifier = Modifier.semantics { selected = atual },
+    )
 }
 
 @Composable

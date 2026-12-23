@@ -1,5 +1,7 @@
 package br.meusbuds.visual
 
+import br.meusbuds.nucleo.Aparelho
+import br.meusbuds.nucleo.Estado
 import br.meusbuds.nucleo.Lado
 import br.meusbuds.nucleo.Lugar
 
@@ -24,3 +26,11 @@ fun Lado.situacao(conectado: Boolean) = when {
         Lugar.Desconhecido -> tr("Sem sinal")
     }
 }
+
+fun nomeDoOutro(e: Estado) = when (e.outro) {
+    Aparelho.Computador -> tr("Computador")
+    Aparelho.Celular -> tr("Outro celular")
+    null -> tr("Outro aparelho")
+}
+
+fun somNoOutro(e: Estado) = if (e.outro == Aparelho.Computador) tr("Som no computador") else tr("Som no outro aparelho")

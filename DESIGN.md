@@ -57,7 +57,7 @@ Ao trocar, o modo novo se espalha a partir dos fones em 1,25 s. Atrás dos núme
 
 **No navegador.** Mesmas telas e componentes do Windows. Some o que o navegador não faz, em vez de aparecer desligado. Sem fone, o primeiro botão é sempre o próximo passo possível. A janela flutuante mostra só bateria e modos.
 
-**Idiomas.** Português, inglês e espanhol. O app segue o idioma do sistema até a pessoa escolher; depois vale a escolha. Sistema em outro idioma abre em inglês. No Windows e na web, o globo com o nome do idioma e o link do projeto ficam fixos no fim da coluna dos Ajustes, separados da lista por uma linha; em tela estreita, no rodapé. No Android, são os dois últimos itens da tela.
+**Idiomas.** Português, inglês e espanhol. O app segue o idioma do sistema até a pessoa escolher; depois vale a escolha. Sistema em outro idioma abre em inglês. No Windows e na web, a linha **Idioma** (nome e seleção, sem ícone) e o link do projeto ficam fixos no fim da coluna dos Ajustes, separados da lista por uma linha; em tela estreita, no rodapé. No Android, são os dois últimos itens da tela.
 
 Toda frase passa por `tr("…")`, com o português como origem. As traduções ficam só em `app/ui/idiomas/en.json` e `es.json`, usadas pelos três apps. Valores entram por `{0}`, `{1}`. **Frase nova, alterada ou apagada: revisar os dois dicionários na mesma mudança.** Nas telas estreitas, conferir se o texto cabe nos três idiomas.
 
@@ -98,6 +98,15 @@ Todos são elementos HTML próprios com prefixo `b4-`. **A tela só declara; o c
 | `b4-escuta` | Ouvir no fone o que um microfone do computador capta | – |
 | `b4-campo` | Linhas do fundo | – |
 | `b4-fone3d` | Fones e estojo em 3D | `cena` (`livre`, `gesto`). `gesto(n)` mostra um toque |
+| `b4-versao` | Número da versão e atualização, no fim dos Ajustes, logo abaixo do GitHub. Na web, "Ver novidades" ou "Recarregar" | – |
+
+**Curvas salvas.** Ficha com três botões: usar, copiar o link e apagar. "Adicionar por link" abre `telas/curva.js`, a mesma janela que aparece quando um link é aberto. No Android, tocar na ficha abre o menu Usar, Enviar link e Apagar (`telas/Curvas.kt`).
+
+**Ajustes deste aparelho.** Uma chave e duas escolhas que começam em "Não mudar" (`telas/daqui.js`, igual no Windows e na web; `Aparelhos.kt` no Android).
+
+**Nome do outro aparelho.** `nomeDoOutro` (`rota.js`) e `nomeDoOutro` (`Textos.kt`). "Outro aparelho" só quando não se sabe qual é.
+
+**Aviso de microfone.** Mesma cápsula do aviso de modo, com o microfone no lugar das barras: `--alerta` quando mudo, destaque quando ligado. No Android, aviso curto do sistema.
 
 `recado(texto, { erro })` mostra uma mensagem breve no rodapé.
 
@@ -118,6 +127,8 @@ Exemplo completo, sem nenhum JavaScript:
 ```
 
 **Classes simples:** `botao`, `botao cheio`, `botao perigo`, `elo`, `icone`, `linha` + `rotulo`, `topo`, `duas`, `nota`, `valor`, `apagado`.
+
+**Onde a lista abre.** Sempre junto do valor tocado, alinhada à mesma borda direita, com o item atual na cor de destaque ou com o sinal de certo. Se não couber embaixo, abre para cima. Nunca do lado contrário ao toque. Windows e web: `::picker(select)` em `menu.css`; Android: `Escolha` em `pecas/Linha.kt`.
 
 **Menus:** todo `<select>` já nasce estilizado por `menu/menu.css`, inclusive a lista aberta. Nunca crie um menu com `div`.
 
@@ -144,7 +155,7 @@ Dentro de `.duas`, `b4-nivel` e `b4-ciclo` se arrumam em duas linhas quando a co
 | Peça | O que tem |
 |---|---|
 | **Painel da bandeja** (`painel.html`) | Fones, onde está o som, três baterias, modo e nível, perfil, equalizador, música, microfone, "Trazer para cá" e "Abrir app". 412 × 520 |
-| **Cartão** (`cartao.html`, `popup/`) | Conectado, por perto, bateria acabando, sem resposta e postura |
+| **Cartão** (`cartao.html`, `popup/`) | Conectado, por perto, bateria acabando, sem resposta, postura, atualização pronta e app atualizado |
 | **Notificação do Android** (`QuadroDaNotificacao`) | Fones que giram a cada 5 s, ondas do modo atual, três baterias, os quatro modos e "Trazer para cá" quando o som está fora. Segue o tema do sistema |
 | **Widget** (`widget/`) | Três baterias, ANC e Ambiente. Segue o tema do app |
 

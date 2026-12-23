@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import br.meusbuds.fone.Situacao
+import br.meusbuds.nucleo.Aparelho
 import br.meusbuds.nucleo.Campos
 import br.meusbuds.nucleo.Estado
 import br.meusbuds.nucleo.Lado
@@ -58,6 +59,7 @@ import br.meusbuds.visual.Letra
 import br.meusbuds.visual.LocalCores
 import br.meusbuds.visual.LocalLargura
 import br.meusbuds.visual.MODOS
+import br.meusbuds.visual.nomeDoOutro
 import br.meusbuds.visual.situacao
 import br.meusbuds.visual.tr
 
@@ -150,7 +152,7 @@ private fun Resumo(e: Estado) {
     val fone = LocalFone.current
     val c = LocalCores.current
     var busca by remember { mutableStateOf(false) }
-    Bloco(tr("Áudio em"), ondeEsta(e), notaDoLugar(e)) {
+    Bloco(tr("Áudio em"), ondeEsta(e), notaDoLugar(e, preferencias().trocaAutomatica)) {
         if (e.sincronizado && e.multiponto?.aqui != true) TextButton({ fone.trazAudio() }, Modifier.offset(x = 12.dp)) { Text(tr("Trazer para cá"), color = c.cor) }
     }
     Escolha(Campos.eq, tr("Equalizador"), EQ)
@@ -177,10 +179,12 @@ private fun Bloco(titulo: String, valor: String, nota: String? = null, controle:
     HorizontalDivider(color = c.fio)
 }
 
-private fun notaDoLugar(e: Estado): String? {
+private fun notaDoLugar(e: Estado, automatica: Boolean): String? {
     val m = e.multiponto?.takeIf { e.sincronizado } ?: return null
     return when {
-        !m.aqui -> tr("Os fones estão conectados nos dois. Dê play para ouvir aqui")
+        !m.aqui && automatica -> tr("Os fones estão conectados nos dois. Dê play para ouvir aqui")
+        !m.aqui -> tr("Conectados nos dois. Toque em “Trazer para cá” para ouvir aqui")
+        m.doisAparelhos && e.outro == Aparelho.Computador -> tr("O computador também está conectado")
         m.doisAparelhos -> tr("Outro aparelho também está conectado")
         else -> null
     }
@@ -189,9 +193,9 @@ private fun notaDoLugar(e: Estado): String? {
 fun ondeEsta(e: Estado): String {
     val m = e.multiponto
     return when {
-        !e.sincronizado -> tr("Outro aparelho")
+        !e.sincronizado -> nomeDoOutro(e)
         m == null -> tr("Este {0}", APARELHO)
         m.aqui -> tr("Este {0}", APARELHO)
-        else -> tr("Outro aparelho")
+        else -> nomeDoOutro(e)
     }
 }

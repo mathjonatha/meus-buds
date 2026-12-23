@@ -5,6 +5,11 @@ export class Perfis {
   desligou() { this.ativo = null; this.mudancas = []; }
   usuarioMudou(chave) { this.mudancas = this.mudancas.filter(m => m.chave !== chave); }
 
+  segura(chave, antes) {
+    const m = this.mudancas.find(m => m.chave === chave);
+    if (m) m.antes = antes;
+    return Boolean(m);
+  }
   troca(nome) {
     const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     for (const m of this.mudancas.splice(0)) if (config.perfis_voltam && igual(this.valor(m.chave), m.posto)) this.ajusta(m.chave, m.antes);

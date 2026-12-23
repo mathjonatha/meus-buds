@@ -55,8 +55,9 @@ fn com_campo(a: &Ajustes, chave: &str, valor: Value) -> Option<Ajustes> {
     serde_json::from_value(v).ok()
 }
 
-fn recusa(chave: &str) -> &'static str {
+fn recusa(chave: &str, fones: usize) -> &'static str {
     match chave {
+        "modo" if fones == 1 => tr("Com um fone só, este modo não liga. Coloque o outro, ou ligue “Controlar ruído com um fone só” em Som."),
         "modo" => tr("O controle de ruído só liga com os fones no ouvido."),
         _ => tr("O fone não aceitou este ajuste agora."),
     }
@@ -103,7 +104,7 @@ impl Motor {
             if self.valor(&p.chave) == p.posto {
                 self.saida.sinal("confirmado", json!({ "chave": p.chave }));
             } else {
-                self.erro(&p.chave, recusa(&p.chave));
+                self.erro(&p.chave, recusa(&p.chave, self.estado.no_ouvido()));
             }
         }
         self.mudou = true;
@@ -117,6 +118,9 @@ impl Motor {
                     self.envio.fila.push_back(c.clone());
                 } else {
                     self.envio.repetido = None;
+                }
+                if matches!(c, Comando::TrazAudio | Comando::TrazAudioPelosAjustes) {
+                    crate::diario::escreve(&format!("pedido de áudio enviado, {} na fila", self.envio.fila.len()));
                 }
                 if !self.conexao.escreve(c.canal(), &c.quadro()) {
                     crate::diario::escreve(&format!("não enviou {:02X}", c.id()));

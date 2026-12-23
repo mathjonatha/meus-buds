@@ -20,12 +20,11 @@ pub fn modo_de_desenvolvedor() -> bool {
     }
 }
 
-pub fn pacote_instalado(nome: &str) -> bool {
-    let f = || -> windows::core::Result<bool> {
-        let l = PackageManager::new()?.FindPackagesByUserSecurityId(&HSTRING::new())?;
-        Ok(l.into_iter().any(|p| p.Id().and_then(|i| i.Name()).is_ok_and(|n| n == nome)))
-    };
-    f().unwrap_or(false)
+pub fn versao_do_pacote(nome: &str) -> Option<[u16; 3]> {
+    let l = PackageManager::new().ok()?.FindPackagesByUserSecurityId(&HSTRING::new()).ok()?;
+    let id = l.into_iter().filter_map(|p| p.Id().ok()).find(|i| i.Name().is_ok_and(|n| n == nome))?;
+    let v = id.Version().ok()?;
+    Some([v.Major, v.Minor, v.Build])
 }
 
 pub fn instala_pacote(nome: &str, caminho: &str) -> bool {

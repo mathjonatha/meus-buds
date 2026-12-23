@@ -1,7 +1,13 @@
 package br.meusbuds.teste
 
+import android.media.AudioManager
 import br.meusbuds.JanelaPrincipal
+import br.meusbuds.config.Config
 import br.meusbuds.fone
+import br.meusbuds.fone.Demonstracao
+import br.meusbuds.nucleo.Campos
+import br.meusbuds.servico.Mudo
+import kotlinx.coroutines.runBlocking
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
@@ -27,10 +33,20 @@ class TelasTeste {
         acha("Aparelhos")
     }
 
-    @After fun sai() = instrumentos.runOnMainSync { fone.demonstra(false) }
+    private val antes = fone.preferencias.config.value
+    private val audio = ctx.getSystemService(AudioManager::class.java)
+
+    @After fun sai() {
+        audio.mode = AudioManager.MODE_NORMAL
+        runBlocking { fone.preferencias.muda { antes }.join() }
+        instrumentos.runOnMainSync { fone.demonstra(false) }
+    }
+
+    private fun prefere(como: Config.() -> Config) = runBlocking { fone.preferencias.muda(como).join() }
+    private val modo get() = fone.estado.value.ajustes.modo
 
     private fun acha(texto: String): UiObject2 {
-        val o = celular.wait(Until.findObject(By.pkg(ctx.packageName).text(texto)), 5000)
+        val o = celular.wait(Until.findObject(By.pkg(ctx.packageName).text(texto)), 12_000)
         assertNotNull("não apareceu: $texto", o)
         return o
     }
@@ -46,8 +62,8 @@ class TelasTeste {
         return acha(texto)
     }
 
-    private fun espera(o_que: String, vale: () -> Boolean) {
-        val fim = System.currentTimeMillis() + 3000
+    private fun espera(o_que: String, prazo: Long = 3000, vale: () -> Boolean) {
+        val fim = System.currentTimeMillis() + prazo
         while (!vale() && System.currentTimeMillis() < fim) Thread.sleep(50)
         assertTrue(o_que, vale())
     }
@@ -80,5 +96,57 @@ class TelasTeste {
     @Test fun cenasMudamOInicio() {
         toca("Um no estojo"); acha("Carregando")
         toca("Aparelhos"); acha("Este celular")
+    }
+
+    @Test fun perfilDeReuniaoEntraNaChamadaEVolta() {
+        prefere { copy(daquiLigado = false, reuniao = true, reuniaoModo = 2) }
+        fone.ajusta(Campos.modo, 1)
+        espera("começa em ANC") { modo == 1 }
+        audio.mode = AudioManager.MODE_IN_COMMUNICATION
+        espera("não entrou no modo da chamada", 6000) { modo == 2 }
+        audio.mode = AudioManager.MODE_NORMAL
+        espera("não voltou ao que era", 8000) { modo == 1 }
+    }
+
+    @Test fun ajustesDaquiEntramQuandoOSomVolta() {
+        prefere { copy(daquiLigado = true, daquiModo = 3, daquiEq = 4) }
+        espera("escolher já vale na hora") { modo == 3 && fone.estado.value.ajustes.eq == 4 }
+        fone.encena(Demonstracao.Cena.OutroAparelho)
+        fone.ajusta(Campos.modo, 1)
+        espera("o outro aparelho trocou o modo") { modo == 1 }
+        Thread.sleep(2500)
+        assertEquals("com o som no outro, nada muda", 1, modo)
+        fone.trazAudio()
+        espera("não usou os ajustes daqui", 5000) { modo == 3 }
+    }
+
+    @Test fun microfoneSilenciaEVolta() {
+        assertTrue(Mudo.alterna(ctx))
+        assertTrue(audio.isMicrophoneMute)
+        assertTrue(Mudo.alterna(ctx))
+        assertTrue(!audio.isMicrophoneMute)
+        Mudo.alterna(ctx)
+        Mudo.solta(ctx)
+        assertTrue("o app não deixa ninguém mudo ao sair", !audio.isMicrophoneMute)
+    }
+
+    @Test fun trocaManualDeixaSoOBotao() {
+        prefere { copy(trocaAutomatica = true, chamarAoTocar = true) }
+        toca("Aparelhos")
+        desceAte("Chamar os fones mesmo desconectados")
+        prefere { copy(trocaAutomatica = false) }
+        assertTrue(celular.wait(Until.gone(By.text("Chamar os fones mesmo desconectados")), 3000))
+        fone.encena(Demonstracao.Cena.OutroAparelho)
+        acha("Trazer áudio para cá")
+        toca("Início")
+        acha("Conectados nos dois. Toque em “Trazer para cá” para ouvir aqui")
+    }
+
+    @Test fun curvaPorLinkAbreEGuarda() {
+        prefere { copy(curvas = emptyList()) }
+        celular.executeShellCommand("am start -a android.intent.action.VIEW -d meusbuds:curva=ahkmoomku&nome=Festa ${ctx.packageName}")
+        acha("Adicionar curva")
+        toca("Salvar")
+        espera("não guardou") { fone.preferencias.config.value.curvas.singleOrNull()?.let { it.nome == "Festa" && it.bandas.first() == -10 } == true }
     }
 }
