@@ -1,3 +1,4 @@
+use b4_idioma::tr;
 use super::Motor;
 use b4_protocolo::{aprende_eixo, Comando, DetectorCabeca, Eixos, GestoCabeca, Quaternio};
 use serde_json::json;
@@ -102,7 +103,7 @@ impl Motor {
 
     pub(super) fn ensina(&mut self, sim: bool) {
         if !self.estado.lugar_e.no_ouvido() && !self.estado.lugar_d.no_ouvido() {
-            return self.erro("ensinar", "Coloque os fones no ouvido primeiro.");
+            return self.erro("ensinar", tr("Coloque os fones no ouvido primeiro."));
         }
         let desiste = Instant::now() + Duration::from_secs(12);
         self.cabeca.ensino = Some(Ensino { sim, fim: None, desiste, leituras: Vec::new() });

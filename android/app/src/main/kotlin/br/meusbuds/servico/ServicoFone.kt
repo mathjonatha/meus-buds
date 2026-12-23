@@ -11,6 +11,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import androidx.core.content.ContextCompat
+import androidx.compose.runtime.snapshotFlow
 import androidx.glance.appwidget.updateAll
 import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.lifecycleScope
@@ -21,6 +22,7 @@ import br.meusbuds.fone.aparelho
 import br.meusbuds.fone.ehOFone
 import br.meusbuds.nucleo.Estado
 import br.meusbuds.widget.WidgetFone
+import br.meusbuds.visual.Idioma
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -71,7 +73,9 @@ class ServicoFone : LifecycleService() {
             }
         }
         lifecycleScope.launch {
-            fone.preferencias.config.map { listOf(it.tema, it.destaque, it.alertaBateria, it.corDoFone) }.distinctUntilChanged().collectLatest {
+            val aparencia = fone.preferencias.config.map { listOf(it.tema, it.destaque, it.alertaBateria, it.corDoFone) }
+            combine(aparencia, snapshotFlow { Idioma.atual }) { a, i -> a to i }.distinctUntilChanged().collectLatest {
+                notificacao.preparaCanais()
                 mostra(fone.situacao.value, fone.estado.value)
                 WidgetFone().updateAll(this@ServicoFone)
             }

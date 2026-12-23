@@ -59,6 +59,7 @@ import br.meusbuds.visual.LocalCores
 import br.meusbuds.visual.LocalLargura
 import br.meusbuds.visual.MODOS
 import br.meusbuds.visual.situacao
+import br.meusbuds.visual.tr
 
 @Composable
 fun Inicio() {
@@ -94,9 +95,9 @@ private fun Comandos(e: Estado, s: Situacao, modifier: Modifier) {
         AnimatedContent(if (e.sincronizado) e.ajustes.modo else 0, Modifier.fillMaxWidth(), label = "nível") { modo ->
             Column(Modifier.fillMaxWidth()) {
                 when (modo) {
-                    1 -> Nivel(Campos.nivelAnc, "Intensidade do ANC")
-                    2 -> Nivel(Campos.volumeAmbiente, "Volume do ambiente")
-                    3 -> e.ajustes.nivelAdaptativo?.let { n -> Nivel("Resposta adaptativa", n) { fone.ajusta(Campos.nivelAdaptativo, it) } }
+                    1 -> Nivel(Campos.nivelAnc, tr("Intensidade do ANC"))
+                    2 -> Nivel(Campos.volumeAmbiente, tr("Volume do ambiente"))
+                    3 -> e.ajustes.nivelAdaptativo?.let { n -> Nivel(tr("Resposta adaptativa"), n) { fone.ajusta(Campos.nivelAdaptativo, it) } }
                 }
             }
         }
@@ -117,8 +118,8 @@ private fun Palco(e: Estado, s: Situacao, escala: Float = 1f) {
         Linhas(e.ajustes, e.sincronizado, some.fillMaxWidth().height(310.dp * escala))
         Fone3d(controle, corReal(config.corDoFone, e.cor), Modifier.fillMaxWidth().statusBarsPadding().padding(top = 20.dp).height(220.dp * escala))
         Row(Modifier.align(Alignment.BottomCenter).widthIn(max = 520.dp).fillMaxWidth().padding(24.dp, 0.dp, 24.dp, 20.dp), Arrangement.SpaceBetween) {
-            Medida("Esquerdo", e.esquerdo, e.sincronizado, config.alertaBateria, false)
-            Medida("Direito", e.direito, e.sincronizado, config.alertaBateria, true)
+            Medida(tr("Esquerdo"), e.esquerdo, e.sincronizado, config.alertaBateria, false)
+            Medida(tr("Direito"), e.direito, e.sincronizado, config.alertaBateria, true)
         }
     }
 }
@@ -149,16 +150,16 @@ private fun Resumo(e: Estado) {
     val fone = LocalFone.current
     val c = LocalCores.current
     var busca by remember { mutableStateOf(false) }
-    Bloco("Áudio em", ondeEsta(e), notaDoLugar(e)) {
-        if (e.sincronizado && e.multiponto?.aqui != true) TextButton({ fone.trazAudio() }, Modifier.offset(x = 12.dp)) { Text("Trazer para cá", color = c.cor) }
+    Bloco(tr("Áudio em"), ondeEsta(e), notaDoLugar(e)) {
+        if (e.sincronizado && e.multiponto?.aqui != true) TextButton({ fone.trazAudio() }, Modifier.offset(x = 12.dp)) { Text(tr("Trazer para cá"), color = c.cor) }
     }
-    Escolha(Campos.eq, "Equalizador", EQ)
+    Escolha(Campos.eq, tr("Equalizador"), EQ)
     if (e.sincronizado) Equalizador(bandasDe(e.ajustes), Modifier.padding(vertical = 12.dp))
     HorizontalDivider(color = c.fio)
-    Bloco("Estojo", e.estojo.bateria?.let { "$it%" + if (e.estojo.carregando) ", carregando" else "" } ?: "Guarde um fone para ler") {
+    Bloco(tr("Estojo"), e.estojo.bateria?.let { "$it%" + if (e.estojo.carregando) ", carregando" else "" } ?: "Guarde um fone para ler") {
         Carga(e.estojo.bateria, e.estojo.carregando, 15, 44.dp)
     }
-    TextButton({ busca = true }, Modifier.offset(x = (-12).dp).padding(top = 8.dp), e.sincronizado) { Text("Achar meus fones", color = if (e.sincronizado) c.cor else c.apagado) }
+    TextButton({ busca = true }, Modifier.offset(x = (-12).dp).padding(top = 8.dp), e.sincronizado) { Text(tr("Achar meus fones"), color = if (e.sincronizado) c.cor else c.apagado) }
     if (busca) Busca { busca = false }
 }
 
@@ -179,8 +180,8 @@ private fun Bloco(titulo: String, valor: String, nota: String? = null, controle:
 private fun notaDoLugar(e: Estado): String? {
     val m = e.multiponto?.takeIf { e.sincronizado } ?: return null
     return when {
-        !m.aqui -> "Os fones estão conectados nos dois. Dê play para ouvir aqui"
-        m.doisAparelhos -> "Outro aparelho também está conectado"
+        !m.aqui -> tr("Os fones estão conectados nos dois. Dê play para ouvir aqui")
+        m.doisAparelhos -> tr("Outro aparelho também está conectado")
         else -> null
     }
 }
@@ -188,9 +189,9 @@ private fun notaDoLugar(e: Estado): String? {
 fun ondeEsta(e: Estado): String {
     val m = e.multiponto
     return when {
-        !e.sincronizado -> "Outro aparelho"
-        m == null -> "Este $APARELHO"
-        m.aqui -> "Este $APARELHO"
-        else -> "Outro aparelho"
+        !e.sincronizado -> tr("Outro aparelho")
+        m == null -> tr("Este {0}", APARELHO)
+        m.aqui -> tr("Este {0}", APARELHO)
+        else -> tr("Outro aparelho")
     }
 }

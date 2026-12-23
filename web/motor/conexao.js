@@ -1,6 +1,7 @@
 import { emite } from './sinais.js';
 import { espera } from './tempo.js';
 import { escolhe, lembrada, Ligacao, presente, suporta, vigia } from './porta.js';
+import { tr } from '../nucleo/idioma.js';
 
 const ESPERAS = [1, 2, 4, 8, 15];
 
@@ -32,7 +33,7 @@ export class Conexao {
     if (this.situacao === 'sem_suporte' || this.situacao === 'outra_aba') return;
     if (!this.porta) {
       try { this.porta = await escolhe(); } catch (e) {
-        if (e.name !== 'NotFoundError') emite('falhou', { chave: 'conectar', texto: 'O navegador não liberou a conexão com os fones.' });
+        if (e.name !== 'NotFoundError') emite('falhou', { chave: 'conectar', texto: tr('O navegador não liberou a conexão com os fones.') });
         return;
       }
     }

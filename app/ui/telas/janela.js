@@ -11,6 +11,7 @@ import * as som from './som.js';
 import * as controles from './controles.js';
 import * as automacao from './automacao.js';
 import * as ajustes from './ajustes.js';
+import { tr } from '../nucleo/idioma.js';
 
 const TELAS = { inicio, som, controles, automacao, ajustes }, ORDEM = Object.keys(TELAS);
 const area = $('#telas');
@@ -36,20 +37,22 @@ document.addEventListener('click', e => {
   if (b?.dataset.janela) janela(b.dataset.janela);
 });
 
-const SITUACOES = { procurando: 'Procurando…', sem_bluetooth: 'Bluetooth desligado', nao_pareado: 'Não pareado', desconectado: 'Desconectado', conectando: 'Conectando…', ocupado: 'Em uso por outro app', conectado: 'Conectado', ...SITUACOES_PROPRIAS };
+const SITUACOES = { procurando: tr('Procurando…'), sem_bluetooth: tr('Bluetooth desligado'), nao_pareado: tr('Não pareado'), desconectado: tr('Desconectado'), conectando: tr('Conectando…'), ocupado: tr('Em uso por outro app'), conectado: tr('Conectado'), ...SITUACOES_PROPRIAS };
 const sit = $('#situacao');
 let tempo, normal = '';
 ouve(v => { $('#nome').textContent = v.nome.replace(/^Galaxy /, ''); normal = SITUACOES[v.situacao]; if (!sit.className) sit.textContent = normal; });
 ouveEnvio((_, t, texto) => {
   clearTimeout(tempo);
   sit.className = t === 'confirmado' || t === 'enviado' ? 'ok' : t === 'falhou' ? 'erro' : 'espera';
-  sit.textContent = t === 'confirmado' ? 'Confirmado pelo fone' : t === 'enviado' ? 'Enviado ao fone' : t === 'falhou' ? 'Não foi possível' : 'Enviando…';
+  sit.textContent = t === 'confirmado' ? tr('Confirmado pelo fone') : t === 'enviado' ? tr('Enviado ao fone') : t === 'falhou' ? tr('Não foi possível') : tr('Enviando…');
   if (t === 'falhou') recado(texto, { erro: true });
   tempo = setTimeout(() => { sit.className = ''; sit.textContent = normal; }, t === 'enviando' ? 3500 : 1500);
 });
 escuta('aviso', d => recado(d.texto));
-escuta('microfone', d => recado(d.mudo ? 'Microfone silenciado' : 'Microfone ligado'));
+escuta('microfone', d => recado(d.mudo ? tr('Microfone silenciado') : tr('Microfone ligado')));
 
 escuta('ir', vai);
-troca(TELAS[window.telaInicial] ? window.telaInicial : 'inicio');
+const volta = sessionStorage.getItem('volta');
+sessionStorage.removeItem('volta');
+troca([volta, window.telaInicial].find(x => TELAS[x]) ?? 'inicio');
 setTimeout(() => janela('pronta'));

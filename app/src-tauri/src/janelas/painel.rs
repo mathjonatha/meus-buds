@@ -98,7 +98,7 @@ pub fn prepara(app: &AppHandle) {
 
 fn cria(app: &AppHandle, p: LogicalPosition<f64>) {
     let r = WebviewWindowBuilder::new(app, "painel", WebviewUrl::App("painel.html".into()))
-        .title("Painel rápido")
+        .title(b4_idioma::tr("Painel rápido"))
         .inner_size(LARGURA, ALTURA)
         .position(p.x, p.y)
         .decorations(false)

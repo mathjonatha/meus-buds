@@ -14,6 +14,11 @@ pub fn visao(c: C) -> Option<Visao> {
 }
 
 #[tauri::command]
+pub fn idioma() -> &'static str {
+    b4_idioma::atual()
+}
+
+#[tauri::command]
 pub fn cartao(c: C) -> Option<Cartao> {
     c.cartao.lock().ok()?.clone()
 }
@@ -92,7 +97,7 @@ pub fn instalar_integracao(app: AppHandle) -> bool {
 
 #[tauri::command(async)]
 pub fn escolher_programa(app: AppHandle) -> Option<String> {
-    let f = app.dialog().file().add_filter("Programas e atalhos", &["exe", "lnk", "bat", "cmd"]).blocking_pick_file()?;
+    let f = app.dialog().file().add_filter(b4_idioma::tr("Programas e atalhos"), &["exe", "lnk", "bat", "cmd"]).blocking_pick_file()?;
     Some(f.into_path().ok()?.display().to_string())
 }
 

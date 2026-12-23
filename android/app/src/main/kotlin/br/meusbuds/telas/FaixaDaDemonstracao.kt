@@ -23,6 +23,7 @@ import br.meusbuds.pecas.Ficha
 import br.meusbuds.pecas.Fileira
 import br.meusbuds.visual.Forma
 import br.meusbuds.visual.LocalCores
+import br.meusbuds.visual.tr
 
 @Composable
 fun FaixaDaDemonstracao() {
@@ -33,8 +34,8 @@ fun FaixaDaDemonstracao() {
     if (!ligada || Demonstracao.discreta) return
     Column(Modifier.fillMaxWidth().padding(bottom = 16.dp).clip(Forma.g).background(c.alto).padding(16.dp, 8.dp, 8.dp, 8.dp)) {
         Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-            Text("Demonstração", Modifier.weight(1f))
-            TextButton({ fone.demonstra(false) }) { Text("Sair", color = c.cor) }
+            Text(tr("Demonstração"), Modifier.weight(1f))
+            TextButton({ fone.demonstra(false) }) { Text(tr("Sair"), color = c.cor) }
         }
         Fileira {
             Demonstracao.Cena.entries.forEach { Ficha(it.nome, it == cena) { cena = it; fone.encena(it) } }

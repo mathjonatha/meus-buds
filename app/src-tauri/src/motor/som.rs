@@ -1,3 +1,4 @@
+use b4_idioma::tr;
 use super::Motor;
 use b4_protocolo::Comando;
 use b4_windows::{audio, midia::Tocando};
@@ -22,7 +23,7 @@ impl Motor {
         }
         if self.som.buscando && self.algum_no_ouvido() {
             self.para_busca();
-            self.erro("busca", "Um fone voltou ao ouvido. O som foi interrompido.");
+            self.erro("busca", tr("Um fone voltou ao ouvido. O som foi interrompido."));
         }
     }
 
@@ -32,10 +33,10 @@ impl Motor {
 
     pub(super) fn busca(&mut self, lado: &str) {
         if !self.estado.sincronizado {
-            return self.erro("busca", "O fone não está conectado.");
+            return self.erro("busca", tr("O fone não está conectado."));
         }
         if self.algum_no_ouvido() {
-            return self.erro("busca", "Tire os fones do ouvido antes de tocar.");
+            return self.erro("busca", tr("Tire os fones do ouvido antes de tocar."));
         }
         self.envia(Comando::BuscaInicia);
         self.envia(Comando::Mudo(lado == "d", lado == "e"));

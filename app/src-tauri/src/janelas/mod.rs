@@ -19,6 +19,14 @@ pub fn fecha(app: &AppHandle, w: &WebviewWindow) {
     }
 }
 
+pub fn fecha_auxiliares(app: &AppHandle) {
+    for nome in ["cartao", "painel"] {
+        if let Some(w) = app.get_webview_window(nome) {
+            let _ = w.close();
+        }
+    }
+}
+
 fn area(app: &AppHandle) -> Option<(f64, f64, f64, f64)> {
     let m = app.primary_monitor().ok()??;
     let (a, e) = (m.work_area(), m.scale_factor());

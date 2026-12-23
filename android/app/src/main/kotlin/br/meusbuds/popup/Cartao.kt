@@ -40,6 +40,7 @@ import br.meusbuds.visual.Forma
 import br.meusbuds.visual.Letra
 import br.meusbuds.visual.LocalCores
 import br.meusbuds.visual.Ritmo
+import br.meusbuds.visual.tr
 import kotlinx.coroutines.delay
 
 enum class Cartao(val dura: Long) {
@@ -78,31 +79,31 @@ fun ConteudoCartao(cartao: Cartao, traz: () -> Unit, fecha: () -> Unit, modifier
     ) {
         Text(
             when (cartao) {
-                Cartao.Conectado -> "Buds4 Pro conectado"
-                Cartao.Bateria -> "Bateria acabando"
-                else -> "Buds4 Pro por perto"
+                Cartao.Conectado -> tr("Buds4 Pro conectado")
+                Cartao.Bateria -> tr("Bateria acabando")
+                else -> tr("Buds4 Pro por perto")
             },
             style = Letra.titulo, textAlign = TextAlign.Center,
         )
         val detalhe = when (cartao) {
-            Cartao.PertoEmUso -> "Em uso em outro aparelho. Trazer?"
-            Cartao.PertoLivre -> "Quer conectar a este $APARELHO?"
-            Cartao.SemPar -> "Ainda não estão pareados com este $APARELHO."
-            Cartao.Bateria -> "Coloque os fones no estojo quando puder."
+            Cartao.PertoEmUso -> tr("Em uso em outro aparelho. Trazer?")
+            Cartao.PertoLivre -> tr("Quer conectar a este {0}?", APARELHO)
+            Cartao.SemPar -> tr("Ainda não estão pareados com este {0}.", APARELHO)
+            Cartao.Bateria -> tr("Coloque os fones no estojo quando puder.")
             Cartao.Conectado -> null
         }
         detalhe?.let { Text(it, Modifier.padding(top = 4.dp), c.apagado, textAlign = TextAlign.Center) }
         Fone3d(controle, corReal(config.corDoFone, e.cor), Modifier.fillMaxWidth().padding(top = 10.dp).height(230.dp))
         if (cartao == Cartao.Conectado || cartao == Cartao.Bateria) {
             Row(Modifier.fillMaxWidth(), Arrangement.SpaceEvenly) {
-                Nivel("Esquerdo", e.esquerdo, config.alertaBateria, 1200)
-                Nivel("Estojo", e.estojo, config.alertaBateria, 1400)
-                Nivel("Direito", e.direito, config.alertaBateria, 1300)
+                Nivel(tr("Esquerdo"), e.esquerdo, config.alertaBateria, 1200)
+                Nivel(tr("Estojo"), e.estojo, config.alertaBateria, 1400)
+                Nivel(tr("Direito"), e.direito, config.alertaBateria, 1300)
             }
         } else {
             Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp)) {
-                Botao("Agora não", Modifier.weight(1f), faz = fecha)
-                val acao = when (cartao) { Cartao.PertoEmUso -> "Trazer para cá"; Cartao.SemPar -> "Parear"; else -> "Conectar" }
+                Botao(tr("Agora não"), Modifier.weight(1f), faz = fecha)
+                val acao = when (cartao) { Cartao.PertoEmUso -> tr("Trazer para cá"); Cartao.SemPar -> tr("Parear"); else -> tr("Conectar") }
                 Botao(acao, Modifier.weight(1f), cheio = true, faz = traz)
             }
         }

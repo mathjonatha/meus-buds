@@ -19,28 +19,29 @@ import br.meusbuds.visual.Letra
 import br.meusbuds.visual.LocalCores
 import br.meusbuds.visual.SEGURAR_D
 import br.meusbuds.visual.SEGURAR_E
+import br.meusbuds.visual.tr
 
 @Composable
 fun Toques() {
     val a = estadoDoFone().ajustes
     Demonstracao()
-    Secao("Toques na haste") {
-        Chave(Campos.toqueUm, "Apertar uma vez", "Tocar ou pausar")
-        Chave(Campos.toqueDois, "Apertar duas vezes", "Próxima faixa")
-        Chave(Campos.toqueTres, "Apertar três vezes", "Faixa anterior")
-        Chave(Campos.toqueDeslizar, "Deslizar na haste", "Para cima e para baixo, muda o volume")
-        Chave(Campos.toqueDoisChamada, "Apertar duas vezes em chamadas", "Atender ou encerrar")
-        Chave(Campos.toqueSegurarChamada, "Segurar em chamadas", "Recusar")
+    Secao(tr("Toques na haste")) {
+        Chave(Campos.toqueUm, tr("Apertar uma vez"), tr("Tocar ou pausar"))
+        Chave(Campos.toqueDois, tr("Apertar duas vezes"), tr("Próxima faixa"))
+        Chave(Campos.toqueTres, tr("Apertar três vezes"), tr("Faixa anterior"))
+        Chave(Campos.toqueDeslizar, tr("Deslizar na haste"), tr("Para cima e para baixo, muda o volume"))
+        Chave(Campos.toqueDoisChamada, tr("Apertar duas vezes em chamadas"), tr("Atender ou encerrar"))
+        Chave(Campos.toqueSegurarChamada, tr("Segurar em chamadas"), tr("Recusar"))
     }
-    Secao("Apertar e segurar") {
-        Chave(Campos.toqueSegurar, "Apertar e segurar")
+    Secao(tr("Apertar e segurar")) {
+        Chave(Campos.toqueSegurar, tr("Apertar e segurar"))
         Quando(a.toqueSegurar) {
-            Escolha(Campos.acaoE, "Lado esquerdo", SEGURAR_E)
+            Escolha(Campos.acaoE, tr("Lado esquerdo"), SEGURAR_E)
             Quando(a.acaoE == 2) { Ciclo(Campos.cicloE) }
-            Quando(a.acaoE == 5) { EscolhaAcao("Ação do lado esquerdo", { it.segurarE }) { copy(segurarE = it) } }
-            Escolha(Campos.acaoD, "Lado direito", SEGURAR_D)
+            Quando(a.acaoE == 5) { EscolhaAcao(tr("Ação do lado esquerdo"), { it.segurarE }) { copy(segurarE = it) } }
+            Escolha(Campos.acaoD, tr("Lado direito"), SEGURAR_D)
             Quando(a.acaoD == 2) { Ciclo(Campos.cicloD) }
-            Quando(a.acaoD == 6) { EscolhaAcao("Ação do lado direito", { it.segurarD }) { copy(segurarD = it) } }
+            Quando(a.acaoD == 6) { EscolhaAcao(tr("Ação do lado direito"), { it.segurarD }) { copy(segurarD = it) } }
         }
     }
     Cabeca()
@@ -52,9 +53,9 @@ private fun Ciclo(campo: Campo<Int>) {
     val e = estadoDoFone()
     val v = campo.le(e.ajustes)
     Column(Modifier.padding(bottom = 8.dp)) {
-        Text("Alternar entre", color = LocalCores.current.apagado, style = Letra.nota)
+        Text(tr("Alternar entre"), color = LocalCores.current.apagado, style = Letra.nota)
         Fileira(segue = false) {
-            listOf(8 to "ANC", 1 to "Ambiente", 2 to "Adaptativo", 4 to "Desligado").forEach { (bit, nome) ->
+            listOf(8 to "ANC", 1 to tr("Ambiente"), 2 to tr("Adaptativo"), 4 to tr("Desligado")).forEach { (bit, nome) ->
                 val dentro = v and bit != 0
                 val pode = e.sincronizado && (!dentro || v.countOneBits() > 2)
                 Ficha(nome, dentro, ativo = pode) { fone.ajusta(campo, v xor bit) }

@@ -1,3 +1,4 @@
+use b4_idioma::tr;
 use super::Motor;
 use crate::{arquivos, diario};
 use b4_protocolo::{Ajustes, Comando, Confirmacao};
@@ -19,10 +20,10 @@ impl Motor {
 
     pub(super) fn desfaz_tudo(&mut self) {
         if !self.estado.sincronizado {
-            return self.erro("desfazer", "O fone não está conectado.");
+            return self.erro("desfazer", tr("O fone não está conectado."));
         }
         let Some(mut o) = self.original.clone() else {
-            return self.erro("desfazer", "Ainda não há uma configuração original guardada.");
+            return self.erro("desfazer", tr("Ainda não há uma configuração original guardada."));
         };
         o.modo = self.estado.ajustes.modo;
         let cs = o.comandos_desde(&self.estado.ajustes);
@@ -33,22 +34,22 @@ impl Motor {
         for c in cs {
             self.envia(c);
         }
-        self.saida.sinal("aviso", serde_json::json!({ "texto": "Configuração original enviada ao fone." }));
+        self.saida.sinal("aviso", serde_json::json!({ "texto": tr("Configuração original enviada ao fone.") }));
     }
 
     pub(super) fn restaura_fabrica(&mut self, texto: &str) {
         let Some(prova) = Confirmacao::digitada(texto) else {
-            return self.erro("fabrica", "Digite RESTAURAR para confirmar.");
+            return self.erro("fabrica", tr("Digite RESTAURAR para confirmar."));
         };
         if !self.estado.sincronizado {
-            return self.erro("fabrica", "O fone não está conectado.");
+            return self.erro("fabrica", tr("O fone não está conectado."));
         }
         if self.estado.lugar_e.no_ouvido() || self.estado.lugar_d.no_ouvido() {
-            return self.erro("fabrica", "Tire os fones do ouvido antes de restaurar.");
+            return self.erro("fabrica", tr("Tire os fones do ouvido antes de restaurar."));
         }
         diario::escreve("restauração de fábrica pedida pelo usuário");
         self.envio.limpa();
         self.envia(Comando::RestauraFabrica(prova));
-        self.saida.sinal("aviso", serde_json::json!({ "texto": "Restauração enviada. O fone vai desconectar; pareie de novo no Windows." }));
+        self.saida.sinal("aviso", serde_json::json!({ "texto": tr("Restauração enviada. O fone vai desconectar; pareie de novo no Windows.") }));
     }
 }

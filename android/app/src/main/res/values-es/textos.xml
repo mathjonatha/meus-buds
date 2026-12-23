@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">Meus Buds</string>
+    <string name="widget_descricao">Batería de los audífonos y control de ruido</string>
+    <string name="atalho_anc">Activar ANC</string>
+    <string name="atalho_ambiente">Sonido ambiente</string>
+    <string name="atalho_trazer">Traer aquí</string>
+    <string name="bloco_ruido">Ruido de los audífonos</string>
+</resources>

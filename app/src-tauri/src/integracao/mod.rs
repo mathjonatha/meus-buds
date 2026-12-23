@@ -8,6 +8,7 @@ pub mod miniatura;
 pub mod pacote;
 pub mod vitrine;
 
+use b4_idioma::tr;
 use crate::config::Config;
 use crate::{diario, ID, NOME};
 use b4_windows::sistema::{self, ItemDeAtalho};
@@ -35,10 +36,10 @@ fn cria_lista_de_atalhos() {
     b4_windows::inicia_com();
     let itens = [
         ("ANC", "--agir modo:1"),
-        ("Som ambiente", "--agir modo:2"),
-        ("Adaptativo", "--agir modo:3"),
-        ("Desligar ruído", "--agir modo:0"),
-        ("Trazer áudio para cá", "--agir trazer"),
+        (tr("Som ambiente"), "--agir modo:2"),
+        (tr("Adaptativo"), "--agir modo:3"),
+        (tr("Desligar ruído"), "--agir modo:0"),
+        (tr("Trazer áudio para cá"), "--agir trazer"),
     ]
     .map(|(titulo, argumentos)| ItemDeAtalho { titulo, argumentos });
     if let Err(e) = sistema::define_lista_de_atalhos(ID, &itens) {
@@ -49,6 +50,12 @@ fn cria_lista_de_atalhos() {
 pub fn aplica(app: &AppHandle, antes: Option<&Config>, c: &Config) {
     if antes.is_none_or(|a| a.atalhos != c.atalhos) {
         atalhos::registra(app, c);
+    }
+    if antes.is_some_and(|a| a.idioma != c.idioma) {
+        c.aplica_idioma();
+        bandeja::troca_idioma(app);
+        std::thread::spawn(cria_lista_de_atalhos);
+        crate::janelas::fecha_auxiliares(app);
     }
     if antes.is_some_and(|a| a.iniciar_com_windows != c.iniciar_com_windows) {
         let a = app.autolaunch();

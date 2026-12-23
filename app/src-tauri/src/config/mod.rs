@@ -17,6 +17,7 @@ pub struct EqSalvo {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Config {
+    pub idioma: String,
     pub tema: String,
     pub cor: String,
     pub cor_fone: String,
@@ -66,6 +67,7 @@ impl Default for Config {
     fn default() -> Self {
         let s = String::from;
         Self {
+            idioma: String::new(),
             tema: s("dark"),
             cor: s("pessego"),
             cor_fone: s("auto"),
@@ -138,6 +140,10 @@ impl Config {
         c.postura_graus = c.postura_graus.clamp(10, 60);
         c.escuta_volume = c.escuta_volume.clamp(50, 800);
         Ok(c)
+    }
+
+    pub fn aplica_idioma(&self) {
+        b4_idioma::define(if self.idioma.is_empty() { b4_windows::sistema::lingua_do_windows() } else { &self.idioma });
     }
 
     pub fn sinal_minimo(&self) -> i16 {

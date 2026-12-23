@@ -10,12 +10,16 @@ import android.media.MediaRecorder
 import android.os.Process
 import br.meusbuds.nucleo.trataEscuta
 import br.meusbuds.visual.APARELHO
+import br.meusbuds.visual.marca
+import br.meusbuds.visual.tr
 import kotlin.math.max
 
-enum class Fim(val texto: String) {
-    SemFone("O som do fone saiu deste $APARELHO."),
-    SemMicrofone("O microfone escolhido não está ligado."),
-    Falhou("O microfone não pôde ser aberto agora. Outro app pode estar usando."),
+enum class Fim(private val frase: String) {
+    SemFone(marca("O som do fone saiu deste {0}.")),
+    SemMicrofone(marca("O microfone escolhido não está ligado.")),
+    Falhou(marca("O microfone não pôde ser aberto agora. Outro app pode estar usando."));
+
+    val texto get() = tr(frase, APARELHO)
 }
 
 class Fluxo(private val microfone: AudioDeviceInfo, private val fone: AudioDeviceInfo) {

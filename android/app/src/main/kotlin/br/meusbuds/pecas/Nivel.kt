@@ -40,6 +40,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import br.meusbuds.visual.Letra
 import br.meusbuds.visual.LocalCores
+import br.meusbuds.visual.tr
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -91,4 +92,4 @@ fun Nivel(
 
 private val PUXADOR = 13.dp
 
-internal fun deCinco(v: Int, faixa: IntRange) = "${v - faixa.first + 1} de ${faixa.last - faixa.first + 1}"
+internal fun deCinco(v: Int, faixa: IntRange) = tr("{0} de {1}", v - faixa.first + 1, faixa.last - faixa.first + 1)

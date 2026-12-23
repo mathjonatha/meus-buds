@@ -34,6 +34,7 @@ import br.meusbuds.nucleo.Ajustes
 import br.meusbuds.visual.Letra
 import br.meusbuds.visual.LocalCores
 import br.meusbuds.visual.Ritmo
+import br.meusbuds.visual.tr
 import kotlin.math.roundToInt
 
 private val FREQ = listOf("63", "125", "250", "500", "1k", "2k", "4k", "8k", "16k")
@@ -74,7 +75,7 @@ fun Equalizador(bandas: List<Int>, modifier: Modifier = Modifier, ativo: Boolean
         }
     }
     val inteiro = muda != null
-    Canvas(modifier.fillMaxWidth().height(if (inteiro) 230.dp else 44.dp).then(gesto).semantics { contentDescription = "Curva do equalizador" }) {
+    Canvas(modifier.fillMaxWidth().height(if (inteiro) 230.dp else 44.dp).then(gesto).semantics { contentDescription = tr("Curva do equalizador") }) {
         val topo = if (inteiro) TOPO.dp.toPx() else 4.dp.toPx()
         val base = size.height - if (inteiro) BASE.dp.toPx() else 4.dp.toPx()
         fun x(i: Int) = size.width * (i + .5f) / 9

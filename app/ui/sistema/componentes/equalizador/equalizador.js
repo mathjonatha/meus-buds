@@ -3,6 +3,7 @@ import { $, $$, calmo, novoId, seguro } from '../../../nucleo/dom.js';
 import { ajusta, configura } from '../../../nucleo/loja.js';
 import { EQ } from '../../../nucleo/textos.js';
 import { bandasDe, FREQ, traco } from './curva.js';
+import { tr } from '../../../nucleo/idioma.js';
 
 const ALTO = 280, FUNDO = 244, MARGEM = 34, Y = v => 122 - v * 10.6;
 
@@ -18,9 +19,9 @@ class Equalizador extends Vinculado {
     if (this.mini) { this.innerHTML = '<svg viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden="true"><path/></svg>'; return; }
     const linha = (v, c = '') => `<line ${c} x1="0" y1="${Y(v)}" y2="${Y(v)}"/>`;
     const tinta = novoId();
-    this.innerHTML = `<div class="topo"><h1>Equalizador</h1><div class="fichas">${EQ.map(([v, t]) => `<button type="button" data-v="${v}">${t}</button>`).join('')}</div></div>
-      <svg class="curva-area" role="group" aria-label="Curva do equalizador de 9 bandas"><linearGradient id="${tinta}" x2="0" y2="1"><stop/><stop offset="1"/></linearGradient>${[8, 4, -4, -8].map(v => linha(v)).join('')}${linha(0, 'class="zero"')}<path class="area" fill="url(#${tinta})"/><path class="curva"/>
-      ${FREQ.map((f, i) => `<g class="banda" tabindex="0" role="slider" aria-label="${f} hertz" aria-valuemin="-10" aria-valuemax="10" data-b="${i}"><rect height="${FUNDO}"/><circle r="7"/><text class="v"></text><text class="hz" y="${ALTO - 8}">${f}</text></g>`).join('')}</svg>
+    this.innerHTML = `<div class="topo"><h1>${tr('Equalizador')}</h1><div class="fichas">${EQ.map(([v, t]) => `<button type="button" data-v="${v}">${t}</button>`).join('')}</div></div>
+      <svg class="curva-area" role="group" aria-label="${tr('Curva do equalizador de 9 bandas')}"><linearGradient id="${tinta}" x2="0" y2="1"><stop/><stop offset="1"/></linearGradient>${[8, 4, -4, -8].map(v => linha(v)).join('')}${linha(0, 'class="zero"')}<path class="area" fill="url(#${tinta})"/><path class="curva"/>
+      ${FREQ.map((f, i) => `<g class="banda" tabindex="0" role="slider" aria-label="${tr('{0} hertz', f)}" aria-valuemin="-10" aria-valuemax="10" data-b="${i}"><rect height="${FUNDO}"/><circle r="7"/><text class="v"></text><text class="hz" y="${ALTO - 8}">${f}</text></g>`).join('')}</svg>
       <div class="salvos"></div>`;
     this.svg = $('.curva-area', this);
     $$('.fichas button', this).forEach(b => { b.onclick = () => ajusta('eq', +b.dataset.v); });
@@ -69,7 +70,7 @@ class Equalizador extends Vinculado {
     };
   }
   nomeia(area) {
-    area.innerHTML = '<input type="text" maxlength="24" placeholder="Nome desta curva" aria-label="Nome desta curva">';
+    area.innerHTML = `<input type="text" maxlength="24" placeholder="${tr('Nome desta curva')}" aria-label="${tr('Nome desta curva')}">`;
     const i = $('input', area); let feito = false;
     i.focus();
     const fim = ok => {
@@ -121,14 +122,14 @@ class Equalizador extends Vinculado {
       const v = this.curva[i], r = Math.round(v), t = $('.v', g);
       $('circle', g).setAttribute('cy', Y(v)); t.setAttribute('y', Y(v) + (v > 8 ? 30 : -18));
       t.textContent = (r > 0 ? '+' : '') + r;
-      g.setAttribute('aria-valuenow', r); g.setAttribute('aria-valuetext', `${r} decibéis`);
+      g.setAttribute('aria-valuenow', r); g.setAttribute('aria-valuetext', tr('{0} decibéis', r));
     });
   }
   pintaSalvos(v) {
     const l = v.config.eq_salvos, meu = v.fone.ajustes.eq === 7, chave = JSON.stringify(l) + meu;
     if (chave === this.salvosAntes || $('.salvos input', this)) return;
     this.salvosAntes = chave;
-    $('.salvos', this).innerHTML = l.map((s, i) => `<span class="ficha"><button type="button" data-usa="${i}">${seguro(s.nome)}</button><button type="button" data-apaga="${i}" aria-label="Apagar ${seguro(s.nome)}">✕</button></span>`).join('') + (meu ? '<button type="button" class="elo" data-salva>Salvar esta curva</button>' : '');
+    $('.salvos', this).innerHTML = l.map((s, i) => `<span class="ficha"><button type="button" data-usa="${i}">${seguro(s.nome)}</button><button type="button" data-apaga="${i}" aria-label="${tr('Apagar {0}', seguro(s.nome))}">✕</button></span>`).join('') + (meu ? `<button type="button" class="elo" data-salva>${tr('Salvar esta curva')}</button>` : '');
   }
 }
 customElements.define('b4-equalizador', Equalizador);

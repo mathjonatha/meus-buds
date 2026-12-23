@@ -25,6 +25,7 @@ import br.meusbuds.nucleo.eRegistro
 import br.meusbuds.nucleo.ligados
 import br.meusbuds.nucleo.recebe
 import br.meusbuds.visual.APARELHO
+import br.meusbuds.visual.tr
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -110,7 +111,7 @@ class Fone(private val ctx: Context) {
         aceito = { campo, certeza -> avisa(Aviso.Aceito(campo.nome, certeza)) },
         falhou = { campo, antes ->
             muda { copy(ajustes = campo.volta(ajustes, antes)) }
-            avisa(Aviso.Erro("O fone não respondeu. O ajuste voltou ao que era.", campo.nome))
+            avisa(Aviso.Erro(tr("O fone não respondeu. O ajuste voltou ao que era."), campo.nome))
         },
     )
 
@@ -239,7 +240,7 @@ class Fone(private val ctx: Context) {
             is Novidade.Autoteste -> avisa(Aviso.Autoteste(n.erros))
             is Novidade.AcaoDoApp -> age(if (n.esquerdo) config.segurarE else config.segurarD)
             is Novidade.Cabeca -> movimento.chegou(n.q)?.let { avisa(Aviso.Cabeca(it)) }
-            Novidade.Superaquecimento -> avisa(Aviso.Erro("O fone está quente. Tire-o do ouvido por alguns minutos."))
+            Novidade.Superaquecimento -> avisa(Aviso.Erro(tr("O fone está quente. Tire-o do ouvido por alguns minutos.")))
             Novidade.Mudou, Novidade.Bixby, Novidade.Nada -> Unit
         }
         if (novo.multiponto != antes.multiponto) diario.escreve("áudio: ${novo.multiponto}")
@@ -303,9 +304,9 @@ class Fone(private val ctx: Context) {
 
     fun <T> ajusta(campo: Campo<T>, valor: T) = escopo.launch {
         val e = _estado.value
-        if (!e.sincronizado) return@launch avisa(Aviso.Erro("O fone não está conectado.", campo.nome))
+        if (!e.sincronizado) return@launch avisa(Aviso.Erro(tr("O fone não está conectado."), campo.nome))
         if (campo === Campos.modo && valor != 0 && e.noOuvido == 0) {
-            return@launch avisa(Aviso.Erro("O controle de ruído só liga com os fones no ouvido.", campo.nome))
+            return@launch avisa(Aviso.Erro(tr("O controle de ruído só liga com os fones no ouvido."), campo.nome))
         }
         if (_demonstrando.value) {
             val novo = campo.muda(e.ajustes, valor)?.first ?: return@launch
@@ -313,7 +314,7 @@ class Fone(private val ctx: Context) {
             return@launch avisa(Aviso.Aceito(campo.nome, true))
         }
         guardaOriginal()
-        val (novo, comandos) = campo.muda(e.ajustes, valor) ?: return@launch avisa(Aviso.Erro("Este valor não vale para o fone.", campo.nome))
+        val (novo, comandos) = campo.muda(e.ajustes, valor) ?: return@launch avisa(Aviso.Erro(tr("Este valor não vale para o fone."), campo.nome))
         if (comandos.isEmpty()) return@launch
         muda { copy(ajustes = novo) }
         envio.ajuste(campo, e.ajustes, comandos)
@@ -336,7 +337,7 @@ class Fone(private val ctx: Context) {
 
     fun trazAudio() = escopo.launch {
         if (_demonstrando.value) return@launch muda { copy(multiponto = Demonstracao.estado.multiponto) }
-        val d = ctx.fonePareado() ?: return@launch avisa(Aviso.Erro("Pareie o fone nas configurações de Bluetooth."))
+        val d = ctx.fonePareado() ?: return@launch avisa(Aviso.Erro(tr("Pareie o fone nas configurações de Bluetooth.")))
         if (som.ligadoA(d)) return@launch pedeAudio()
         marcaAntes(d)
         val foi = som.chama(d)
@@ -348,7 +349,7 @@ class Fone(private val ctx: Context) {
         if (_situacao.value == Situacao.Desconectado) _situacao.value = Situacao.Chamando
         if (withTimeoutOrNull(12_000) { _situacao.first { it == Situacao.Conectado } } == null) {
             naoVeio()
-            return@launch avisa(Aviso.Erro("Os fones não responderam. Abra o estojo perto do $APARELHO e tente de novo."))
+            return@launch avisa(Aviso.Erro(tr("Os fones não responderam. Abra o estojo perto do {0} e tente de novo.", APARELHO)))
         }
         withTimeoutOrNull(4000) { _estado.first { it.multiponto != null } }
         if (_estado.value.multiponto?.aqui == false) pedeAudio()
@@ -372,7 +373,7 @@ class Fone(private val ctx: Context) {
     fun buscar(liga: Boolean) = escopo.launch {
         val e = _estado.value
         val seguro = listOf(e.esquerdo, e.direito).none { it.lugar == Lugar.NoOuvido || it.lugar == Lugar.Desconhecido }
-        if (liga && !seguro) return@launch avisa(Aviso.Erro("Tire os dois fones do ouvido antes de tocar o som."))
+        if (liga && !seguro) return@launch avisa(Aviso.Erro(tr("Tire os dois fones do ouvido antes de tocar o som.")))
         _buscando.value = liga
         if (_demonstrando.value) return@launch
         poe(if (liga) Comando.BuscaInicia else Comando.BuscaPara)

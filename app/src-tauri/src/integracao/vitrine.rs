@@ -9,6 +9,7 @@ const ARQUIVO: &str = "estado.json";
 struct Vitrine {
     programa: String,
     processo: u32,
+    idioma: String,
     paleta: bool,
     widget: bool,
     conectado: bool,
@@ -30,6 +31,7 @@ pub fn atualiza(v: &Visao) {
     let nova = Vitrine {
         programa: std::env::current_exe().map(|p| p.display().to_string()).unwrap_or_default(),
         processo: std::process::id(),
+        idioma: b4_idioma::atual().into(),
         paleta: v.config.paleta,
         widget: v.config.widget,
         conectado: f.sincronizado,

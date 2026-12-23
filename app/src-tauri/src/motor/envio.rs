@@ -1,3 +1,4 @@
+use b4_idioma::tr;
 use super::Motor;
 use b4_protocolo::{comando_de, Ajustes, Comando};
 use serde_json::{json, Value};
@@ -56,8 +57,8 @@ fn com_campo(a: &Ajustes, chave: &str, valor: Value) -> Option<Ajustes> {
 
 fn recusa(chave: &str) -> &'static str {
     match chave {
-        "modo" => "O controle de ruído só liga com os fones no ouvido.",
-        _ => "O fone não aceitou este ajuste agora.",
+        "modo" => tr("O controle de ruído só liga com os fones no ouvido."),
+        _ => tr("O fone não aceitou este ajuste agora."),
     }
 }
 
@@ -68,12 +69,12 @@ impl Motor {
 
     pub(super) fn ajusta(&mut self, chave: &str, valor: &Value) {
         if !self.estado.sincronizado {
-            return self.erro(chave, "O fone não está conectado.");
+            return self.erro(chave, tr("O fone não está conectado."));
         }
         self.guarda_original();
         let antes = campo(&self.estado.ajustes, chave);
         match comando_de(&mut self.estado, chave, valor) {
-            Err(e) => self.erro(chave, &e),
+            Err(e) => self.erro(chave, tr(e.leak())),
             Ok(cs) => {
                 let ultimo = cs.last().map(|c| (c.id(), c.silencioso()));
                 for c in cs {
@@ -135,7 +136,7 @@ impl Motor {
                 self.estado.ajustes = a;
             }
             self.mudou = true;
-            self.erro(&p.chave, "O fone não respondeu. O ajuste voltou ao que era.");
+            self.erro(&p.chave, tr("O fone não respondeu. O ajuste voltou ao que era."));
         }
     }
 }

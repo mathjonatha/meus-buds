@@ -1,3 +1,4 @@
+use b4_idioma::{com, tr};
 use super::comando::Comando;
 use super::{nada, pagina::Pagina};
 use crate::estado::{Estado, MODOS};
@@ -96,7 +97,7 @@ impl ICommandItem_Impl for Item_Impl {
 
 impl IListItem_Impl for Item_Impl {
     fn Tags(&self) -> Result<Array<ITag>> {
-        Ok(if self.ativo { Array::from_slice(&[Some(Marca("Ativo").into())]) } else { Array::new() })
+        Ok(if self.ativo { Array::from_slice(&[Some(Marca(tr("Ativo")).into())]) } else { Array::new() })
     }
     fn Details(&self) -> Result<IDetails> {
         nada()
@@ -111,7 +112,7 @@ impl IListItem_Impl for Item_Impl {
 
 fn item(titulo: &str, detalhe: &str, icone: &'static str, acao: impl Into<String>, grupo: &'static str, ativo: bool) -> IListItem {
     let acao = acao.into();
-    let nome = if acao.is_empty() { "Ver" } else { "Executar" };
+    let nome = if acao.is_empty() { tr("Ver") } else { tr("Executar") };
     let comando = IInvokableCommand::from(Comando { nome, acao, icone });
     let comando = comando.cast().unwrap_or_else(|_| Pagina::nova().into());
     Item { comando, icone, titulo: titulo.into(), detalhe: detalhe.into(), ativo, grupo }.into()
@@ -119,9 +120,9 @@ fn item(titulo: &str, detalhe: &str, icone: &'static str, acao: impl Into<String
 
 pub fn resumo(e: &Estado) -> String {
     if !e.conectado {
-        return "Fones desconectados".into();
+        return tr("Fones desconectados").into();
     }
-    let onde = if e.aqui { "som neste computador" } else { "som em outro aparelho" };
+    let onde = if e.aqui { tr("som neste computador") } else { tr("som em outro aparelho") };
     format!("{}, {onde}. {}", e.nome_do_modo(), e.baterias())
 }
 
@@ -136,36 +137,36 @@ pub fn principais(e: &Estado) -> Vec<IListItem> {
     };
     let mut l: Vec<IListItem> = vec![pagina.into()];
     for (m, nome) in MODOS {
-        let titulo = if m == 0 { "Fones: desligar controle de ruído".into() } else { format!("Fones: {nome}") };
+        let titulo = if m == 0 { tr("Fones: desligar controle de ruído").into() } else { com(tr("Fones: {0}"), &[&tr(nome)]) };
         l.push(item(&titulo, "Buds4 Pro", RUIDO[usize::from(m)], format!("modo:{m}"), "", false));
     }
-    l.push(item("Fones: Trazer áudio para cá", "Buds4 Pro", TRAZER, "trazer", "", false));
-    l.push(item("Fones: Silenciar microfone", "Buds4 Pro", MICROFONE, "microfone", "", false));
+    l.push(item(tr("Fones: Trazer áudio para cá"), "Buds4 Pro", TRAZER, "trazer", "", false));
+    l.push(item(tr("Fones: Silenciar microfone"), "Buds4 Pro", MICROFONE, "microfone", "", false));
     l
 }
 
 pub fn da_pagina(e: &Estado) -> Vec<IListItem> {
     if !e.conectado {
         return vec![
-            item("Conectar os fones", "Tire-os do estojo perto do computador", TRAZER, "conectar", "", false),
-            item("Abrir Meus Buds", "", ABRIR, "janela", "", false),
+            item(tr("Conectar os fones"), tr("Tire-os do estojo perto do computador"), TRAZER, "conectar", "", false),
+            item(tr("Abrir Meus Buds"), "", ABRIR, "janela", "", false),
         ];
     }
-    let mut l = vec![item(&e.baterias(), if e.aqui { "Som neste computador" } else { "Som em outro aparelho" }, BATERIA, "", "Agora", false)];
+    let mut l = vec![item(&e.baterias(), if e.aqui { tr("Som neste computador") } else { tr("Som em outro aparelho") }, BATERIA, "", tr("Agora"), false)];
     for (m, nome) in MODOS {
         let ativo = m == e.modo;
-        l.push(item(nome, if ativo { &e.nivel } else { "" }, RUIDO[usize::from(m)], format!("modo:{m}"), "Ruído", ativo));
+        l.push(item(tr(nome), if ativo { &e.nivel } else { "" }, RUIDO[usize::from(m)], format!("modo:{m}"), tr("Ruído"), ativo));
     }
     if !e.aqui {
-        l.push(item("Trazer áudio para cá", "", TRAZER, "trazer", "Som", false));
+        l.push(item(tr("Trazer áudio para cá"), "", TRAZER, "trazer", tr("Som"), false));
     }
-    l.push(item("Tocar ou pausar", e.tocando.as_deref().unwrap_or(""), TOCAR, "tocar", "Som", false));
-    l.push(item("Próxima faixa", "", PROXIMA, "proxima", "Som", false));
-    l.push(item("Silenciar microfone", "Liga e desliga", MICROFONE, "microfone", "Som", false));
+    l.push(item(tr("Tocar ou pausar"), e.tocando.as_deref().unwrap_or(""), TOCAR, "tocar", tr("Som"), false));
+    l.push(item(tr("Próxima faixa"), "", PROXIMA, "proxima", tr("Som"), false));
+    l.push(item(tr("Silenciar microfone"), tr("Liga e desliga"), MICROFONE, "microfone", tr("Som"), false));
     for p in &e.perfis {
-        l.push(item(&format!("Perfil {p}"), "", PERFIL, format!("perfil:{p}"), "Perfis", e.perfil.as_ref() == Some(p)));
+        l.push(item(&com(tr("Perfil {0}"), &[&p]), "", PERFIL, format!("perfil:{p}"), tr("Perfis"), e.perfil.as_ref() == Some(p)));
     }
-    l.push(item("Perfil automático", "O app escolhe pelo programa em uso", PERFIL, "perfil:", "Perfis", false));
-    l.push(item("Abrir Meus Buds", "", ABRIR, "janela", "Aplicativo", false));
+    l.push(item(tr("Perfil automático"), tr("O app escolhe pelo programa em uso"), PERFIL, "perfil:", tr("Perfis"), false));
+    l.push(item(tr("Abrir Meus Buds"), "", ABRIR, "janela", tr("Aplicativo"), false));
     l
 }

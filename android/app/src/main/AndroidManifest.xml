@@ -16,6 +16,7 @@
     <application
         android:name=".MeusBuds"
         android:label="@string/app"
+        android:localeConfig="@xml/idiomas"
         android:supportsRtl="true"
         android:icon="@mipmap/ic_app"
         android:theme="@style/Tema">
@@ -83,7 +84,7 @@
             android:name=".servico.BlocoRuido"
             android:exported="true"
             android:icon="@drawable/ic_fone"
-            android:label="Ruído do fone"
+            android:label="@string/bloco_ruido"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE" />

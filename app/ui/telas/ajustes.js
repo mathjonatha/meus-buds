@@ -3,65 +3,68 @@ import { atual, configura, ouve } from '../nucleo/loja.js';
 import { age, chama, escuta } from '../nucleo/ponte.js';
 import { LIGA_PROPRIA, ORDEM_DAS_SECOES, SECOES_PROPRIAS, WEB } from '../nucleo/plataforma.js';
 import { abreFabrica } from './fabrica.js';
+import { IDIOMA, IDIOMAS, REGIAO, tr, trocaIdioma } from '../nucleo/idioma.js';
 
 export const classe = 'ajustes';
 
 const SECOES = {
-  aparencia: ['Aparência', `<section><h1>Aparência</h1>
-    <b4-segmento config="tema" opcoes="temas" titulo="Tema"></b4-segmento>
-    <div class="linha"><span class="rotulo">Cor de destaque</span><div class="cores" role="radiogroup" aria-label="Cor de destaque"></div></div>
-    <b4-menu config="cor_fone" opcoes="cores_fone" titulo="Cor do fone"></b4-menu>
-    <b4-chave config="bandeja_bateria" titulo="Bateria no ícone da bandeja" descricao="Mostra a porcentagem do fone com menos carga"></b4-chave></section>`],
-  avisos: ['Avisos e conexão', `<section><h1>Fone por perto</h1>
-    <b4-chave config="proximidade" titulo="Perceber o fone por perto" descricao="Só ouve o anúncio que o fone já transmite. Nada é enviado"></b4-chave>
-    <b4-segmento config="alcance" quando="config.proximidade" opcoes="alcances" titulo="Distância"></b4-segmento>
-    <b4-chave config="conectar_sozinho" quando="config.proximidade" titulo="Conectar sem perguntar"></b4-chave>
-    <b4-chave config="avisar_no_celular" quando="config.proximidade" titulo="Oferecer também quando estiver em uso no celular"></b4-chave>
-    <section><h1>Avisos</h1>
-    <b4-chave config="cartao_ao_conectar" titulo="Avisar ao conectar" descricao="Mostra os fones e a bateria de cada um e do estojo"></b4-chave>
-    <b4-menu config="estilo_aviso" opcoes="avisos" titulo="Tipo de aviso"></b4-menu>
-    <b4-menu config="posicao_cartao" quando="config.estilo_aviso=cartao" opcoes="posicoes" titulo="Lugar do cartão"></b4-menu>
-    <b4-nivel config="alerta_bateria" min="5" max="50" passo="5" formato="%" titulo="Avisar bateria em"></b4-nivel></section></section>`],
-  chamadas: ['Chamadas e áudio', `<section><h1>Chamadas</h1>
-    <b4-chave campo="propria_voz" titulo="Ouvir minha voz em chamadas"></b4-chave>
-    <b4-chave campo="caminho_chamada" titulo="Passar a chamada para o fone ao colocar" descricao="E de volta ao celular ao tirar"></b4-chave>
-    <b4-chave campo="chamada_nitida" titulo="Som de chamada mais nítido"></b4-chave>
-    <section><h1>Conexão e áudio</h1>
-    <b4-chave campo="conexao_continua" titulo="Conexão contínua" descricao="Conecta a outro aparelho sem precisar desconectar deste"></b4-chave>
-    <b4-chave campo="falar_sem_parar" titulo="Falar sem interrupção" descricao="Recurso de voz da Samsung. Pode não ter efeito no computador"></b4-chave>
-    <b4-chave campo="baixa_latencia" titulo="Baixa latência" descricao="Menos atraso em jogos e vídeos"></b4-chave>
-    <b4-chave campo="espacial" titulo="Áudio 360" descricao="Ativa no fone. O efeito completo depende de um aparelho Galaxy"></b4-chave>
-    <label class="linha"><span class="rotulo">Forçar codec SBC no Windows<small>Menos atraso, um pouco menos de qualidade. Vale para todos os fones deste computador e pede permissão de administrador</small></span><input type="checkbox" role="switch" class="chave" id="sbc"></label></section></section>`],
-  bateria: ['Bateria', `<section><h1>Últimas 24 horas</h1><b4-grafico horas="24"></b4-grafico><section><h1>Últimos 7 dias</h1><b4-grafico horas="168"></b4-grafico></section></section>`],
-  ferramentas: ['Ferramentas', `<section><h1>Ferramentas</h1>
-    <div class="linha"><span class="rotulo">Teste de encaixe<small id="r-encaixe">Coloque os dois fones e toque em testar. Um som será reproduzido</small></span><button class="botao" id="encaixe">Testar</button></div>
-    <div class="linha"><span class="rotulo">Autoteste<small id="r-autoteste">O fone confere os próprios sensores</small></span><button class="botao" id="autoteste">Conferir</button></div>
-    <div class="linha"><span class="rotulo">Modo de pareamento<small>Para conectar a um aparelho novo. O fone sai deste computador</small></span><button class="botao" id="parear">Iniciar</button></div></section>`],
-  windows: ['Integração', `<section><h1>Integração com o Windows</h1>
-    <b4-chave config="aviso_de_modo" titulo="Aviso ao trocar o modo de ruído" descricao="Aparece embaixo por um instante, como o do volume"></b4-chave>
-    <b4-chave config="botoes_na_miniatura" titulo="Botões na miniatura da barra de tarefas" descricao="Anterior, tocar, próxima e modo, com a janela do app aberta"></b4-chave>
-    <b4-chave config="paleta" titulo="Comandos na Paleta do PowerToys" descricao="Modos, perfis e música pela busca da Paleta de Comandos"></b4-chave>
-    <b4-chave config="widget" titulo="Cartão no painel de Widgets" descricao="Bateria e modos. Adicione pelo + do painel"></b4-chave>
-    <div class="linha" id="desenvolvedor" hidden><span class="rotulo">O cartão precisa do Modo de desenvolvedor<small>Regra do Windows para cartões de fora da Microsoft Store. Com ele ligado, o Windows aceita instalar programas sem verificação. Depois de ligar, reinicie o computador</small></span><button class="botao" id="abrir-desenvolvedor">Abrir configurações</button></div>
-    <div class="linha" id="pacote" hidden><span class="rotulo">Falta instalar a parte da Paleta e dos Widgets<small id="r-pacote">Só uma vez. O Windows pede permissão de administrador</small></span><button class="botao cheio" id="instalar">Instalar</button></div></section>`],
-  aplicativo: ['Aplicativo', `<section><h1>Aplicativo</h1>
-    <b4-chave config="iniciar_com_windows" titulo="Iniciar com o Windows" descricao="Abre direto na bandeja"></b4-chave>
-    <b4-chave config="fechar_para_bandeja" titulo="Continuar na bandeja ao fechar" descricao="Necessário para avisos, perfis e atalhos"></b4-chave></section>`],
-  sobre: ['Sobre o fone', `<section><h1>Sobre o fone</h1><dl id="infos"></dl>
-    <section><p class="nota">Este app não atualiza o firmware. Para isso, use o app Galaxy Buds da Samsung ou o Galaxy Wearable.</p>
-    <p class="nota">Modelo 3D: “SUMSUNG Buds 4 Pro”, de zhe_kan, CC BY-NC-SA 4.0. Protocolo: GalaxyBudsClient, Pods4, BudsBar, buds-connect e BudsSwitch.</p></section></section>`],
-  restaurar: ['Restaurar', `<section><h1>Desfazer mudanças</h1>
-    <div class="linha"><span class="rotulo">Voltar o fone ao que era<small id="r-original">Devolve todos os ajustes guardados na primeira conexão com este app</small></span><button class="botao" id="desfazer">Desfazer tudo</button></div>
-    <section><h1>Restauração de fábrica</h1>
-    <div class="linha"><span class="rotulo">Apagar tudo no fone<small>Ajustes, nome e aparelhos pareados. Será preciso parear de novo em cada aparelho</small></span><button class="botao perigo" id="fabrica">Restaurar</button></div></section></section>`],
+  aparencia: [tr('Aparência'), `<section><h1>${tr('Aparência')}</h1>
+    <b4-segmento config="tema" opcoes="temas" titulo="${tr('Tema')}"></b4-segmento>
+    <div class="linha"><span class="rotulo">${tr('Cor de destaque')}</span><div class="cores" role="radiogroup" aria-label="${tr('Cor de destaque')}"></div></div>
+    <b4-menu config="cor_fone" opcoes="cores_fone" titulo="${tr('Cor do fone')}"></b4-menu>
+    <b4-chave config="bandeja_bateria" titulo="${tr('Bateria no ícone da bandeja')}" descricao="${tr('Mostra a porcentagem do fone com menos carga')}"></b4-chave></section>`],
+  avisos: [tr('Avisos e conexão'), `<section><h1>${tr('Fone por perto')}</h1>
+    <b4-chave config="proximidade" titulo="${tr('Perceber o fone por perto')}" descricao="${tr('Só ouve o anúncio que o fone já transmite. Nada é enviado')}"></b4-chave>
+    <b4-segmento config="alcance" quando="config.proximidade" opcoes="alcances" titulo="${tr('Distância')}"></b4-segmento>
+    <b4-chave config="conectar_sozinho" quando="config.proximidade" titulo="${tr('Conectar sem perguntar')}"></b4-chave>
+    <b4-chave config="avisar_no_celular" quando="config.proximidade" titulo="${tr('Oferecer também quando estiver em uso no celular')}"></b4-chave>
+    <section><h1>${tr('Avisos')}</h1>
+    <b4-chave config="cartao_ao_conectar" titulo="${tr('Avisar ao conectar')}" descricao="${tr('Mostra os fones e a bateria de cada um e do estojo')}"></b4-chave>
+    <b4-menu config="estilo_aviso" opcoes="avisos" titulo="${tr('Tipo de aviso')}"></b4-menu>
+    <b4-menu config="posicao_cartao" quando="config.estilo_aviso=cartao" opcoes="posicoes" titulo="${tr('Lugar do cartão')}"></b4-menu>
+    <b4-nivel config="alerta_bateria" min="5" max="50" passo="5" formato="%" titulo="${tr('Avisar bateria em')}"></b4-nivel></section></section>`],
+  chamadas: [tr('Chamadas e áudio'), `<section><h1>${tr('Chamadas')}</h1>
+    <b4-chave campo="propria_voz" titulo="${tr('Ouvir minha voz em chamadas')}"></b4-chave>
+    <b4-chave campo="caminho_chamada" titulo="${tr('Passar a chamada para o fone ao colocar')}" descricao="${tr('E de volta ao celular ao tirar')}"></b4-chave>
+    <b4-chave campo="chamada_nitida" titulo="${tr('Som de chamada mais nítido')}"></b4-chave>
+    <section><h1>${tr('Conexão e áudio')}</h1>
+    <b4-chave campo="conexao_continua" titulo="${tr('Conexão contínua')}" descricao="${tr('Conecta a outro aparelho sem precisar desconectar deste')}"></b4-chave>
+    <b4-chave campo="falar_sem_parar" titulo="${tr('Falar sem interrupção')}" descricao="${tr('Recurso de voz da Samsung. Pode não ter efeito no computador')}"></b4-chave>
+    <b4-chave campo="baixa_latencia" titulo="${tr('Baixa latência')}" descricao="${tr('Menos atraso em jogos e vídeos')}"></b4-chave>
+    <b4-chave campo="espacial" titulo="${tr('Áudio 360')}" descricao="${tr('Ativa no fone. O efeito completo depende de um aparelho Galaxy')}"></b4-chave>
+    <label class="linha"><span class="rotulo">${tr('Forçar codec SBC no Windows')}<small>${tr('Menos atraso, um pouco menos de qualidade. Vale para todos os fones deste computador e pede permissão de administrador')}</small></span><input type="checkbox" role="switch" class="chave" id="sbc"></label></section></section>`],
+  bateria: [tr('Bateria'), `<section><h1>${tr('Últimas 24 horas')}</h1><b4-grafico horas="24"></b4-grafico><section><h1>${tr('Últimos 7 dias')}</h1><b4-grafico horas="168"></b4-grafico></section></section>`],
+  ferramentas: [tr('Ferramentas'), `<section><h1>${tr('Ferramentas')}</h1>
+    <div class="linha"><span class="rotulo">${tr('Teste de encaixe')}<small id="r-encaixe">${tr('Coloque os dois fones e toque em testar. Um som será reproduzido')}</small></span><button class="botao" id="encaixe">${tr('Testar')}</button></div>
+    <div class="linha"><span class="rotulo">${tr('Autoteste')}<small id="r-autoteste">${tr('O fone confere os próprios sensores')}</small></span><button class="botao" id="autoteste">${tr('Conferir')}</button></div>
+    <div class="linha"><span class="rotulo">${tr('Modo de pareamento')}<small>${tr('Para conectar a um aparelho novo. O fone sai deste computador')}</small></span><button class="botao" id="parear">${tr('Iniciar')}</button></div></section>`],
+  windows: [tr('Integração'), `<section><h1>${tr('Integração com o Windows')}</h1>
+    <b4-chave config="aviso_de_modo" titulo="${tr('Aviso ao trocar o modo de ruído')}" descricao="${tr('Aparece embaixo por um instante, como o do volume')}"></b4-chave>
+    <b4-chave config="botoes_na_miniatura" titulo="${tr('Botões na miniatura da barra de tarefas')}" descricao="${tr('Anterior, tocar, próxima e modo, com a janela do app aberta')}"></b4-chave>
+    <b4-chave config="paleta" titulo="${tr('Comandos na Paleta do PowerToys')}" descricao="${tr('Modos, perfis e música pela busca da Paleta de Comandos')}"></b4-chave>
+    <b4-chave config="widget" titulo="${tr('Cartão no painel de Widgets')}" descricao="${tr('Bateria e modos. Adicione pelo + do painel')}"></b4-chave>
+    <div class="linha" id="desenvolvedor" hidden><span class="rotulo">${tr('O cartão precisa do Modo de desenvolvedor')}<small>${tr('Regra do Windows para cartões de fora da Microsoft Store. Com ele ligado, o Windows aceita instalar programas sem verificação. Depois de ligar, reinicie o computador')}</small></span><button class="botao" id="abrir-desenvolvedor">${tr('Abrir configurações')}</button></div>
+    <div class="linha" id="pacote" hidden><span class="rotulo">${tr('Falta instalar a parte da Paleta e dos Widgets')}<small id="r-pacote">${tr('Só uma vez. O Windows pede permissão de administrador')}</small></span><button class="botao cheio" id="instalar">${tr('Instalar')}</button></div></section>`],
+  aplicativo: [tr('Aplicativo'), `<section><h1>${tr('Aplicativo')}</h1>
+    <b4-chave config="iniciar_com_windows" titulo="${tr('Iniciar com o Windows')}" descricao="${tr('Abre direto na bandeja')}"></b4-chave>
+    <b4-chave config="fechar_para_bandeja" titulo="${tr('Continuar na bandeja ao fechar')}" descricao="${tr('Necessário para avisos, perfis e atalhos')}"></b4-chave></section>`],
+  sobre: [tr('Sobre o fone'), `<section><h1>${tr('Sobre o fone')}</h1><dl id="infos"></dl>
+    <section><p class="nota">${tr('Este app não atualiza o firmware. Para isso, use o app Galaxy Buds da Samsung ou o Galaxy Wearable.')}</p>
+    <p class="nota">${tr('Modelo 3D: “SUMSUNG Buds 4 Pro”, de zhe_kan, CC BY-NC-SA 4.0. Protocolo: GalaxyBudsClient, Pods4, BudsBar, buds-connect e BudsSwitch.')}</p></section></section>`],
+  restaurar: [tr('Restaurar'), `<section><h1>${tr('Desfazer mudanças')}</h1>
+    <div class="linha"><span class="rotulo">${tr('Voltar o fone ao que era')}<small id="r-original">${tr('Devolve todos os ajustes guardados na primeira conexão com este app')}</small></span><button class="botao" id="desfazer">${tr('Desfazer tudo')}</button></div>
+    <section><h1>${tr('Restauração de fábrica')}</h1>
+    <div class="linha"><span class="rotulo">${tr('Apagar tudo no fone')}<small>${tr('Ajustes, nome e aparelhos pareados. Será preciso parear de novo em cada aparelho')}</small></span><button class="botao perigo" id="fabrica">${tr('Restaurar')}</button></div></section></section>`],
 };
 
 Object.assign(SECOES, SECOES_PROPRIAS);
 
-export const html = `<aside>${(ORDEM_DAS_SECOES ?? Object.keys(SECOES)).map(k => [k, SECOES[k]]).map(([k, [t]]) => `<button data-secao="${k}">${t}</button>`).join('')}<button class="projeto" aria-label="Projeto de código aberto. Abrir a página no GitHub"><svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span>Código aberto<small>Ver no GitHub</small></span></button></aside><div></div>`;
+export const html = `<aside>${(ORDEM_DAS_SECOES ?? Object.keys(SECOES)).map(k => [k, SECOES[k]]).map(([k, [t]]) => `<button data-secao="${k}">${t}</button>`).join('')}</aside><div class="conteudo"></div>
+<footer class="pe"><label class="idioma"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c2.400 2.300 3.600 5.100 3.600 8.500s-1.200 6.200-3.600 8.500c-2.400-2.300-3.600-5.100-3.600-8.500s1.200-6.200 3.600-8.500Z"/></svg><select aria-label="${tr('Idioma')}">${IDIOMAS.map(([id, nome]) => `<option value="${id}" lang="${id}">${nome}</option>`).join('')}</select></label>
+<button class="projeto" aria-label="${tr('Projeto de código aberto. Abrir a página no GitHub')}"><svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span>${tr('Código aberto')}<small>${tr('Ver no GitHub')}</small></span></button></footer>`;
 
-const CORES = [['pessego', 'Pêssego', '#f4ad88'], ['gelo', 'Gelo', '#a5dbee'], ['rosa', 'Rosa', '#f7a8c2'], ['aco', 'Aço', '#aeb5b8'], ['windows', 'Cor do Windows', '']].filter(([k]) => !WEB || k !== 'windows');
-const INFOS = [['firmware_e', 'Firmware esquerdo'], ['firmware_d', 'Firmware direito'], ['hardware', 'Hardware'], ['estojo_versao', 'Versão do estojo'], ['serie_e', 'Série esquerdo'], ['serie_d', 'Série direito'], ['estojo_serie', 'Série do estojo'], ['sku_e', 'SKU'], ['ciclos_e', 'Ciclos de carga esquerdo'], ['ciclos_d', 'Ciclos de carga direito'], ['temperatura_e', 'Temperatura esquerdo', '°C'], ['temperatura_d', 'Temperatura direito', '°C'], ['tensao_e', 'Tensão esquerdo', 'V'], ['tensao_d', 'Tensão direito', 'V'], ['versao_voz', 'Pacote de voz']];
+const CORES = [['pessego', tr('Pêssego'), '#f4ad88'], ['gelo', tr('Gelo'), '#a5dbee'], ['rosa', tr('Rosa'), '#f7a8c2'], ['aco', tr('Aço'), '#aeb5b8'], ['windows', tr('Cor do Windows'), '']].filter(([k]) => !WEB || k !== 'windows');
+const INFOS = [['firmware_e', tr('Firmware esquerdo')], ['firmware_d', tr('Firmware direito')], ['hardware', tr('Hardware')], ['estojo_versao', tr('Versão do estojo')], ['serie_e', tr('Série esquerdo')], ['serie_d', tr('Série direito')], ['estojo_serie', tr('Série do estojo')], ['sku_e', 'SKU'], ['ciclos_e', tr('Ciclos de carga esquerdo')], ['ciclos_d', tr('Ciclos de carga direito')], ['temperatura_e', tr('Temperatura esquerdo'), '°C'], ['temperatura_d', tr('Temperatura direito'), '°C'], ['tensao_e', tr('Tensão esquerdo'), 'V'], ['tensao_d', tr('Tensão direito'), 'V'], ['versao_voz', tr('Pacote de voz')]];
 
 const LIGA = {
   aparencia(el) {
@@ -83,9 +86,9 @@ const LIGA = {
     const solta = ouve(mostra);
     chama('integracao_instalada').then(x => { l.hidden = x; });
     b.onclick = async () => {
-      b.disabled = true; r.textContent = 'Instalando…';
+      b.disabled = true; r.textContent = tr('Instalando…');
       const ok = await chama('instalar_integracao');
-      l.hidden = ok; b.disabled = false; r.textContent = 'Não foi instalado. Tente de novo e aceite o pedido do Windows';
+      l.hidden = ok; b.disabled = false; r.textContent = tr('Não foi instalado. Tente de novo e aceite o pedido do Windows');
     };
     return () => { solta(); window.removeEventListener('focus', confere); };
   },
@@ -96,16 +99,17 @@ const LIGA = {
   },
   ferramentas(el) {
     const e = $('#encaixe', el), re = $('#r-encaixe', el), a = $('#autoteste', el), ra = $('#r-autoteste', el), pa = $('#parear', el);
-    const R = ['precisa ajustar', 'bom encaixe', 'não foi possível medir'];
+    const R = [tr('precisa ajustar'), tr('bom encaixe'), tr('não foi possível medir')];
+    const FAZENDO = [tr('Testando. Fique parado e em silêncio…'), tr('Conferindo…')];
     let te, ta;
-    e.onclick = () => { age('encaixe'); e.disabled = true; re.textContent = 'Testando. Fique parado e em silêncio…'; te = setTimeout(() => { age('parar_encaixe'); re.textContent = 'O fone não respondeu.'; e.disabled = false; }, 15_000); };
-    a.onclick = () => { age('autoteste'); a.disabled = true; ra.textContent = 'Conferindo…'; ta = setTimeout(() => { ra.textContent = 'O fone não respondeu.'; a.disabled = false; }, 8000); };
-    pa.onclick = () => { if (pa.dataset.certeza) { age('pareamento'); delete pa.dataset.certeza; pa.textContent = 'Iniciar'; } else { pa.dataset.certeza = 1; pa.textContent = 'Confirmar'; setTimeout(() => { delete pa.dataset.certeza; pa.textContent = 'Iniciar'; }, 4000); } };
+    e.onclick = () => { age('encaixe'); e.disabled = true; re.textContent = FAZENDO[0]; te = setTimeout(() => { age('parar_encaixe'); re.textContent = tr('O fone não respondeu.'); e.disabled = false; }, 15_000); };
+    a.onclick = () => { age('autoteste'); a.disabled = true; ra.textContent = FAZENDO[1]; ta = setTimeout(() => { ra.textContent = tr('O fone não respondeu.'); a.disabled = false; }, 8000); };
+    pa.onclick = () => { if (pa.dataset.certeza) { age('pareamento'); delete pa.dataset.certeza; pa.textContent = tr('Iniciar'); } else { pa.dataset.certeza = 1; pa.textContent = tr('Confirmar'); setTimeout(() => { delete pa.dataset.certeza; pa.textContent = tr('Iniciar'); }, 4000); } };
     const f = [
-      escuta('encaixe', d => { clearTimeout(te); re.textContent = `Esquerdo: ${R[d.e] ?? '?'}. Direito: ${R[d.d] ?? '?'}.`; e.disabled = false; }),
-      escuta('autoteste', d => { clearTimeout(ta); ra.textContent = d.erros ? 'Algum sensor não passou. Repita com os fones fora do estojo.' : 'Tudo certo com os sensores.'; a.disabled = false; }),
+      escuta('encaixe', d => { clearTimeout(te); re.textContent = tr('Esquerdo: {0}. Direito: {1}.', R[d.e] ?? '?', R[d.d] ?? '?'); e.disabled = false; }),
+      escuta('autoteste', d => { clearTimeout(ta); ra.textContent = d.erros ? tr('Algum sensor não passou. Repita com os fones fora do estojo.') : tr('Tudo certo com os sensores.'); a.disabled = false; }),
     ];
-    const solta = ouve(v => [e, a, pa].forEach(b => { if (!v.fone.sincronizado) b.disabled = true; else if (!/Testando|Conferindo/.test(re.textContent + ra.textContent)) b.disabled = false; }));
+    const solta = ouve(v => [e, a, pa].forEach(b => { if (!v.fone.sincronizado) b.disabled = true; else if (![re, ra].some(x => FAZENDO.includes(x.textContent))) b.disabled = false; }));
     return () => { clearTimeout(te); clearTimeout(ta); solta(); f.forEach(p => p.then(x => x())); };
   },
   sobre(el) {
@@ -113,15 +117,15 @@ const LIGA = {
     return ouve(v => {
       const dl = $('#infos', el); dl.textContent = '';
       const linha = (t, x) => { const a = document.createElement('dt'), b = document.createElement('dd'); a.textContent = t; b.textContent = x; dl.append(a, b); };
-      linha('Modelo', 'Galaxy Buds4 Pro (SM-R640)');
-      for (const [k, t, u = ''] of INFOS) { const x = v.fone.info[k]; if (x != null) linha(t, (typeof x === 'number' && !Number.isInteger(x) ? x.toFixed(u === 'V' ? 2 : 1).replace('.', ',') : x) + (u && ' ' + u)); }
+      linha(tr('Modelo'), 'Galaxy Buds4 Pro (SM-R640)');
+      for (const [k, t, u = ''] of INFOS) { const x = v.fone.info[k]; if (x != null) linha(t, (typeof x === 'number' && !Number.isInteger(x) ? x.toLocaleString(REGIAO, { maximumFractionDigits: u === 'V' ? 2 : 1 }) : x) + (u && ' ' + u)); }
     });
   },
   restaurar(el) {
     const d = $('#desfazer', el), f = $('#fabrica', el);
     d.onclick = () => chama('desfazer_tudo');
     f.onclick = abreFabrica;
-    return ouve(v => { d.disabled = !v.fone.sincronizado || !v.tem_original; f.disabled = !v.fone.sincronizado; if (!v.tem_original) $('#r-original', el).textContent = 'A configuração original será guardada na próxima conexão'; });
+    return ouve(v => { d.disabled = !v.fone.sincronizado || !v.tem_original; f.disabled = !v.fone.sincronizado; if (!v.tem_original) $('#r-original', el).textContent = tr('A configuração original será guardada na próxima conexão'); });
   },
 };
 
@@ -130,7 +134,9 @@ Object.assign(LIGA, LIGA_PROPRIA);
 const PROJETO = 'https://github.com/mathjonatha/meus-buds';
 
 export function liga(el) {
-  const area = el.lastChild; let solta = null;
+  const area = $('.conteudo', el), idioma = $('.idioma select', el); let solta = null;
+  idioma.value = IDIOMA;
+  idioma.onchange = () => { idioma.disabled = true; trocaIdioma(idioma.value); };
   $('.projeto', el).onclick = () => age('abrir:' + PROJETO);
   const abre = k => {
     solta?.(); area.innerHTML = SECOES[k][1]; area.scrollTop = 0;

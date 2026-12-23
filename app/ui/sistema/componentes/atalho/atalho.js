@@ -3,11 +3,12 @@ import { seguro } from '../../../nucleo/dom.js';
 import { configura } from '../../../nucleo/loja.js';
 import { escuta } from '../../../nucleo/ponte.js';
 import { combinacao } from '../../../nucleo/teclas.js';
+import { tr } from '../../../nucleo/idioma.js';
 
 export function grava(botao, pronto) {
   botao.classList.add('grava');
   const antes = botao.textContent;
-  botao.textContent = 'Pressione as teclas';
+  botao.textContent = tr('Pressione as teclas');
   const fim = c => {
     removeEventListener('keydown', tecla, true); removeEventListener('pointerdown', fora, true);
     botao.classList.remove('grava'); botao.textContent = antes;
@@ -21,11 +22,11 @@ export function grava(botao, pronto) {
 class Atalho extends Vinculado {
   monta() {
     this.acao = this.getAttribute('acao');
-    this.innerHTML = `<div class="linha"><span class="rotulo">${seguro(this.titulo)}<small></small></span><button type="button" class="tira" aria-label="Remover atalho">✕</button><button type="button" class="tecla"></button></div>`;
+    this.innerHTML = `<div class="linha"><span class="rotulo">${seguro(this.titulo)}<small></small></span><button type="button" class="tira" aria-label="${tr('Remover atalho')}">✕</button><button type="button" class="tecla"></button></div>`;
     [this.tecla, this.tira, this.aviso] = ['.tecla', '.tira', 'small'].map(s => this.querySelector(s));
     this.tecla.onclick = () => grava(this.tecla, c => this.guarda(c));
     this.tira.onclick = () => this.guarda(null);
-    escuta('atalhos', d => { const r = d.recusados.includes(this.acao); this.classList.toggle('recusado', r); this.aviso.textContent = r ? 'Outro programa já usa esta combinação' : ''; });
+    escuta('atalhos', d => { const r = d.recusados.includes(this.acao); this.classList.toggle('recusado', r); this.aviso.textContent = r ? tr('Outro programa já usa esta combinação') : ''; });
   }
   guarda(c) {
     const a = { ...this.visao.config.atalhos };
@@ -35,7 +36,7 @@ class Atalho extends Vinculado {
   }
   mostra(_, v) {
     const c = v.config.atalhos[this.acao];
-    if (!this.tecla.classList.contains('grava')) this.tecla.textContent = c ? c.replaceAll('+', ' + ') : 'Definir';
+    if (!this.tecla.classList.contains('grava')) this.tecla.textContent = c ? c.replaceAll('+', ' + ') : tr('Definir');
     this.tecla.classList.toggle('tem', Boolean(c));
     this.tira.hidden = !c;
   }

@@ -1,15 +1,17 @@
+use b4_idioma::{marca, tr};
 use serde::Deserialize;
 use std::path::PathBuf;
 use windows::Win32::Foundation::{CloseHandle, WAIT_TIMEOUT};
 use windows::Win32::System::Threading::{OpenProcess, WaitForSingleObject, PROCESS_SYNCHRONIZE};
 
-pub const MODOS: [(u8, &str); 4] = [(1, "ANC"), (2, "Som ambiente"), (3, "Adaptativo"), (0, "Desligado")];
+pub const MODOS: [(u8, &str); 4] = [(1, "ANC"), (2, marca("Som ambiente")), (3, marca("Adaptativo")), (0, marca("Desligado"))];
 
 #[derive(Debug, Clone, PartialEq, Deserialize)]
 #[serde(default)]
 pub struct Estado {
     pub programa: String,
     pub processo: u32,
+    pub idioma: String,
     pub paleta: bool,
     pub widget: bool,
     pub conectado: bool,
@@ -29,6 +31,7 @@ impl Default for Estado {
         Self {
             programa: String::new(),
             processo: 0,
+            idioma: String::new(),
             paleta: true,
             widget: true,
             conectado: false,
@@ -50,16 +53,17 @@ impl Estado {
         let pasta = std::env::var_os("APPDATA").map(PathBuf::from).unwrap_or_default();
         let lido = std::fs::read(pasta.join("MeusBuds").join("estado.json")).ok();
         let mut e: Self = lido.and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
+        b4_idioma::define(&e.idioma);
         e.conectado &= vivo(e.processo);
         e
     }
 
     pub fn nome_do_modo(&self) -> &'static str {
-        MODOS.iter().find(|(m, _)| *m == self.modo).map_or("Desligado", |m| m.1)
+        MODOS.iter().find(|(m, _)| *m == self.modo).map_or(tr("Desligado"), |m| tr(m.1))
     }
 
     pub fn baterias(&self) -> String {
-        [("Esquerdo", self.bateria_e), ("Direito", self.bateria_d), ("Estojo", self.bateria_estojo)]
+        [(tr("Esquerdo"), self.bateria_e), (tr("Direito"), self.bateria_d), (tr("Estojo"), self.bateria_estojo)]
             .into_iter()
             .filter_map(|(n, b)| b.map(|b| format!("{n} {b}%")))
             .collect::<Vec<_>>()

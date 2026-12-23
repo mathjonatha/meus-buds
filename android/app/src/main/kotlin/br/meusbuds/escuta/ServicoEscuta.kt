@@ -11,6 +11,7 @@ import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.lifecycleScope
 import br.meusbuds.fone
 import br.meusbuds.servico.Notificacao
+import br.meusbuds.visual.tr
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
@@ -92,7 +93,7 @@ class ServicoEscuta : LifecycleService() {
 
         fun liga(ctx: Context) {
             runCatching { ContextCompat.startForegroundService(ctx, Intent(ctx, ServicoEscuta::class.java)) }
-                .onFailure { ctx.fone.avisa("Abra o app para ligar o microfone.") }
+                .onFailure { ctx.fone.avisa(tr("Abra o app para ligar o microfone.")) }
         }
 
         fun desliga(ctx: Context) {

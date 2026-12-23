@@ -17,6 +17,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.viewinterop.AndroidView
 import br.meusbuds.config.CorDoFone
+import br.meusbuds.visual.tr
 import kotlinx.coroutines.delay
 import kotlin.math.min
 
@@ -47,7 +48,7 @@ fun Fone3d(controle: Controle3d, cor: CorDoFone, modifier: Modifier = Modifier) 
     AndroidView(
         factory = { ctx -> TextureView(ctx).also { palco = Palco(ctx, it, controle.arranjo, controle.afasta) } },
         modifier = modifier
-            .semantics { contentDescription = "Seus fones em 3D" }
+            .semantics { contentDescription = tr("Seus fones em 3D") }
             .pointerInput(controle) {
                 detectHorizontalDragGestures(onDragEnd = { controle.olha(0f) }) { _, d ->
                     controle.olha(controle.arranjo.olharX + d / size.width * 2.4f)

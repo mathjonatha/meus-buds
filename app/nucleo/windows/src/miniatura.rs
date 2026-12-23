@@ -1,3 +1,4 @@
+use b4_idioma::tr;
 use crate::desenho::{alturas, barras, medida, Cor, Folha, SIMBOLOS};
 use crate::sistema::windows_claro;
 use std::sync::Mutex;
@@ -162,15 +163,15 @@ fn jeito(b: Botao, e: Estado) -> THUMBBUTTONFLAGS {
 
 fn dica(b: Botao, e: Estado) -> &'static str {
     match (b, e.modo) {
-        (Botao::Anterior, _) => "Faixa anterior",
-        (Botao::Tocar, _) if e.tocando => "Pausar",
-        (Botao::Tocar, _) => "Tocar",
-        (Botao::Proxima, _) => "Próxima faixa",
-        (Botao::Modo, None) => "Fone desconectado",
-        (Botao::Modo, Some(1)) => "ANC ligado. Mudar para ambiente",
-        (Botao::Modo, Some(2)) => "Som ambiente. Mudar para adaptativo",
-        (Botao::Modo, Some(3)) => "Adaptativo. Desligar",
-        (Botao::Modo, Some(_)) => "Ruído desligado. Ligar ANC",
+        (Botao::Anterior, _) => tr("Faixa anterior"),
+        (Botao::Tocar, _) if e.tocando => tr("Pausar"),
+        (Botao::Tocar, _) => tr("Tocar"),
+        (Botao::Proxima, _) => tr("Próxima faixa"),
+        (Botao::Modo, None) => tr("Fone desconectado"),
+        (Botao::Modo, Some(1)) => tr("ANC ligado. Mudar para ambiente"),
+        (Botao::Modo, Some(2)) => tr("Som ambiente. Mudar para adaptativo"),
+        (Botao::Modo, Some(3)) => tr("Adaptativo. Desligar"),
+        (Botao::Modo, Some(_)) => tr("Ruído desligado. Ligar ANC"),
     }
 }
 

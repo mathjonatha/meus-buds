@@ -22,6 +22,7 @@ import br.meusbuds.nucleo.Anuncio
 import br.meusbuds.popup.Cartao
 import br.meusbuds.popup.JanelaCartao
 import br.meusbuds.visual.APARELHO
+import br.meusbuds.visual.tr
 
 class Perto : BroadcastReceiver() {
     override fun onReceive(ctx: Context, i: Intent) {
@@ -45,7 +46,7 @@ class Perto : BroadcastReceiver() {
         ctx.fone.diario.escreve("fone por perto: em uso ${a.emUso}")
         val cartao = if (!pareado) Cartao.SemPar else if (a.emUso) Cartao.PertoEmUso else Cartao.PertoLivre
         if (!JanelaCartao.mostra(ctx, cartao)) {
-            Notificacao(ctx).mostra(2, "Seus Buds4 Pro estão por perto", "Toque para trazer para este $APARELHO", "Trazer para cá" to Acao.Trazer)
+            Notificacao(ctx).mostra(2, tr("Seus Buds4 Pro estão por perto"), tr("Toque para trazer para este {0}", APARELHO), tr("Trazer para cá") to Acao.Trazer)
         }
     }
 

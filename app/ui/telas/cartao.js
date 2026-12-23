@@ -4,6 +4,7 @@ import { cargaHtml, numero } from '../sistema/componentes/bateria/bateria.js';
 import { $ } from '../nucleo/dom.js';
 import { atual } from '../nucleo/loja.js';
 import { age, chama, escuta, janela } from '../nucleo/ponte.js';
+import { tr } from '../nucleo/idioma.js';
 
 const espera = ms => new Promise(r => setTimeout(r, ms));
 const cx = $('.cartao'), tresD = $('b4-fone3d'), niveis = $('.niveis'), acoes = $('.acoes');
@@ -11,13 +12,13 @@ let vez = 0;
 
 const TIPOS = {
   perto: c => ({
-    titulo: 'Seus Buds4 Pro estão por perto', texto: c.em_uso ? 'Em uso em outro aparelho. Quer trazer para cá?' : 'Quer conectar a este computador?',
-    acoes: [['conectar', c.em_uso ? 'Trazer para cá' : 'Conectar'], ['agora_nao', 'Agora não']], dura: 16_000, cena: 'convite',
+    titulo: tr('Seus Buds4 Pro estão por perto'), texto: c.em_uso ? tr('Em uso em outro aparelho. Quer trazer para cá?') : tr('Quer conectar a este computador?'),
+    acoes: [['conectar', c.em_uso ? tr('Trazer para cá') : tr('Conectar')], ['agora_nao', tr('Agora não')]], dura: 16_000, cena: 'convite',
   }),
-  conectado: c => ({ titulo: 'Buds4 Pro conectado', texto: '', niveis: c, dura: 6500, cena: 'chegada' }),
-  bateria: c => ({ titulo: 'Bateria acabando', texto: 'Coloque os fones no estojo quando puder.', niveis: c, dura: 9000, cena: 'par' }),
-  nao_respondeu: () => ({ titulo: 'Os fones não responderam', texto: 'Abra o estojo perto do computador e tente de novo.', acoes: [['conectar', 'Tentar de novo'], ['', 'Fechar']], dura: 10_000, cena: 'convite' }),
-  postura: () => ({ titulo: 'Hora de endireitar o pescoço', texto: 'Sua cabeça está inclinada há alguns minutos.', acoes: [['centralizar', 'Estou reto agora'], ['', 'Certo']], dura: 12_000, curto: true }),
+  conectado: c => ({ titulo: tr('Buds4 Pro conectado'), texto: '', niveis: c, dura: 6500, cena: 'chegada' }),
+  bateria: c => ({ titulo: tr('Bateria acabando'), texto: tr('Coloque os fones no estojo quando puder.'), niveis: c, dura: 9000, cena: 'par' }),
+  nao_respondeu: () => ({ titulo: tr('Os fones não responderam'), texto: tr('Abra o estojo perto do computador e tente de novo.'), acoes: [['conectar', tr('Tentar de novo')], ['', tr('Fechar')]], dura: 10_000, cena: 'convite' }),
+  postura: () => ({ titulo: tr('Hora de endireitar o pescoço'), texto: tr('Sua cabeça está inclinada há alguns minutos.'), acoes: [['centralizar', tr('Estou reto agora')], ['', tr('Certo')]], dura: 12_000, curto: true }),
 };
 
 const CENAS = {
@@ -46,7 +47,7 @@ async function mostra(dados) {
   niveis.hidden = !t.niveis;
   if (t.niveis) {
     const lim = atual()?.config.alerta_bateria ?? 15;
-    niveis.innerHTML = [['e', 'Esquerdo', 1500], ['estojo', 'Estojo', 1700], ['d', 'Direito', 1600]].map(([k, n, ms]) => {
+    niveis.innerHTML = [['e', tr('Esquerdo'), 1500], ['estojo', tr('Estojo'), 1700], ['d', tr('Direito'), 1600]].map(([k, n, ms]) => {
       const x = t.niveis[k];
       return `<div style="--espera:${t.cena === 'chegada' ? ms : 100}ms">${cargaHtml(x, x != null && x <= lim ? 'baixa' : '')}<span><strong>${numero(x)}</strong><small class="nota">${n}</small></span></div>`;
     }).join('');
@@ -63,7 +64,7 @@ async function mostra(dados) {
 function esperaConexao(eu) {
   if (eu !== vez) return;
   const novo = ++vez;
-  $('h1').textContent = 'Conectando…'; $('.cartao > p').textContent = ''; acoes.hidden = true; tresD.gira(2);
+  $('h1').textContent = tr('Conectando…'); $('.cartao > p').textContent = ''; acoes.hidden = true; tresD.gira(2);
   setTimeout(() => some(novo), 17_000);
 }
 async function some(eu) {

@@ -1,3 +1,4 @@
+use b4_idioma::tr;
 use super::{Evento, Motor};
 use crate::diario;
 use b4_protocolo::Comando;
@@ -24,7 +25,7 @@ impl Motor {
             return;
         }
         let Some(end) = self.conexao.endereco.filter(|_| self.conexao.ligado) else {
-            return self.erro("escuta", "Conecte o fone a este computador primeiro.");
+            return self.erro("escuta", tr("Conecte o fone a este computador primeiro."));
         };
         let (vez, tx) = (self.ouvir.vez, self.tx.clone());
         let fim = move |f| drop(tx.send(Evento::EscutaAcabou(vez, f)));
@@ -44,9 +45,9 @@ impl Motor {
         self.mudou = true;
         self.erro("escuta", match f {
             Fim::SemFone => "O som do fone saiu deste computador.",
-            Fim::SemMicrofone => "Não encontrei o microfone escolhido.",
-            Fim::SemPermissao => "O Windows está bloqueando o microfone. Libere em Configurações, Privacidade, Microfone.",
-            Fim::Falhou(_) => "O microfone não pôde ser aberto agora.",
+            Fim::SemMicrofone => tr("Não encontrei o microfone escolhido."),
+            Fim::SemPermissao => tr("O Windows está bloqueando o microfone. Libere em Configurações, Privacidade, Microfone."),
+            Fim::Falhou(_) => tr("O microfone não pôde ser aberto agora."),
         });
     }
 

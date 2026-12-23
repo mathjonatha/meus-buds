@@ -2,6 +2,7 @@ import { config, junta } from './config.js';
 import { comando, pede } from './nucleo.js';
 import { emite, erro } from './sinais.js';
 import { agora } from './tempo.js';
+import { tr } from '../nucleo/idioma.js';
 
 const MANTER = 2000, AULA = 6000, DESISTE = 12_000, TESTE = 10_000, CURVADO = 180_000;
 
@@ -39,7 +40,7 @@ export class Cabeca {
   }
   testa() { this.testando = agora() + TESTE; }
   ensina(sim, usando) {
-    if (!usando) return erro('ensinar', 'Coloque os fones no ouvido primeiro.');
+    if (!usando) return erro('ensinar', tr('Coloque os fones no ouvido primeiro.'));
     this.ensino = { sim, desiste: agora() + DESISTE, leituras: [] };
   }
   confere() {

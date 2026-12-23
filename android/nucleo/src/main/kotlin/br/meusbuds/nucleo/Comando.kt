@@ -2,7 +2,7 @@ package br.meusbuds.nucleo
 
 class Confirmacao private constructor() {
     companion object {
-        fun digitada(texto: String) = if (texto.trim().uppercase() == "RESTAURAR") Confirmacao() else null
+        fun digitada(texto: String) = if (texto.trim().uppercase() in listOf("RESTAURAR", "RESET")) Confirmacao() else null
     }
 }
 

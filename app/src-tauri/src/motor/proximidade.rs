@@ -1,3 +1,4 @@
+use b4_idioma::tr;
 use super::{Cartao, Evento, Motor};
 use crate::diario;
 use b4_windows::audio;
@@ -128,7 +129,7 @@ impl Motor {
 
     pub(super) fn conecta(&mut self) {
         let Some(end) = self.conexao.endereco else {
-            return self.erro("conectar", "Pareie o Buds4 Pro nas configurações do Windows primeiro.");
+            return self.erro("conectar", tr("Pareie o Buds4 Pro nas configurações do Windows primeiro."));
         };
         let agora = Instant::now();
         self.proximidade.conectando_ate = Some(agora + Duration::from_secs(20));
@@ -164,7 +165,7 @@ impl Motor {
         if !ok {
             self.proximidade.conectando_ate = None;
             self.mudou = true;
-            self.erro("conectar", "O Windows não aceitou o pedido de conexão.");
+            self.erro("conectar", tr("O Windows não aceitou o pedido de conexão."));
         }
     }
 }

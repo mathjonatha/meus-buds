@@ -34,6 +34,7 @@ impl Central {
 fn main() {
     std::panic::set_hook(Box::new(|p| diario::escreve(&format!("FALHA: {p}"))));
     let mut config = config::Config::carrega();
+    config.aplica_idioma();
     let (tx, rx) = channel();
     let central = Central { tx: Mutex::new(tx.clone()), visao: Mutex::default(), cartao: Mutex::default() };
 
@@ -45,6 +46,7 @@ fn main() {
         .manage(central)
         .invoke_handler(tauri::generate_handler![
             comandos::visao,
+            comandos::idioma,
             comandos::ajustar,
             comandos::agir,
             comandos::configurar,

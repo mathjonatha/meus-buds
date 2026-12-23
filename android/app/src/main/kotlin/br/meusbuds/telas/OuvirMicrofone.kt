@@ -22,6 +22,7 @@ import br.meusbuds.pecas.Escolha
 import br.meusbuds.pecas.Nivel
 import br.meusbuds.pecas.Secao
 import br.meusbuds.visual.APARELHO
+import br.meusbuds.visual.tr
 
 @Composable
 fun OuvirMicrofone() {
@@ -31,12 +32,12 @@ fun OuvirMicrofone() {
     val ligado = estadoDoFone().sincronizado
     val ouvindo by ServicoEscuta.ouvindo.collectAsState()
     val pede = rememberLauncherForActivityResult(RequestPermission()) { deixou ->
-        if (deixou) ServicoEscuta.liga(ctx) else fone.avisa("Sem a permissão de microfone, não há o que ouvir.")
+        if (deixou) ServicoEscuta.liga(ctx) else fone.avisa(tr("Sem a permissão de microfone, não há o que ouvir."))
     }
-    Secao("Ouvir pelo microfone") {
+    Secao(tr("Ouvir pelo microfone")) {
         Chave(
-            "Ouvir o som em volta do $APARELHO",
-            if (ouvindo) "Ouvindo agora. O som chega com um pequeno atraso" else "Deixe o $APARELHO perto do som e ouça de longe, pelo fone",
+            tr("Ouvir o som em volta do {0}", APARELHO),
+            if (ouvindo) tr("Ouvindo agora. O som chega com um pequeno atraso") else tr("Deixe o {0} perto do som e ouça de longe, pelo fone", APARELHO),
             ouvindo, ligado,
         ) { quer ->
             when {
@@ -47,8 +48,8 @@ fun OuvirMicrofone() {
         }
         val lista = microfonesAgora()
         val escolhido = lista.firstOrNull { it.chave == config.escutaMicrofone } ?: lista.firstOrNull()
-        Escolha("Microfone", lista.map { it.chave to it.nome }, escolhido?.chave.orEmpty()) { fone.preferencias.muda { copy(escutaMicrofone = it) } }
-        Nivel("Volume da escuta", config.escutaVolume, 50..800, 50, formato = { "$it%" }) { fone.preferencias.muda { copy(escutaVolume = it) } }
+        Escolha(tr("Microfone"), lista.map { it.chave to it.nome }, escolhido?.chave.orEmpty()) { fone.preferencias.muda { copy(escutaMicrofone = it) } }
+        Nivel(tr("Volume da escuta"), config.escutaVolume, 50..800, 50, formato = { "$it%" }) { fone.preferencias.muda { copy(escutaVolume = it) } }
     }
 }
 

@@ -55,9 +55,11 @@ Ao trocar, o modo novo se espalha a partir dos fones em 1,25 s. Atrás dos núme
 
 **Estojo em 3D.** Mesma escala dos fones: 51 × 51 × 28 mm. Aro da tampa na cor do corpo, vidro fumê, interior fosco com berços em gota, canaletas com 0,5 mm de folga e pinos dourados. A tampa abre 97°. Sem marca escrita. Dentro do estojo, o fone inclina 4,5° para a haste assentar na canaleta.
 
-**Projeto.** No fim dos Ajustes, o símbolo do GitHub leva à página do projeto: embaixo da lista de seções no Windows, e como última faixa da tela no Android.
-
 **No navegador.** Mesmas telas e componentes do Windows. Some o que o navegador não faz, em vez de aparecer desligado. Sem fone, o primeiro botão é sempre o próximo passo possível. A janela flutuante mostra só bateria e modos.
+
+**Idiomas.** Português, inglês e espanhol. O app segue o idioma do sistema até a pessoa escolher; depois vale a escolha. Sistema em outro idioma abre em inglês. No Windows e na web, o globo com o nome do idioma e o link do projeto ficam fixos no fim da coluna dos Ajustes, separados da lista por uma linha; em tela estreita, no rodapé. No Android, são os dois últimos itens da tela.
+
+Toda frase passa por `tr("…")`, com o português como origem. As traduções ficam só em `app/ui/idiomas/en.json` e `es.json`, usadas pelos três apps. Valores entram por `{0}`, `{1}`. **Frase nova, alterada ou apagada: revisar os dois dicionários na mesma mudança.** Nas telas estreitas, conferir se o texto cabe nos três idiomas.
 
 **Cara de aplicativo.** Na versão do Windows não há menu do botão direito, texto selecionável nem atalhos do navegador. Só os campos de digitar aceitam seleção.
 

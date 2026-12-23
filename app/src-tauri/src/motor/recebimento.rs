@@ -1,3 +1,4 @@
+use b4_idioma::tr;
 use super::Motor;
 use crate::diario;
 use b4_protocolo::{Comando, Consulta, Novidade, Quadro};
@@ -40,7 +41,7 @@ impl Motor {
             Novidade::Cabeca(v) => return self.moveu(v),
             Novidade::Superaquecimento => {
                 diario::escreve("o fone avisou superaquecimento");
-                self.saida.sinal("aviso", json!({ "texto": "O fone está quente. Tire-o do ouvido por alguns minutos." }));
+                self.saida.sinal("aviso", json!({ "texto": tr("O fone está quente. Tire-o do ouvido por alguns minutos.") }));
             }
         }
         if antes.lugar_e != self.estado.lugar_e || antes.lugar_d != self.estado.lugar_d {

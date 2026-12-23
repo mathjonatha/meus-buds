@@ -22,4 +22,4 @@ enum class Largura {
 val LocalLargura = staticCompositionLocalOf { Largura.Estreita }
 
 val E_TABLET = Resources.getSystem().configuration.smallestScreenWidthDp >= 600
-val APARELHO = if (E_TABLET) "tablet" else "celular"
+val APARELHO get() = if (E_TABLET) tr("tablet") else tr("celular")

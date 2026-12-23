@@ -2,6 +2,8 @@
 
 <h1 align="center">Meus Buds</h1>
 
+<p align="center"><b>Português</b> · <a href="README.en.md">English</a> · <a href="README.es.md">Español</a></p>
+
 <p align="center">Seus <b>Galaxy Buds4 Pro</b> completos no Windows e em qualquer celular ou tablet Android,<br>com o som passando de um aparelho para o outro.</p>
 
 <p align="center">
@@ -14,31 +16,36 @@
 <a href="../../releases/latest">Novidades da versão</a>
 </p>
 
-<p align="center"><img src="imagens/computador.png" width="820" alt="Tela inicial no computador, com os fones em 3D, a bateria de cada lado e os modos de ruído"></p>
+<p align="center"><img src="imagens/computador.webp" width="820" alt="Tela inicial no computador, com os fones em 3D, a bateria de cada lado e os modos de ruído"></p>
 
 O app da Samsung só entrega tudo em um aparelho Galaxy. O Meus Buds leva os mesmos controles para o seu computador e para o seu Android, seja qual for a marca. Dê play em um ou no outro: o som vai junto, e o outro pausa sozinho.
 
 ## Abriu o estojo, apareceu
 
-<p align="center"><img src="imagens/conexao.gif" width="520" alt="Aviso de conexão no Windows: o estojo abre, os fones saem e a bateria aparece"></p>
+<p align="center"><img src="imagens/conexao.webp" width="520" alt="Aviso de conexão no Windows: o estojo abre, os fones saem e a bateria aparece"></p>
 
 ## No celular
 
-<p align="center"><img src="imagens/celular.png" width="300" alt="Tela inicial no celular"></p>
+<table align="center">
+<tr>
+<td align="center"><img src="imagens/celular-perto.webp" width="250" alt="Cartão que aparece no celular quando os fones estão por perto"><br>Os fones por perto</td>
+<td align="center"><img src="imagens/celular-conexao.webp" width="250" alt="Cartão de conexão no celular: o estojo abre, os fones saem e a bateria aparece"><br>Ao conectar</td>
+<td align="center"><img src="imagens/celular-app.webp" width="250" alt="Tela inicial no celular: as ondas mudam com o modo e os fones entram no estojo"><br>Tela inicial</td>
+</tr>
+</table>
+
+<table align="center">
+<tr>
+<td align="center"><img src="imagens/celular-som.webp" width="250" alt="Tela de som no celular, com o equalizador mudando de forma"><br>Som e equalizador</td>
+<td align="center"><img src="imagens/celular-toques.webp" width="250" alt="Tela de toques no celular, com o fone mostrando cada movimento"><br>Toques na haste</td>
+</tr>
+</table>
 
 ## Sempre à mão
 
 Avisos ao conectar, painel rápido, notificação com os modos e um aviso discreto quando o ruído muda.
 
-<p align="center"><img src="imagens/avisos.png" width="820" alt="Cartões, painel rápido, notificação do celular e aviso de modo"></p>
-
-## Seus fones, em cada detalhe
-
-O app mostra os fones em 3D, na sua cor, e acompanha o que acontece com eles: no ouvido, fora ou no estojo.
-
-<p align="center"><a href="imagens/buds4pro.stl"><img src="imagens/fones.gif" width="640" alt="Os fones em 3D dando uma volta completa"></a></p>
-
-<p align="center"><a href="imagens/buds4pro.stl"><b>Girar o modelo em 3D</b></a></p>
+<p align="center"><img src="imagens/avisos.webp" width="820" alt="Cartões, painel rápido, notificação do celular e aviso de modo"></p>
 
 ## O que o app faz
 
@@ -58,6 +65,7 @@ O app mostra os fones em 3D, na sua cor, e acompanha o que acontece com eles: no
 | Aviso quando os fones estão por perto | ✓ | ✓ | |
 | Desfazer tudo e voltar os fones ao que eram | ✓ | ✓ | ✓ |
 | Temas claro e escuro, com cor à sua escolha | ✓ | ✓ | ✓ |
+| Português, inglês e espanhol | ✓ | ✓ | ✓ |
 | Painel rápido no ícone perto do relógio | ✓ | | |
 | Janela flutuante com bateria e modos | | | ✓ |
 | Perfis que mudam conforme o programa aberto | ✓ | | |
@@ -86,6 +94,8 @@ Quer só conhecer? A página tem uma demonstração que funciona sem os fones.
 1. Conecte os fones pelo Bluetooth do celular, uma vez.
 2. [Baixe o app](../../releases/latest/download/MeusBuds-android.apk) e abra.
 3. Permita a instalação quando o celular perguntar e aceite o acesso ao Bluetooth.
+
+O app segue o idioma do seu sistema. Para trocar, vá em **Ajustes** e escolha ao lado do globo.
 
 Use um app por vez em cada aparelho: feche o Galaxy Wearable ou outro app dos fones antes de abrir o Meus Buds.
 

@@ -38,6 +38,7 @@ import br.meusbuds.tresd.Pose
 import br.meusbuds.tresd.corReal
 import br.meusbuds.tresd.naTela
 import br.meusbuds.visual.LocalCores
+import br.meusbuds.visual.tr
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -77,12 +78,12 @@ fun Demonstracao() {
             Fone3d(controle, corDoFone, Modifier.fillMaxSize())
             Canvas(Modifier.fillMaxSize()) { dedo(controle, c.cor, sulco) }
         }
-        AnimatedContent(atual?.legenda ?: "Aperte as laterais da haste", label = "legenda") { Text(it, color = c.apagado) }
+        AnimatedContent(atual?.legenda ?: tr("Aperte as laterais da haste"), label = "legenda") { Text(it, color = c.apagado) }
         Row(Modifier.padding(top = 8.dp), Arrangement.spacedBy(6.dp)) {
             Movimento.entries.forEach { m -> Ficha(m.nome, atual == m) { mostra(listOf(m)) } }
         }
         val rodando = todos && atual != null
-        Botao(if (rodando) "Parar" else "Demonstrar todos", Modifier.padding(top = 8.dp).width(210.dp), cheio = !rodando) {
+        Botao(if (rodando) tr("Parar") else tr("Demonstrar todos"), Modifier.padding(top = 8.dp).width(210.dp), cheio = !rodando) {
             if (rodando) {
                 roteiro?.cancel()
                 roteiro = null

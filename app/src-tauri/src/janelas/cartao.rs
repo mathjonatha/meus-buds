@@ -50,7 +50,7 @@ pub fn mostra(app: &AppHandle, posicao: &str) {
 
 fn cria(app: &AppHandle, p: LogicalPosition<f64>) -> tauri::Result<()> {
     WebviewWindowBuilder::new(app, "cartao", WebviewUrl::App("cartao.html".into()))
-        .title("Aviso do fone")
+        .title(b4_idioma::tr("Aviso do fone"))
         .inner_size(LARGURA, ALTURA)
         .position(p.x, p.y)
         .decorations(false)

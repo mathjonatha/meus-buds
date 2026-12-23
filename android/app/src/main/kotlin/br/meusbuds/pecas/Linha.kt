@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import br.meusbuds.visual.Letra
 import br.meusbuds.visual.LocalCores
 import br.meusbuds.visual.nome
+import br.meusbuds.visual.tr
 
 @Composable
 fun Secao(titulo: String, modifier: Modifier = Modifier, conteudo: @Composable ColumnScope.() -> Unit) = Column(modifier.fillMaxWidth().padding(top = 28.dp)) {
@@ -93,7 +94,7 @@ fun <T> Escolha(titulo: String, opcoes: List<Pair<T, String>>, valor: T, ativo: 
         val c = LocalCores.current
         val vira by animateFloatAsState(if (aberto) 180f else 0f, label = "seta")
         TextButton({ aberto = true }, Modifier.widthIn(max = 220.dp), ativo, contentPadding = PaddingValues(12.dp, 8.dp, 0.dp, 8.dp)) {
-            Text(opcoes.nome(valor).ifEmpty { "Escolher" }, Modifier.weight(1f, false), c.cor, maxLines = 1, overflow = TextOverflow.Ellipsis, style = Letra.texto)
+            Text(opcoes.nome(valor).ifEmpty { tr("Escolher") }, Modifier.weight(1f, false), c.cor, maxLines = 1, overflow = TextOverflow.Ellipsis, style = Letra.texto)
             Canvas(Modifier.padding(start = 10.dp, end = 4.dp).size(11.dp, 6.dp).rotate(vira)) {
                 val seta = Path().apply { moveTo(0f, 0f); lineTo(size.width / 2, size.height); lineTo(size.width, 0f) }
                 drawPath(seta, c.apagado, style = Stroke(1.6.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))

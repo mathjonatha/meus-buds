@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">Meus Buds</string>
+    <string name="widget_descricao">Bateria dos fones e controle de ruído</string>
+    <string name="atalho_anc">Ligar ANC</string>
+    <string name="atalho_ambiente">Som ambiente</string>
+    <string name="atalho_trazer">Trazer para cá</string>
+    <string name="bloco_ruido">Ruído do fone</string>
+</resources>

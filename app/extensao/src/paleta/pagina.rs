@@ -16,7 +16,7 @@ crate::sem_avisos!(Pagina_Impl);
 
 impl ICommand_Impl for Pagina_Impl {
     fn Name(&self) -> Result<HSTRING> {
-        Ok("Abrir".into())
+        Ok(b4_idioma::tr("Abrir").into())
     }
     fn Id(&self) -> Result<HSTRING> {
         Ok("meusbuds.pagina".into())
@@ -52,7 +52,7 @@ impl IListPage_Impl for Pagina_Impl {
         Ok(HSTRING::new())
     }
     fn PlaceholderText(&self) -> Result<HSTRING> {
-        Ok("O que fazer com os fones?".into())
+        Ok(b4_idioma::tr("O que fazer com os fones?").into())
     }
     fn ShowDetails(&self) -> Result<bool> {
         Ok(false)

@@ -32,7 +32,7 @@ impl IInvokableCommand_Impl for Comando_Impl {
         if acao::pede(&self.acao) {
             return Ok(Fim(CommandResultKind::Dismiss, None).into());
         }
-        Ok(Fim(CommandResultKind::ShowToast, Some("Abra o Meus Buds uma vez e tente de novo.")).into())
+        Ok(Fim(CommandResultKind::ShowToast, Some(b4_idioma::tr("Abra o Meus Buds uma vez e tente de novo."))).into())
     }
 }
 

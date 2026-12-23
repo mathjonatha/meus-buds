@@ -1,17 +1,21 @@
 package br.meusbuds.tresd
 
+import br.meusbuds.visual.marca
+import br.meusbuds.visual.tr
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
 
-enum class Movimento(val nome: String, val legenda: String) {
-    Um("1×", "Aperte as laterais uma vez"),
-    Dois("2×", "Aperte as laterais duas vezes"),
-    Tres("3×", "Aperte as laterais três vezes"),
-    Segura("Segurar", "Aperte as laterais e segure"),
-    Desliza("Deslizar", "Deslize o dedo pela lateral");
+enum class Movimento(private val rotulo: String, private val frase: String) {
+    Um("1×", marca("Aperte as laterais uma vez")),
+    Dois("2×", marca("Aperte as laterais duas vezes")),
+    Tres("3×", marca("Aperte as laterais três vezes")),
+    Segura(marca("Segurar"), marca("Aperte as laterais e segure")),
+    Desliza(marca("Deslizar"), marca("Deslize o dedo pela lateral"));
 
+    val nome get() = tr(rotulo)
+    val legenda get() = tr(frase)
     val dura get() = when (this) { Segura -> 1.7f; Desliza -> 1.9f; else -> (ordinal + 1) * APERTO + .1f }
 
     internal companion object {

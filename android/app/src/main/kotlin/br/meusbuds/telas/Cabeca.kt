@@ -22,6 +22,7 @@ import br.meusbuds.pecas.Botao
 import br.meusbuds.pecas.Linha
 import br.meusbuds.pecas.Secao
 import br.meusbuds.visual.LocalCores
+import br.meusbuds.visual.tr
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
@@ -35,35 +36,35 @@ fun Cabeca() {
     val config = preferencias()
     val ligado = estadoDoFone().sincronizado
     val escopo = rememberCoroutineScope()
-    var texto by remember { mutableStateOf("Teste sem executar nada") }
+    var texto by remember { mutableStateOf(tr("Teste sem executar nada")) }
     var ocupado by remember { mutableStateOf(false) }
     fun roteiro(faz: suspend () -> Unit) = escopo.launch {
         ocupado = true
         fone.sensor(true)
         try { faz() } finally { fone.sensor(false); ocupado = false }
     }
-    Secao("Gestos de cabeça") {
-        ChaveLocal("Usar sim e não", "Liga o sensor de movimento, que gasta um pouco mais de bateria", { it.gestosCabeca }) { copy(gestosCabeca = it) }
-        EscolhaAcao("Ao dizer sim", { it.gestoSim }) { copy(gestoSim = it) }
-        EscolhaAcao("Ao dizer não", { it.gestoNao }) { copy(gestoNao = it) }
+    Secao(tr("Gestos de cabeça")) {
+        ChaveLocal(tr("Usar sim e não"), tr("Liga o sensor de movimento, que gasta um pouco mais de bateria"), { it.gestosCabeca }) { copy(gestosCabeca = it) }
+        EscolhaAcao(tr("Ao dizer sim"), { it.gestoSim }) { copy(gestoSim = it) }
+        EscolhaAcao(tr("Ao dizer não"), { it.gestoNao }) { copy(gestoNao = it) }
         Text(texto, Modifier.padding(top = 12.dp), LocalCores.current.apagado)
         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), Arrangement.spacedBy(10.dp)) {
-            Botao("Testar gestos", ativo = ligado && !ocupado) {
+            Botao(tr("Testar gestos"), ativo = ligado && !ocupado) {
                 roteiro {
-                    texto = "Faça sim ou não com a cabeça…"
+                    texto = tr("Faça sim ou não com a cabeça…")
                     val g = withTimeoutOrNull(10_000) { fone.avisos.filterIsInstance<Aviso.Cabeca>().first().gesto }
                     texto = when (g) {
-                        Gesto.Sim -> "Reconheci um sim"
-                        Gesto.Nao -> "Reconheci um não"
-                        null -> "Nenhum gesto reconhecido. Tente mais amplo."
+                        Gesto.Sim -> tr("Reconheci um sim")
+                        Gesto.Nao -> tr("Reconheci um não")
+                        null -> tr("Nenhum gesto reconhecido. Tente mais amplo.")
                     }
                 }
             }
-            Botao("Ensinar", ativo = ligado && !ocupado) { roteiro { ensina(fone) { texto = it } } }
+            Botao(tr("Ensinar"), ativo = ligado && !ocupado) { roteiro { ensina(fone) { texto = it } } }
         }
         if (config.eixoSim != null) {
-            Linha("Usando os movimentos que você ensinou") {
-                TextButton({ fone.preferencias.muda { copy(eixoSim = null, eixoNao = null) } }) { Text("Esquecer", color = LocalCores.current.cor) }
+            Linha(tr("Usando os movimentos que você ensinou")) {
+                TextButton({ fone.preferencias.muda { copy(eixoSim = null, eixoNao = null) } }) { Text(tr("Esquecer"), color = LocalCores.current.cor) }
             }
         }
     }
@@ -71,16 +72,16 @@ fun Cabeca() {
 
 private suspend fun ensina(fone: Fone, diz: (String) -> Unit) {
     suspend fun mede(nome: String): Eixo? {
-        diz("Prepare-se para dizer $nome…")
+        diz(tr("Prepare-se para dizer {0}…", nome))
         delay(1500)
-        diz("Diga $nome com a cabeça, sem parar")
+        diz(tr("Diga {0} com a cabeça, sem parar", nome))
         return fone.aprendeMovimento()
     }
-    val sim = mede("sim") ?: return diz("Não entendi o sim. Tente de novo, mais amplo.")
-    val nao = mede("não") ?: return diz("Não entendi o não. Tente de novo, mais amplo.")
-    if (abs(sim escalar nao) > .7) return diz("Os dois movimentos ficaram parecidos. Tente de novo.")
+    val sim = mede(tr("sim")) ?: return diz(tr("Não entendi o sim. Tente de novo, mais amplo."))
+    val nao = mede(tr("não")) ?: return diz(tr("Não entendi o não. Tente de novo, mais amplo."))
+    if (abs(sim escalar nao) > .7) return diz(tr("Os dois movimentos ficaram parecidos. Tente de novo."))
     fone.preferencias.muda { copy(eixoSim = sim.lista, eixoNao = nao.lista) }
-    diz("Pronto, aprendi seus movimentos.")
+    diz(tr("Pronto, aprendi seus movimentos."))
 }
 
 private val Eixo.lista get() = listOf(x, y, z)

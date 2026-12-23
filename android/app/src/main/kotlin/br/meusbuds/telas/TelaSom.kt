@@ -17,47 +17,48 @@ import br.meusbuds.pecas.bandasDe
 import br.meusbuds.visual.EQ
 import br.meusbuds.visual.MODOS
 import br.meusbuds.visual.TEMPOS
+import br.meusbuds.visual.tr
 
 @Composable
 fun TelaSom() {
     val fone = LocalFone.current
     val e = estadoDoFone()
     val a = e.ajustes
-    Secao("Equalizador") {
+    Secao(tr("Equalizador")) {
         Fileira(Modifier.padding(top = 4.dp)) {
             EQ.forEach { (v, t) -> Ficha(t, a.eq == v, ativo = e.sincronizado) { fone.ajusta(Campos.eq, v) } }
         }
         Equalizador(bandasDe(a), Modifier.padding(top = 8.dp), e.sincronizado) { fone.ajusta(Campos.eqBandas, it) }
-        Nivel(Campos.balanco, "Balanço", 0..32, doMeio = true) {
-            if (it == 16) "Centro" else if (it < 16) "Esquerda ${16 - it}" else "Direita ${it - 16}"
+        Nivel(Campos.balanco, tr("Balanço"), 0..32, doMeio = true) {
+            if (it == 16) tr("Centro") else if (it < 16) "Esquerda ${16 - it}" else "Direita ${it - 16}"
         }
-        Chave(Campos.eqAdaptativo, "Equalizador adaptativo", "Corrige o som conforme o encaixe no seu ouvido")
+        Chave(Campos.eqAdaptativo, tr("Equalizador adaptativo"), tr("Corrige o som conforme o encaixe no seu ouvido"))
     }
-    Secao("Ruído") {
+    Secao(tr("Ruído")) {
         Segmento(MODOS, a.modo.takeIf { e.sincronizado }, ativo = e.sincronizado) { fone.ajusta(Campos.modo, it) }
-        Nivel(Campos.nivelAnc, "Intensidade do ANC")
+        Nivel(Campos.nivelAnc, tr("Intensidade do ANC"))
         a.nivelAdaptativo?.let { nivel ->
-            Nivel("Resposta adaptativa", nivel, ativo = e.sincronizado) { fone.ajusta(Campos.nivelAdaptativo, it) }
+            Nivel(tr("Resposta adaptativa"), nivel, ativo = e.sincronizado) { fone.ajusta(Campos.nivelAdaptativo, it) }
         }
-        Chave(Campos.volumeAdaptativo, "Volume adaptativo", "Ajusta o volume ao barulho em volta")
-        Chave(Campos.conversa, "Detectar minha voz", "Abre o som ambiente quando você fala")
+        Chave(Campos.volumeAdaptativo, tr("Volume adaptativo"), tr("Ajusta o volume ao barulho em volta"))
+        Chave(Campos.conversa, tr("Detectar minha voz"), tr("Abre o som ambiente quando você fala"))
         Quando(a.conversa) {
-            Text("Voltar depois de", Modifier.padding(vertical = 8.dp))
+            Text(tr("Voltar depois de"), Modifier.padding(vertical = 8.dp))
             Segmento(TEMPOS, a.conversaTempo, ativo = e.sincronizado) { fone.ajusta(Campos.conversaTempo, it) }
         }
-        Chave(Campos.sirene, "Detectar sirenes", "Deixa passar alarmes e sirenes")
-        Chave(Campos.sonsAltos, "Reduzir sons altos", "Protege de barulhos repentinos")
-        Chave(Campos.umFone, "Controlar ruído com um fone só")
+        Chave(Campos.sirene, tr("Detectar sirenes"), tr("Deixa passar alarmes e sirenes"))
+        Chave(Campos.sonsAltos, tr("Reduzir sons altos"), tr("Protege de barulhos repentinos"))
+        Chave(Campos.umFone, tr("Controlar ruído com um fone só"))
     }
-    Secao("Som ambiente") {
-        Nivel(Campos.volumeAmbiente, "Volume do ambiente")
-        Chave(Campos.ambExtra, "Volume extra", "Amplifica além do normal")
-        Chave(Campos.ambLigado, "Personalizar", "Ajusta cada lado em separado")
+    Secao(tr("Som ambiente")) {
+        Nivel(Campos.volumeAmbiente, tr("Volume do ambiente"))
+        Chave(Campos.ambExtra, tr("Volume extra"), tr("Amplifica além do normal"))
+        Chave(Campos.ambLigado, tr("Personalizar"), tr("Ajusta cada lado em separado"))
         Quando(a.ambLigado) {
-            Nivel(Campos.ambE, "Lado esquerdo")
-            Nivel(Campos.ambD, "Lado direito")
-            Chave(Campos.ambVoz, "Realçar conversas", "Destaca vozes à sua frente")
-            Quando(a.ambVoz) { Nivel(Campos.ambReducao, "Reduzir ruído de fundo", 0..14) { "$it" } }
+            Nivel(Campos.ambE, tr("Lado esquerdo"))
+            Nivel(Campos.ambD, tr("Lado direito"))
+            Chave(Campos.ambVoz, tr("Realçar conversas"), tr("Destaca vozes à sua frente"))
+            Quando(a.ambVoz) { Nivel(Campos.ambReducao, tr("Reduzir ruído de fundo"), 0..14) { "$it" } }
         }
     }
     OuvirMicrofone()

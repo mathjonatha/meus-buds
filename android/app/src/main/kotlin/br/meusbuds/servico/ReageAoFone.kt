@@ -10,6 +10,7 @@ import br.meusbuds.fone.tecla
 import br.meusbuds.nucleo.Gesto
 import br.meusbuds.popup.Cartao
 import br.meusbuds.popup.JanelaCartao
+import br.meusbuds.visual.tr
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -24,7 +25,7 @@ class ReageAoFone(private val ctx: Context, private val fone: Fone, private val 
         when (a) {
             Aviso.Conectou -> if (c.cartaoAoConectar && !JanelaPrincipal.naTela) JanelaCartao.mostra(ctx, Cartao.Conectado)
             Aviso.BateriaBaixa -> if (!JanelaCartao.mostra(ctx, Cartao.Bateria)) {
-                notificacao.mostra(3, "Bateria do fone acabando", "Coloque os fones no estojo quando puder.")
+                notificacao.mostra(3, tr("Bateria do fone acabando"), tr("Coloque os fones no estojo quando puder."))
             }
             Aviso.FonesTirados -> if (c.tirarPausa && audio.isMusicActive) {
                 pausei = true

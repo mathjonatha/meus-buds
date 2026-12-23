@@ -57,14 +57,18 @@ import br.meusbuds.visual.Largura
 import br.meusbuds.visual.LocalCores
 import br.meusbuds.visual.LocalLargura
 import br.meusbuds.visual.Ritmo
+import br.meusbuds.visual.marca
+import br.meusbuds.visual.tr
 import kotlinx.coroutines.flow.collectLatest
 
-enum class Aba(val nome: String, @param:DrawableRes val icone: Int) {
-    Inicio("Início", R.drawable.ic_fone),
-    Som("Som", R.drawable.ic_som),
-    Toques("Toques", R.drawable.ic_toque),
-    Aparelhos("Aparelhos", R.drawable.ic_troca),
-    Ajustes("Ajustes", R.drawable.ic_ajustes),
+enum class Aba(private val frase: String, @param:DrawableRes val icone: Int) {
+    Inicio(marca("Início"), R.drawable.ic_fone),
+    Som(marca("Som"), R.drawable.ic_som),
+    Toques(marca("Toques"), R.drawable.ic_toque),
+    Aparelhos(marca("Aparelhos"), R.drawable.ic_troca),
+    Ajustes(marca("Ajustes"), R.drawable.ic_ajustes);
+
+    val nome get() = tr(frase)
 }
 
 @Composable
@@ -162,9 +166,9 @@ private fun Recados(fone: Fone, recados: SnackbarHostState, ctx: Context) = Laun
     fone.avisos.collectLatest {
         when (it) {
             is Aviso.Erro -> recados.showSnackbar(it.texto)
-            is Aviso.Aceito -> if (it.campo == "desfazer") recados.showSnackbar("O fone voltou ao que era")
+            is Aviso.Aceito -> if (it.campo == "desfazer") recados.showSnackbar(tr("O fone voltou ao que era"))
             Aviso.PrecisaDoSistema -> {
-                val r = recados.showSnackbar("O Android não deixou conectar daqui.", "Abrir Bluetooth")
+                val r = recados.showSnackbar(tr("O Android não deixou conectar daqui."), tr("Abrir Bluetooth"))
                 if (r == SnackbarResult.ActionPerformed) ctx.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
             }
             else -> Unit

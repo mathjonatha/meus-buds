@@ -1,3 +1,4 @@
+use b4_idioma::{com, tr};
 use crate::config::Config;
 use b4_protocolo::Ajustes;
 use b4_windows::letreiro::{self, Cores, Letreiro};
@@ -26,12 +27,12 @@ pub fn cores(c: &Config) -> Cores {
 }
 
 pub fn textos(a: &Ajustes) -> (&'static str, String) {
-    let de_cinco = |nome: &str, n: u8| format!("{nome} {} de 5", n + 1);
+    let de_cinco = |nome: &str, n: u8| com(nome, &[&(n + 1)]);
     match a.modo {
-        1 => ("ANC", de_cinco("Intensidade", a.nivel_anc)),
-        2 => ("Som ambiente", de_cinco("Volume", a.volume_ambiente)),
-        3 => ("Adaptativo", a.nivel_adaptativo.map_or(String::new(), |n| de_cinco("Resposta", n))),
-        _ => ("Desligado", "Sem controle de ruído".into()),
+        1 => ("ANC", de_cinco(tr("Intensidade {0} de 5"), a.nivel_anc)),
+        2 => (tr("Som ambiente"), de_cinco(tr("Volume {0} de 5"), a.volume_ambiente)),
+        3 => (tr("Adaptativo"), a.nivel_adaptativo.map_or(String::new(), |n| de_cinco(tr("Resposta {0} de 5"), n))),
+        _ => (tr("Desligado"), tr("Sem controle de ruído").into()),
     }
 }
 

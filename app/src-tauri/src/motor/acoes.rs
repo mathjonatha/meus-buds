@@ -1,3 +1,4 @@
+use b4_idioma::tr;
 use super::Motor;
 use b4_protocolo::{Comando, Consulta};
 use b4_windows::{audio, bluetooth, midia::Tecla, sistema};
@@ -81,12 +82,12 @@ impl Motor {
             "bloquear" => drop(sistema::bloqueia_tela()),
             "abrir" => {
                 if !sistema::abre(arg) {
-                    self.erro("abrir", "Não consegui abrir o programa escolhido.");
+                    self.erro("abrir", tr("Não consegui abrir o programa escolhido."));
                 }
             }
             "teclas" => {
                 if !sistema::envia_combinacao(arg) {
-                    self.erro("teclas", "Não reconheço essa combinação de teclas.");
+                    self.erro("teclas", tr("Não reconheço essa combinação de teclas."));
                 }
             }
             _ => self.erro("acao", &format!("ação desconhecida: {nome}")),

@@ -1,22 +1,23 @@
+use b4_idioma::{com, tr};
 use crate::motor::{Cartao, Pedido};
 use crate::{diario, pede, ID};
 use b4_windows::sistema::{mostra_aviso, Aviso};
 use tauri::AppHandle;
 
 fn nivel(v: Option<u8>) -> String {
-    v.map_or("sem leitura".into(), |n| format!("{n}%"))
+    v.map_or(tr("sem leitura").into(), |n| format!("{n}%"))
 }
 
 pub fn mostra(app: &AppHandle, c: &Cartao) {
-    let conectar: &[_] = &[("conectar", "Conectar"), ("agora_nao", "Agora não")];
-    let baterias = |e, d, c| format!("Esquerdo {}, direito {}, estojo {}", nivel(e), nivel(d), nivel(c));
+    let conectar: &[_] = &[("conectar", tr("Conectar")), ("agora_nao", tr("Agora não"))];
+    let baterias = |e, d, c| com(tr("Esquerdo {0}, direito {1}, estojo {2}"), &[&nivel(e), &nivel(d), &nivel(c)]);
     let (titulo, texto, marca, botoes) = match *c {
-        Cartao::Perto { em_uso: false, .. } => ("Seus Buds4 Pro estão por perto", "Quer conectar a este computador?".into(), "perto", conectar),
-        Cartao::Perto { .. } => ("Seus Buds4 Pro estão por perto", "Estão em uso em outro aparelho. Quer trazer para cá?".into(), "perto", conectar),
-        Cartao::Conectado { e, d, estojo } => ("Buds4 Pro conectado", baterias(e, d, estojo), "conexao", &[][..]),
-        Cartao::Bateria { e, d, estojo } => ("Bateria do fone acabando", baterias(e, d, estojo), "bateria", &[][..]),
-        Cartao::NaoRespondeu => ("Os fones não responderam", "Abra o estojo perto do computador e tente de novo.".into(), "conexao", &[("conectar", "Tentar de novo")][..]),
-        Cartao::Postura => ("Hora de endireitar o pescoço", "Sua cabeça está inclinada há alguns minutos.".into(), "postura", &[("centralizar", "Estou reto agora")][..]),
+        Cartao::Perto { em_uso: false, .. } => (tr("Seus Buds4 Pro estão por perto"), tr("Quer conectar a este computador?").into(), "perto", conectar),
+        Cartao::Perto { .. } => (tr("Seus Buds4 Pro estão por perto"), tr("Estão em uso em outro aparelho. Quer trazer para cá?").into(), "perto", conectar),
+        Cartao::Conectado { e, d, estojo } => (tr("Buds4 Pro conectado"), baterias(e, d, estojo), "conexao", &[][..]),
+        Cartao::Bateria { e, d, estojo } => (tr("Bateria do fone acabando"), baterias(e, d, estojo), "bateria", &[][..]),
+        Cartao::NaoRespondeu => (tr("Os fones não responderam"), tr("Abra o estojo perto do computador e tente de novo.").into(), "conexao", &[("conectar", tr("Tentar de novo"))][..]),
+        Cartao::Postura => (tr("Hora de endireitar o pescoço"), tr("Sua cabeça está inclinada há alguns minutos.").into(), "postura", &[("centralizar", tr("Estou reto agora"))][..]),
     };
     let h = app.clone();
     let a = Aviso { titulo, texto: &texto, marca, botoes, silencioso: matches!(c, Cartao::Conectado { .. }) };

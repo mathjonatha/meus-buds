@@ -22,6 +22,7 @@ import br.meusbuds.visual.MODOS
 import br.meusbuds.visual.coresDe
 import br.meusbuds.visual.nome
 import br.meusbuds.visual.porcento
+import br.meusbuds.visual.tr
 import br.meusbuds.widget.DesenhoDaCarga
 
 class QuadroDaNotificacao(private val ctx: Context) {
@@ -33,13 +34,13 @@ class QuadroDaNotificacao(private val ctx: Context) {
     }
 
     fun titulo(s: Situacao, e: Estado) = when {
-        s != Situacao.Conectado -> "Buds4 Pro por perto"
-        e.multiponto?.aqui == false -> "Som no outro aparelho"
-        else -> "Som neste $APARELHO"
+        s != Situacao.Conectado -> tr("Buds4 Pro por perto")
+        e.multiponto?.aqui == false -> tr("Som no outro aparelho")
+        else -> tr("Som neste {0}", APARELHO)
     }
 
-    fun resumo(s: Situacao, e: Estado) = if (s != Situacao.Conectado) "Toque para conectar" else
-        "${if (e.ajustes.modo == 0) "Sem ANC" else MODOS.nome(e.ajustes.modo)}  E ${porcento(e.esquerdo.bateria)}  D ${porcento(e.direito.bateria)}"
+    fun resumo(s: Situacao, e: Estado) = if (s != Situacao.Conectado) tr("Toque para conectar") else
+        "${if (e.ajustes.modo == 0) tr("Sem ANC") else MODOS.nome(e.ajustes.modo)}  ${tr("E {0}  D {1}", porcento(e.esquerdo.bateria), porcento(e.direito.bateria))}"
 
     fun pequeno(s: Situacao, e: Estado) = quadro(R.layout.notificacao_pequena, s, e).apply {
         setTextViewText(R.id.resumo, resumo(s, e))
@@ -49,9 +50,9 @@ class QuadroDaNotificacao(private val ctx: Context) {
     fun grande(s: Situacao, e: Estado) = quadro(R.layout.notificacao_grande, s, e).apply {
         val c = cores()
         val ligado = s == Situacao.Conectado
-        carga(R.id.carga_e, R.id.numero_e, R.id.nome_e, e.esquerdo, c)
-        carga(R.id.carga_c, R.id.numero_c, R.id.nome_c, e.estojo, c)
-        carga(R.id.carga_d, R.id.numero_d, R.id.nome_d, e.direito, c)
+        carga(R.id.carga_e, R.id.numero_e, R.id.nome_e, tr("Esquerdo"), e.esquerdo, c)
+        carga(R.id.carga_c, R.id.numero_c, R.id.nome_c, tr("Estojo"), e.estojo, c)
+        carga(R.id.carga_d, R.id.numero_d, R.id.nome_d, tr("Direito"), e.direito, c)
         ONDAS.forEachIndexed { m, id ->
             mostra(id, if (ligado) m == e.ajustes.modo else m == 0)
             setColorStateList(id, "setIndeterminateTintList", ColorStateList.valueOf((if (m == 0 || !ligado) c.apagado else c.cor).toArgb()))
@@ -60,6 +61,7 @@ class QuadroDaNotificacao(private val ctx: Context) {
         fundo(R.id.modos, c.toque)
         MODOS_ID.forEachIndexed { m, id ->
             val aceso = m == e.ajustes.modo
+            setTextViewText(id, MODOS.nome(m))
             fundo(id, if (aceso) c.cor else c.toque)
             setTextColor(id, (if (aceso) c.sobreCor else c.tinta).toArgb())
             setOnClickPendingIntent(id, ServicoFone.pede(ctx, ACOES[m]))
@@ -67,7 +69,7 @@ class QuadroDaNotificacao(private val ctx: Context) {
         mostra(R.id.trazer, !ligado || e.multiponto?.aqui == false)
         fundo(R.id.trazer, c.cor)
         setTextColor(R.id.trazer, c.sobreCor.toArgb())
-        setTextViewText(R.id.trazer, if (ligado) "Trazer para cá" else "Conectar")
+        setTextViewText(R.id.trazer, if (ligado) tr("Trazer para cá") else tr("Conectar"))
         setOnClickPendingIntent(R.id.trazer, ServicoFone.pede(ctx, Acao.Trazer))
     }
 
@@ -86,11 +88,12 @@ class QuadroDaNotificacao(private val ctx: Context) {
         )
     }
 
-    private fun RemoteViews.carga(imagem: Int, numero: Int, nome: Int, l: Lado, c: Cores) {
+    private fun RemoteViews.carga(imagem: Int, numero: Int, nome: Int, texto: String, l: Lado, c: Cores) {
         val baixa = l.bateria?.let { it <= config.alertaBateria && !l.carregando } == true
         setImageViewBitmap(imagem, DesenhoDaCarga.faz(l.bateria, baixa, c, ctx.resources.displayMetrics.density))
         setTextViewText(numero, porcento(l.bateria))
         setTextColor(numero, (if (baixa) c.alerta else c.tinta).toArgb())
+        setTextViewText(nome, texto)
         setTextColor(nome, c.apagado.toArgb())
     }
 

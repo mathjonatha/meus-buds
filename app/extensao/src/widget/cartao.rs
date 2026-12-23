@@ -1,7 +1,8 @@
+use b4_idioma::{marca, tr};
 use crate::estado::Estado;
 use serde_json::{json, Value};
 
-const MODOS: [(u8, &str); 4] = [(0, "Desligado"), (1, "ANC"), (2, "Ambiente"), (3, "Adaptativo")];
+const MODOS: [(u8, &str); 4] = [(0, marca("Desligado")), (1, "ANC"), (2, marca("Ambiente")), (3, marca("Adaptativo"))];
 const NAO_PEQUENO: &str = "${$host.widgetSize != \"small\"}";
 const GRANDE: &str = "${$host.widgetSize == \"large\"}";
 
@@ -45,33 +46,33 @@ fn folha(corpo: Vec<Value>) -> String {
 
 pub fn monta(e: &Estado) -> String {
     if !e.widget {
-        return folha(vec![texto("Cartão desligado", "Medium", false), texto("Ligue em Ajustes, no Meus Buds", "Small", true)]);
+        return folha(vec![texto(tr("Cartão desligado"), "Medium", false), texto(tr("Ligue em Ajustes, no Meus Buds"), "Small", true)]);
     }
     if !e.conectado {
         return folha(vec![
-            texto("Fones desconectados", "Medium", false),
-            texto("Tire-os do estojo perto do computador", "Small", true),
-            colunas(vec![botao("Conectar", "conectar", true), botao("Abrir app", "janela", false)], None),
+            texto(tr("Fones desconectados"), "Medium", false),
+            texto(tr("Tire-os do estojo perto do computador"), "Small", true),
+            colunas(vec![botao(tr("Conectar"), "conectar", true), botao(tr("Abrir app"), "janela", false)], None),
         ]);
     }
-    let onde = if e.aqui { "Som neste computador" } else { "Som em outro aparelho" };
+    let onde = if e.aqui { tr("Som neste computador") } else { tr("Som em outro aparelho") };
     let mut detalhe = texto(&format!("{}. {}", e.nome_do_modo(), e.nivel), "Small", true);
     detalhe["spacing"] = json!("Medium");
     let mut corpo = vec![
-        colunas(vec![bateria("Esquerdo", e.bateria_e), bateria("Estojo", e.bateria_estojo), bateria("Direito", e.bateria_d)], None),
+        colunas(vec![bateria(tr("Esquerdo"), e.bateria_e), bateria(tr("Estojo"), e.bateria_estojo), bateria(tr("Direito"), e.bateria_d)], None),
         detalhe,
-        colunas(MODOS[..2].iter().map(|(m, n)| botao(n, &format!("modo:{m}"), *m == e.modo)).collect(), Some(NAO_PEQUENO)),
-        colunas(MODOS[2..].iter().map(|(m, n)| botao(n, &format!("modo:{m}"), *m == e.modo)).collect(), Some(NAO_PEQUENO)),
+        colunas(MODOS[..2].iter().map(|(m, n)| botao(tr(n), &format!("modo:{m}"), *m == e.modo)).collect(), Some(NAO_PEQUENO)),
+        colunas(MODOS[2..].iter().map(|(m, n)| botao(tr(n), &format!("modo:{m}"), *m == e.modo)).collect(), Some(NAO_PEQUENO)),
     ];
     let mut som = texto(e.tocando.as_deref().unwrap_or(onde), "Default", false);
     (som["$when"], som["spacing"]) = (json!(GRANDE), json!("Large"));
     corpo.push(som);
     corpo.push(colunas(
-        vec![botao("Anterior", "anterior", false), botao("Tocar ou pausar", "tocar", false), botao("Próxima", "proxima", false)],
+        vec![botao(tr("Anterior"), "anterior", false), botao(tr("Tocar ou pausar"), "tocar", false), botao(tr("Próxima"), "proxima", false)],
         Some(GRANDE),
     ));
-    let fim = if e.aqui { ("Silenciar microfone", "microfone") } else { ("Trazer para cá", "trazer") };
-    corpo.push(colunas(vec![botao(fim.0, fim.1, false), botao("Abrir app", "janela", false)], Some(GRANDE)));
+    let fim = if e.aqui { (tr("Silenciar microfone"), "microfone") } else { (tr("Trazer para cá"), "trazer") };
+    corpo.push(colunas(vec![botao(fim.0, fim.1, false), botao(tr("Abrir app"), "janela", false)], Some(GRANDE)));
     folha(corpo)
 }
 

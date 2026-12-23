@@ -49,6 +49,7 @@ import br.meusbuds.servico.ServicoFone
 import br.meusbuds.visual.Cores
 import br.meusbuds.visual.coresDe
 import br.meusbuds.visual.porcento
+import br.meusbuds.visual.tr
 
 class WidgetFone : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
@@ -81,16 +82,16 @@ private fun Conteudo(ctx: Context, fone: Fone, c: Cores, limite: Int) {
         Alignment.CenterVertically,
     ) {
         Row(GlanceModifier.fillMaxWidth()) {
-            Nivel(ctx, "Esquerdo", e.esquerdo, c, limite)
-            Nivel(ctx, "Estojo", e.estojo, c, limite)
-            Nivel(ctx, "Direito", e.direito, c, limite)
+            Nivel(ctx, tr("Esquerdo"), e.esquerdo, c, limite)
+            Nivel(ctx, tr("Estojo"), e.estojo, c, limite)
+            Nivel(ctx, tr("Direito"), e.direito, c, limite)
         }
         Spacer(GlanceModifier.height(12.dp))
         Row(GlanceModifier.fillMaxWidth()) {
-            if (!ligado) return@Row Modo(ctx, "Trazer para cá", Acao.Trazer, true, c)
+            if (!ligado) return@Row Modo(ctx, tr("Trazer para cá"), Acao.Trazer, true, c)
             Modo(ctx, "ANC", Acao.Anc, e.ajustes.modo == 1, c)
             Spacer(GlanceModifier.width(8.dp))
-            Modo(ctx, "Ambiente", Acao.Ambiente, e.ajustes.modo == 2, c)
+            Modo(ctx, tr("Ambiente"), Acao.Ambiente, e.ajustes.modo == 2, c)
         }
     }
 }
@@ -105,7 +106,7 @@ private fun RowScope.Nivel(ctx: Context, nome: String, l: Lado, c: Cores, limite
     Spacer(GlanceModifier.width(8.dp))
     Column {
         Text(porcento(l.bateria), style = letra(if (baixa) c.alerta else c.tinta, 20))
-        Text(if (l.carregando) "Carregando" else nome, style = letra(c.apagado, 12), maxLines = 1)
+        Text(if (l.carregando) tr("Carregando") else nome, style = letra(c.apagado, 12), maxLines = 1)
     }
 }
 

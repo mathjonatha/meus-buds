@@ -1,10 +1,11 @@
 import { chama, escuta } from '../../../nucleo/ponte.js';
+import { REGIAO, tr } from '../../../nucleo/idioma.js';
 
 const BURACO = 45 * 60;
 class Grafico extends HTMLElement {
   async connectedCallback() {
     if (this.svg) return this.desenha();
-    this.innerHTML = '<svg role="img"></svg><div class="legenda"><span><i class="le"></i>Esquerdo</span><span><i></i>Direito</span><span><i class="lc"></i>Estojo</span></div>';
+    this.innerHTML = `<svg role="img"></svg><div class="legenda"><span><i class="le"></i>${tr('Esquerdo')}</span><span><i></i>${tr('Direito')}</span><span><i class="lc"></i>${tr('Estojo')}</span></div>`;
     this.svg = this.querySelector('svg');
     new ResizeObserver(() => this.desenha()).observe(this.svg);
     escuta('historico', l => { this.lista = l; this.desenha(); });
@@ -26,12 +27,12 @@ class Grafico extends HTMLElement {
       }
       return `<path class="${k}" d="${d}"/>`;
     };
-    const rotulo = d => fim - ini > 172800 ? d.toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric' }) : d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    const rotulo = d => fim - ini > 172800 ? d.toLocaleDateString(REGIAO, { weekday: 'short', day: 'numeric' }) : d.toLocaleTimeString(REGIAO, { hour: '2-digit', minute: '2-digit' });
     const horas = [0, .25, .5, .75].map(f => { const t = ini + (fim - ini) * f; return `<text x="${x(t)}" y="${h - 4}">${rotulo(new Date(t * 1000))}</text>`; }).join('');
     this.svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
     const u = l.at(-1);
-    this.svg.setAttribute('aria-label', u ? `Última leitura: esquerdo ${u.e ?? 'sem dado'}, direito ${u.d ?? 'sem dado'}, estojo ${u.c ?? 'sem dado'}` : 'Sem leituras');
-    this.svg.innerHTML = [0, 50, 100].map(n => `<line x1="${L}" x2="${w}" y1="${y(n)}" y2="${y(n)}"/><text x="0" y="${y(n) + 4}">${n}%</text>`).join('') + horas + linha('c') + linha('d') + linha('e') + (l.length < 2 ? `<text x="${w / 2}" y="${h / 2}" text-anchor="middle">O histórico aparece conforme você usa o fone</text>` : '');
+    this.svg.setAttribute('aria-label', u ? tr('Última leitura: esquerdo {0}, direito {1}, estojo {2}', ...[u.e, u.d, u.c].map(n => n ?? '–')) : tr('Sem leituras'));
+    this.svg.innerHTML = [0, 50, 100].map(n => `<line x1="${L}" x2="${w}" y1="${y(n)}" y2="${y(n)}"/><text x="0" y="${y(n) + 4}">${n}%</text>`).join('') + horas + linha('c') + linha('d') + linha('e') + (l.length < 2 ? `<text x="${w / 2}" y="${h / 2}" text-anchor="middle">${tr('O histórico aparece conforme você usa o fone')}</text>` : '');
   }
 }
 customElements.define('b4-grafico', Grafico);

@@ -1,4 +1,5 @@
 import { config } from './config.js';
+import { tr } from '../nucleo/idioma.js';
 
 const DO_FONE = /buds/i;
 const aparelhos = async tipo => (await navigator.mediaDevices?.enumerateDevices() ?? []).filter(d => d.kind === tipo);
@@ -21,11 +22,11 @@ export class Ouvir {
       if (DO_FONE.test(this.fonte.getAudioTracks()[0].label)) {
         const outro = (await microfones())[0];
         this.solta();
-        if (!outro) throw new Error('O único microfone encontrado é o do próprio fone, e ele piora o som.');
+        if (!outro) throw new Error(tr('O único microfone encontrado é o do próprio fone, e ele piora o som.'));
         this.fonte = await navigator.mediaDevices.getUserMedia(pedido(outro.id));
       }
       const saida = (await aparelhos('audiooutput')).find(d => DO_FONE.test(d.label) && !/hands|headset/i.test(d.label));
-      if (!saida) { this.solta(); throw new Error('Escolha os fones como saída de som do sistema antes de ouvir pelo microfone.'); }
+      if (!saida) { this.solta(); throw new Error(tr('Escolha os fones como saída de som do sistema antes de ouvir pelo microfone.')); }
       this.audio = new AudioContext({ latencyHint: 'interactive' });
       await this.audio.setSinkId?.(saida.deviceId);
       this.ganho = this.audio.createGain(); this.volume();
@@ -33,7 +34,7 @@ export class Ouvir {
       this.fonte.getAudioTracks()[0].onended = () => { this.desliga(); this.parou(); };
     } catch (e) {
       this.desliga();
-      throw new Error(e.name === 'NotAllowedError' ? 'Permita o microfone para este site.' : e.name === 'NotFoundError' || e.name === 'OverconstrainedError' ? 'O microfone escolhido não foi encontrado.' : e.message);
+      throw new Error(e.name === 'NotAllowedError' ? tr('Permita o microfone para este site.') : e.name === 'NotFoundError' || e.name === 'OverconstrainedError' ? tr('O microfone escolhido não foi encontrado.') : e.message);
     } finally { this.abrindo = false; }
   }
   solta() { this.fonte?.getTracks().forEach(t => t.stop()); this.fonte = null; }

@@ -11,7 +11,7 @@ pub struct Confirmacao(());
 
 impl Confirmacao {
     pub fn digitada(texto: &str) -> Option<Self> {
-        (texto.trim().to_uppercase() == "RESTAURAR").then_some(Self(()))
+        ["RESTAURAR", "RESET"].contains(&texto.trim().to_uppercase().as_str()).then_some(Self(()))
     }
 }
 

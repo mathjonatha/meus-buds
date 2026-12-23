@@ -14,6 +14,7 @@ import br.meusbuds.servico.Perto
 import br.meusbuds.servico.ServicoFone
 import br.meusbuds.telas.Casa
 import br.meusbuds.visual.Estilo
+import br.meusbuds.visual.Idioma
 
 class JanelaPrincipal : ComponentActivity() {
     private val pede = registerForActivityResult(RequestMultiplePermissions()) { comeca() }
@@ -21,6 +22,7 @@ class JanelaPrincipal : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        Idioma.le(this)
         setContent { Estilo { Casa() } }
         val avisos = if (Build.VERSION.SDK_INT >= 33) arrayOf(POST_NOTIFICATIONS) else emptyArray()
         if (savedInstanceState == null) pede.launch(arrayOf(BLUETOOTH_CONNECT, BLUETOOTH_SCAN) + avisos) else comeca()

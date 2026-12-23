@@ -1,7 +1,8 @@
 import { config } from './config.js';
+import { tr } from '../nucleo/idioma.js';
 
-const pct = n => n == null ? 'sem dado' : n + '%';
-const MODOS = [['modo:1', 'ANC'], ['modo:2', 'Ambiente']];
+const pct = n => n == null ? tr('sem dado') : n + '%';
+const MODOS = [['modo:1', 'ANC'], ['modo:2', tr('Ambiente')]];
 
 export const situacaoDosAvisos = () => !('Notification' in window) ? 'sem_suporte' : Notification.permission;
 export async function permite() {
@@ -14,9 +15,9 @@ async function notifica(titulo, corpo, extra = {}) {
   const sw = await navigator.serviceWorker?.getRegistration();
   if (sw) await sw.showNotification(titulo, opcoes); else new Notification(titulo, { ...opcoes, actions: undefined });
 }
-export const conectado = f => config.cartao_ao_conectar && notifica('Buds4 Pro conectado', `Esquerdo ${pct(f.bateria_e)}, direito ${pct(f.bateria_d)}, estojo ${pct(f.bateria_estojo)}`, { silent: true, actions: MODOS.map(([action, title]) => ({ action, title })) });
-export const bateriaBaixa = f => notifica('Bateria acabando', `Esquerdo ${pct(f.bateria_e)}, direito ${pct(f.bateria_d)}. Coloque os fones no estojo quando puder.`);
-export const postura = () => notifica('Hora de endireitar o pescoço', 'Sua cabeça está inclinada há alguns minutos.', { tag: 'postura' });
+export const conectado = f => config.cartao_ao_conectar && notifica(tr('Buds4 Pro conectado'), tr('Esquerdo {0}, direito {1}, estojo {2}', pct(f.bateria_e), pct(f.bateria_d), pct(f.bateria_estojo)), { silent: true, actions: MODOS.map(([action, title]) => ({ action, title })) });
+export const bateriaBaixa = f => notifica(tr('Bateria acabando'), tr('Esquerdo {0}, direito {1}. Coloque os fones no estojo quando puder.', pct(f.bateria_e), pct(f.bateria_d)));
+export const postura = () => notifica(tr('Hora de endireitar o pescoço'), tr('Sua cabeça está inclinada há alguns minutos.'), { tag: 'postura' });
 
 let antes;
 export function icone(f) {

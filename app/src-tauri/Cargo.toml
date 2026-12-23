@@ -12,6 +12,7 @@ path = "src/main.rs"
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
+b4-idioma = { path = "../nucleo/idioma" }
 b4-protocolo = { path = "../nucleo/protocolo" }
 b4-windows = { path = "../nucleo/windows" }
 serde.workspace = true

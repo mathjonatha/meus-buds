@@ -16,15 +16,20 @@ import br.meusbuds.fone.Situacao
 import br.meusbuds.nucleo.Estado
 import br.meusbuds.visual.APARELHO
 import br.meusbuds.visual.coresDe
+import br.meusbuds.visual.tr
 
 class Notificacao(private val ctx: Context) {
     private val central = ctx.getSystemService(NotificationManager::class.java)
 
     init {
+        preparaCanais()
+    }
+
+    fun preparaCanais() {
         central.createNotificationChannels(
             listOf(
-                NotificationChannel(FONE, "Fone conectado", NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) },
-                NotificationChannel(AVISOS, "Avisos do fone", NotificationManager.IMPORTANCE_HIGH),
+                NotificationChannel(FONE, tr("Fone conectado"), NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) },
+                NotificationChannel(AVISOS, tr("Avisos do fone"), NotificationManager.IMPORTANCE_HIGH),
             ),
         )
     }
@@ -47,10 +52,10 @@ class Notificacao(private val ctx: Context) {
     }
 
     fun daEscuta(parar: PendingIntent): Notification = Notification.Builder(ctx, FONE)
-        .setSmallIcon(R.drawable.ic_microfone).setContentTitle("Ouvindo pelo microfone").setContentText("O som em volta do $APARELHO está indo para o fone")
+        .setSmallIcon(R.drawable.ic_microfone).setContentTitle(tr("Ouvindo pelo microfone")).setContentText(tr("O som em volta do {0} está indo para o fone", APARELHO))
         .setContentIntent(abre()).setOngoing(true).setShowWhen(false)
         .setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
-        .addAction(Notification.Action.Builder(Icon.createWithResource(ctx, R.drawable.ic_microfone), "Parar", parar).build())
+        .addAction(Notification.Action.Builder(Icon.createWithResource(ctx, R.drawable.ic_microfone), tr("Parar"), parar).build())
         .build()
 
     fun mostra(id: Int, titulo: String, texto: String, acao: Pair<String, Acao>? = null) {

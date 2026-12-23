@@ -21,6 +21,7 @@ import br.meusbuds.pecas.Botao
 import br.meusbuds.visual.APARELHO
 import br.meusbuds.visual.Letra
 import br.meusbuds.visual.LocalCores
+import br.meusbuds.visual.tr
 
 @Composable
 fun SemFone(s: Situacao) {
@@ -28,21 +29,21 @@ fun SemFone(s: Situacao) {
     val fone = LocalFone.current
     val bluetooth = { ctx.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) }
     val (titulo, texto) = when {
-        !ctx.bluetoothLigado -> "O Bluetooth está desligado" to "Ligue para encontrar seus fones."
-        ctx.fonePareado() == null -> "Pareie os fones primeiro" to "Com os fones no estojo aberto, segure o botão de trás por 3 segundos."
-        s == Situacao.Chamando -> "Chamando os fones…" to "Leva alguns segundos."
-        s == Situacao.Conectando -> "Conectando…" to "Lendo os ajustes do fone."
-        s == Situacao.Ocupado -> "Outro app está usando os fones" to "Feche o Galaxy Wearable. O app tenta de novo sozinho."
-        else -> "Fones desconectados" to "Tire-os do estojo perto do $APARELHO."
+        !ctx.bluetoothLigado -> tr("O Bluetooth está desligado") to tr("Ligue para encontrar seus fones.")
+        ctx.fonePareado() == null -> tr("Pareie os fones primeiro") to tr("Com os fones no estojo aberto, segure o botão de trás por 3 segundos.")
+        s == Situacao.Chamando -> tr("Chamando os fones…") to tr("Leva alguns segundos.")
+        s == Situacao.Conectando -> tr("Conectando…") to tr("Lendo os ajustes do fone.")
+        s == Situacao.Ocupado -> tr("Outro app está usando os fones") to tr("Feche o Galaxy Wearable. O app tenta de novo sozinho.")
+        else -> tr("Fones desconectados") to tr("Tire-os do estojo perto do {0}.", APARELHO)
     }
     Column(Modifier.fillMaxWidth().padding(bottom = 20.dp), Arrangement.spacedBy(4.dp)) {
         Text(titulo, style = Letra.titulo)
         Text(texto, color = LocalCores.current.apagado)
         if (s != Situacao.Desconectado) return@Column
-        TextButton({ fone.demonstra(true) }, contentPadding = PaddingValues(0.dp)) { Text("Conhecer o app sem os fones", color = LocalCores.current.cor) }
+        TextButton({ fone.demonstra(true) }, contentPadding = PaddingValues(0.dp)) { Text(tr("Conhecer o app sem os fones"), color = LocalCores.current.cor) }
         Row(Modifier.padding(top = 12.dp), Arrangement.spacedBy(10.dp)) {
-            if (ctx.bluetoothLigado && ctx.fonePareado() != null) Botao("Conectar agora", cheio = true) { fone.trazAudio() }
-            Botao("Abrir Bluetooth", faz = bluetooth)
+            if (ctx.bluetoothLigado && ctx.fonePareado() != null) Botao(tr("Conectar agora"), cheio = true) { fone.trazAudio() }
+            Botao(tr("Abrir Bluetooth"), faz = bluetooth)
         }
     }
 }

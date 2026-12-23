@@ -11,6 +11,7 @@ import { Ouvir } from './ouvir.js';
 import { Perfis } from './perfis.js';
 import { emite, erro } from './sinais.js';
 import { agora, cada } from './tempo.js';
+import { tr } from '../nucleo/idioma.js';
 
 let fone = pede('estado'), original = le('original'), buscando = false, bandasEm = 0, abertoEm = 0, avisouBateria = false, pintando = false;
 const noOuvido = f => (f.lugar_e === 'no_ouvido') + (f.lugar_d === 'no_ouvido');
@@ -33,7 +34,7 @@ const manda = (nome, ...dados) => envia(comando(nome, ...dados));
 const envio = new Envio({
   escreve: q => conexao.escreve(q),
   enviado: p => emite('enviado', { chave: p.chave }),
-  venceu: p => { fone = pede('repoe', { chave: p.chave, valor: p.antes }); mudou(); erro(p.chave, 'O fone não respondeu. O ajuste voltou ao que era.'); },
+  venceu: p => { fone = pede('repoe', { chave: p.chave, valor: p.antes }); mudou(); erro(p.chave, tr('O fone não respondeu. O ajuste voltou ao que era.')); },
 });
 const perfis = new Perfis(valor, (k, v) => ajusta(k, v));
 const ouvir = new Ouvir(() => mudou());
@@ -50,11 +51,11 @@ function guardaOriginal() {
   grava('original', original);
 }
 export function ajusta(chave, v) {
-  if (!fone.sincronizado) return erro(chave, 'O fone não está conectado.');
+  if (!fone.sincronizado) return erro(chave, tr('O fone não está conectado.'));
   guardaOriginal();
   const antes = valor(chave);
   let r;
-  try { r = pede('ajusta', { chave, valor: v }); } catch (e) { return erro(chave, e.message); }
+  try { r = pede('ajusta', { chave, valor: v }); } catch (e) { return erro(chave, tr(e.message)); }
   fone = r.estado;
   r.comandos.forEach(envia);
   const u = r.comandos.at(-1);
@@ -92,11 +93,11 @@ function recebe(n) {
   if (n.tipo === 'autoteste') emite('autoteste', { erros: n.erros });
   if (n.tipo === 'acao') age(n.lado === 'e' ? config.segurar_e : config.segurar_d);
   if (n.tipo === 'bixby') age(config.bixby_acao);
-  if (n.tipo === 'quente') emite('aviso', { texto: 'O fone está quente. Tire-o do ouvido por alguns minutos.' });
+  if (n.tipo === 'quente') emite('aviso', { texto: tr('O fone está quente. Tire-o do ouvido por alguns minutos.') });
   if (n.tipo === 'confirmado') {
     const p = envio.confirma(n.id);
     if (p && igual(valor(p.chave), p.posto)) emite('confirmado', { chave: p.chave });
-    else if (p) erro(p.chave, p.chave === 'modo' ? 'O controle de ruído só liga com os fones no ouvido.' : 'O fone não aceitou este ajuste agora.');
+    else if (p) erro(p.chave, p.chave === 'modo' ? tr('O controle de ruído só liga com os fones no ouvido.') : tr('O fone não aceitou este ajuste agora.'));
     if (n.id === 0x78 && antes.ajustes.modo !== fone.ajustes.modo) reaplica();
   }
   if (antes.bateria_e !== fone.bateria_e || antes.bateria_d !== fone.bateria_d) confereBateria();
@@ -105,15 +106,15 @@ function recebe(n) {
 }
 
 function busca(lado) {
-  if (!fone.sincronizado) return erro('busca', 'O fone não está conectado.');
-  if (noOuvido(fone) || [fone.lugar_e, fone.lugar_d].includes('desconhecido')) return erro('busca', 'Tire os fones do ouvido antes de tocar.');
+  if (!fone.sincronizado) return erro('busca', tr('O fone não está conectado.'));
+  if (noOuvido(fone) || [fone.lugar_e, fone.lugar_d].includes('desconhecido')) return erro('busca', tr('Tire os fones do ouvido antes de tocar.'));
   manda('busca'); manda('mudo', lado === 'd', lado === 'e');
   buscando = true; mudou();
 }
 function paraBusca() { manda('para_busca'); buscando = false; mudou(); }
 
 async function ouve(quer) {
-  if (quer && !fone.sincronizado) return erro('ouvir', 'O fone não está conectado.');
+  if (quer && !fone.sincronizado) return erro('ouvir', tr('O fone não está conectado.'));
   try { if (quer) await ouvir.liga(); else ouvir.desliga(); } catch (e) { erro('ouvir', e.message); }
   mudou();
 }
@@ -137,14 +138,14 @@ const ACOES = {
   ensinar: q => cabeca.ensina(q === 'sim', noOuvido(fone) > 0),
   esquecer_movimentos: () => { junta({ eixo_sim: null, eixo_nao: null }); cabeca.prepara(); mudou(); },
   centralizar: () => cabeca.centraliza(),
-  perfil: nome => { if (!fone.sincronizado) return erro('perfil', 'O fone não está conectado.'); perfis.troca(nome || null); mudou(); },
+  perfil: nome => { if (!fone.sincronizado) return erro('perfil', tr('O fone não está conectado.')); perfis.troca(nome || null); mudou(); },
   abrir: alvo => { if (alvo.startsWith('https://')) open(alvo, '_blank', 'noopener'); },
   painel: async () => { const { alterna } = await import('./flutuante.js'); alterna(age); },
   janela: () => window.focus(),
 };
 export function age(acao) {
   const [nome, ...resto] = acao.split(':'), f = ACOES[nome];
-  if (!f) return erro('acao', 'Esta ação não existe na versão do navegador.');
+  if (!f) return erro('acao', tr('Esta ação não existe na versão do navegador.'));
   return f(resto.join(':'));
 }
 export function configura(partes) {
@@ -155,27 +156,27 @@ export function configura(partes) {
   mudou();
 }
 export function desfazTudo() {
-  if (!fone.sincronizado) return erro('desfazer', 'O fone não está conectado.');
-  if (!original) return erro('desfazer', 'Ainda não há uma configuração original guardada.');
+  if (!fone.sincronizado) return erro('desfazer', tr('O fone não está conectado.'));
+  if (!original) return erro('desfazer', tr('Ainda não há uma configuração original guardada.'));
   perfis.desligou();
   const r = pede('desfaz', { original });
   fone = r.estado;
   r.comandos.forEach(envia);
-  emite('aviso', { texto: 'Configuração original enviada ao fone.' });
+  emite('aviso', { texto: tr('Configuração original enviada ao fone.') });
   mudou();
 }
 export function fabrica(texto) {
-  if (!fone.sincronizado) return erro('fabrica', 'O fone não está conectado.');
-  if (noOuvido(fone)) return erro('fabrica', 'Tire os fones do ouvido antes de restaurar.');
+  if (!fone.sincronizado) return erro('fabrica', tr('O fone não está conectado.'));
+  if (noOuvido(fone)) return erro('fabrica', tr('Tire os fones do ouvido antes de restaurar.'));
   let c;
-  try { c = comando('fabrica', texto); } catch (e) { return erro('fabrica', e.message); }
+  try { c = comando('fabrica', texto); } catch (e) { return erro('fabrica', tr(e.message)); }
   envio.limpa(); envia(c);
-  emite('aviso', { texto: 'Restauração enviada. O fone vai desconectar; pareie de novo nas configurações do sistema.' });
+  emite('aviso', { texto: tr('Restauração enviada. O fone vai desconectar; pareie de novo nas configurações do sistema.') });
 }
 
 cada(1000, () => {
   cabeca.tique(fone, noOuvido(fone) > 0);
-  if (buscando && noOuvido(fone)) { paraBusca(); erro('busca', 'Um fone voltou ao ouvido. O som foi interrompido.'); }
+  if (buscando && noOuvido(fone)) { paraBusca(); erro('busca', tr('Um fone voltou ao ouvido. O som foi interrompido.')); }
   if (abertoEm && agora() - abertoEm > 8000) guardaOriginal();
   anota(fone);
 });

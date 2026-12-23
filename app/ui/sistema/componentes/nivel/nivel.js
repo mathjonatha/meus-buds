@@ -1,5 +1,6 @@
 import { Vinculado } from '../vinculado.js';
 import { novoId, seguro } from '../../../nucleo/dom.js';
+import { tr } from '../../../nucleo/idioma.js';
 
 class Nivel extends Vinculado {
   monta() {
@@ -20,8 +21,8 @@ class Nivel extends Vinculado {
     const meio = (this.min + this.max) / 2, lados = this.formato === 'lados';
     s.setProperty('--inicio', lados ? `calc(6px + (100% - 12px) * ${Math.min(50, p) / 100})` : '0px');
     s.setProperty('--p', lados ? Math.max(50, p) : p);
-    this.saida.textContent = lados ? (v === meio ? 'Centro' : `${Math.abs(v - meio)} ${v < meio ? 'E' : 'D'}`)
-      : this.formato === 'de' ? `${v - this.min + 1} de ${this.max - this.min + 1}` : v + this.formato;
+    this.saida.textContent = lados ? (v === meio ? tr('Centro') : v < meio ? tr('{0} E', meio - v) : tr('{0} D', v - meio))
+      : this.formato === 'de' ? tr('{0} de {1}', v - this.min + 1, this.max - this.min + 1) : v + this.formato;
     this.entrada.setAttribute('aria-valuetext', this.saida.textContent);
   }
 }

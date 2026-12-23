@@ -9,6 +9,8 @@ import br.meusbuds.nucleo.Informacoes
 import br.meusbuds.nucleo.Lado
 import br.meusbuds.nucleo.Lugar
 import br.meusbuds.nucleo.Multiponto
+import br.meusbuds.visual.marca
+import br.meusbuds.visual.tr
 
 object Demonstracao {
     var discreta by mutableStateOf(false)
@@ -30,13 +32,15 @@ object Demonstracao {
         multiponto = Multiponto(doisAparelhos = true, aqui = true, tocando = true, emChamada = false), sincronizado = true,
     )
 
-    enum class Cena(val nome: String, val monta: (Estado) -> Estado) {
-        NoOuvido("No ouvido", { it.copy(esquerdo = estado.esquerdo, direito = estado.direito, estojo = estado.estojo) }),
-        UmNoEstojo("Um no estojo", { it.copy(esquerdo = Lado(82, Lugar.NoEstojo, carregando = true), direito = estado.direito, estojo = Lado(64)) }),
-        NoEstojo("No estojo", {
+    enum class Cena(private val frase: String, val monta: (Estado) -> Estado) {
+        NoOuvido(marca("No ouvido"), { it.copy(esquerdo = estado.esquerdo, direito = estado.direito, estojo = estado.estojo) }),
+        UmNoEstojo(marca("Um no estojo"), { it.copy(esquerdo = Lado(82, Lugar.NoEstojo, carregando = true), direito = estado.direito, estojo = Lado(64)) }),
+        NoEstojo(marca("No estojo"), {
             it.copy(esquerdo = Lado(82, Lugar.NoEstojo, true), direito = Lado(79, Lugar.NoEstojo, true), estojo = Lado(64, carregando = true))
         }),
-        PoucaCarga("Pouca carga", { it.copy(esquerdo = Lado(9, Lugar.NoOuvido), direito = Lado(12, Lugar.NoOuvido), estojo = Lado(5)) }),
-        OutroAparelho("Outro aparelho", { it.copy(multiponto = Multiponto(true, aqui = false, tocando = true, emChamada = false)) }),
+        PoucaCarga(marca("Pouca carga"), { it.copy(esquerdo = Lado(9, Lugar.NoOuvido), direito = Lado(12, Lugar.NoOuvido), estojo = Lado(5)) }),
+        OutroAparelho(marca("Outro aparelho"), { it.copy(multiponto = Multiponto(true, aqui = false, tocando = true, emChamada = false)) });
+
+        val nome get() = tr(frase)
     }
 }

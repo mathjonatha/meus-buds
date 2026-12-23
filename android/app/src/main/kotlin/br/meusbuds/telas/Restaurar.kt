@@ -18,6 +18,7 @@ import br.meusbuds.pecas.Botao
 import br.meusbuds.pecas.Linha
 import br.meusbuds.pecas.Secao
 import br.meusbuds.visual.LocalCores
+import br.meusbuds.visual.tr
 
 @Composable
 fun Restaurar() {
@@ -25,14 +26,14 @@ fun Restaurar() {
     val ligado = estadoDoFone().sincronizado
     val temOriginal by fone.temOriginal.collectAsState()
     var fabrica by remember { mutableStateOf(false) }
-    Secao("Restaurar") {
+    Secao(tr("Restaurar")) {
         Linha(
-            "Voltar o fone ao que era",
-            if (temOriginal) "Devolve os ajustes guardados na primeira conexão com este app" else "Será guardado na próxima conexão",
+            tr("Voltar o fone ao que era"),
+            if (temOriginal) tr("Devolve os ajustes guardados na primeira conexão com este app") else tr("Será guardado na próxima conexão"),
             ativo = ligado && temOriginal,
-        ) { Botao("Desfazer", ativo = ligado && temOriginal) { fone.desfazTudo() } }
-        Linha("Restauração de fábrica", "Apaga ajustes, nome e aparelhos pareados", ativo = ligado) {
-            Botao("Restaurar", perigo = true, ativo = ligado) { fabrica = true }
+        ) { Botao(tr("Desfazer"), ativo = ligado && temOriginal) { fone.desfazTudo() } }
+        Linha(tr("Restauração de fábrica"), tr("Apaga ajustes, nome e aparelhos pareados"), ativo = ligado) {
+            Botao(tr("Restaurar"), perigo = true, ativo = ligado) { fabrica = true }
         }
     }
     if (fabrica) Fabrica { fabrica = false }
@@ -47,15 +48,15 @@ private fun Fabrica(fecha: () -> Unit) {
     val prova = Confirmacao.digitada(texto)
     AlertDialog(
         fecha, containerColor = LocalCores.current.alto,
-        title = { Text("Apagar tudo no fone?") },
+        title = { Text(tr("Apagar tudo no fone?")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Não dá para desfazer. Será preciso parear de novo em cada aparelho.")
-                if (!fora) Text("Tire os dois fones do ouvido primeiro.", color = LocalCores.current.alerta)
-                OutlinedTextField(texto, { texto = it }, label = { Text("Digite RESTAURAR") }, singleLine = true)
+                Text(tr("Não dá para desfazer. Será preciso parear de novo em cada aparelho."))
+                if (!fora) Text(tr("Tire os dois fones do ouvido primeiro."), color = LocalCores.current.alerta)
+                OutlinedTextField(texto, { texto = it }, label = { Text(tr("Digite {0}", tr("RESTAURAR"))) }, singleLine = true)
             }
         },
-        confirmButton = { Botao("Apagar tudo", perigo = true, ativo = fora && prova != null) { prova?.let(fone::restauraFabrica); fecha() } },
-        dismissButton = { Botao("Cancelar", faz = fecha) },
+        confirmButton = { Botao(tr("Apagar tudo"), perigo = true, ativo = fora && prova != null) { prova?.let(fone::restauraFabrica); fecha() } },
+        dismissButton = { Botao(tr("Cancelar"), faz = fecha) },
     )
 }

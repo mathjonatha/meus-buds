@@ -27,6 +27,7 @@ import br.meusbuds.pecas.Secao
 import br.meusbuds.popup.Cartao
 import br.meusbuds.popup.JanelaCartao
 import br.meusbuds.servico.Perto
+import br.meusbuds.visual.tr
 
 @Composable
 fun Aparelhos() {
@@ -34,39 +35,39 @@ fun Aparelhos() {
     val fone = LocalFone.current
     val config = preferencias()
     val e = estadoDoFone()
-    Secao("Áudio entre aparelhos") {
+    Secao(tr("Áudio entre aparelhos")) {
         val m = e.multiponto.takeIf { e.sincronizado }
         val aqui = e.sincronizado && m?.aqui != false
-        val faz = if (m?.emChamada == true) "Em chamada" else if (m?.tocando == true) "Tocando agora" else "Com o áudio"
+        val faz = if (m?.emChamada == true) tr("Em chamada") else if (m?.tocando == true) tr("Tocando agora") else tr("Com o áudio")
         Rota(
             aqui,
-            if (aqui) faz else if (e.sincronizado) "Conectado" else "Desconectado",
-            if (e.sincronizado && !aqui) faz else if (m?.doisAparelhos == true) "Conectado" else if (e.sincronizado) "Nenhum conectado" else "Talvez conectado",
+            if (aqui) faz else if (e.sincronizado) tr("Conectado") else tr("Desconectado"),
+            if (e.sincronizado && !aqui) faz else if (m?.doisAparelhos == true) tr("Conectado") else if (e.sincronizado) tr("Nenhum conectado") else tr("Talvez conectado"),
         )
         Quando(!aqui) {
-            Botao("Trazer áudio para cá", Modifier.fillMaxWidth().padding(bottom = 12.dp), cheio = true) { fone.trazAudio() }
+            Botao(tr("Trazer áudio para cá"), Modifier.fillMaxWidth().padding(bottom = 12.dp), cheio = true) { fone.trazAudio() }
         }
-        ChaveLocal("Troca automática", if (TROCA_DO_SISTEMA) "Traz o áudio ao dar play. O sistema da Samsung mantém os dois ligados" else "Mantém o fone ligado aqui e em outro aparelho, e traz o áudio ao dar play", { it.trocaAutomatica }) { copy(trocaAutomatica = it) }
-        ChaveLocal("Pausar aqui quando o outro assumir", null, { it.pausarAoPerder }) { copy(pausarAoPerder = it) }
-        Chave(Campos.conexaoContinua, "Conexão contínua", "Conecta a outro aparelho sem precisar desconectar deste")
+        ChaveLocal(tr("Troca automática"), if (TROCA_DO_SISTEMA) tr("Traz o áudio ao dar play. O sistema da Samsung mantém os dois ligados") else tr("Mantém o fone ligado aqui e em outro aparelho, e traz o áudio ao dar play"), { it.trocaAutomatica }) { copy(trocaAutomatica = it) }
+        ChaveLocal(tr("Pausar aqui quando o outro assumir"), null, { it.pausarAoPerder }) { copy(pausarAoPerder = it) }
+        Chave(Campos.conexaoContinua, tr("Conexão contínua"), tr("Conecta a outro aparelho sem precisar desconectar deste"))
     }
-    Secao("Cartão animado") {
+    Secao(tr("Cartão animado")) {
         PermissaoDoCartao()
-        ChaveLocal("Mostrar ao conectar", "Os fones saem do estojo, com a bateria de cada um", { it.cartaoAoConectar }) { copy(cartaoAoConectar = it) }
-        Linha("Ver como fica") { Botao("Mostrar") { JanelaCartao.mostra(ctx, Cartao.Conectado) } }
+        ChaveLocal(tr("Mostrar ao conectar"), tr("Os fones saem do estojo, com a bateria de cada um"), { it.cartaoAoConectar }) { copy(cartaoAoConectar = it) }
+        Linha(tr("Ver como fica")) { Botao(tr("Mostrar")) { JanelaCartao.mostra(ctx, Cartao.Conectado) } }
     }
-    Secao("Fone por perto") {
-        ChaveLocal("Avisar quando o fone estiver por perto", "Só ouve o anúncio que o fone já transmite. Nada é enviado", { it.proximidade }) { copy(proximidade = it) }
+    Secao(tr("Fone por perto")) {
+        ChaveLocal(tr("Avisar quando o fone estiver por perto"), tr("Só ouve o anúncio que o fone já transmite. Nada é enviado"), { it.proximidade }) { copy(proximidade = it) }
         Quando(config.proximidade) {
-            ChaveLocal("Oferecer também em uso em outro aparelho", null, { it.avisarEmUso }) { copy(avisarEmUso = it) }
+            ChaveLocal(tr("Oferecer também em uso em outro aparelho"), null, { it.avisarEmUso }) { copy(avisarEmUso = it) }
         }
         LaunchedEffect(config.proximidade) { Perto.confere(ctx) }
     }
-    Secao("Regras") {
-        Chave(Campos.pausaAuto, "Pausar ao tirar um fone", "Feito pelo próprio fone, em qualquer aparelho")
-        ChaveLocal("Pausar ao tirar os dois", null, { it.tirarPausa }) { copy(tirarPausa = it) }
-        Quando(config.tirarPausa) { ChaveLocal("Retomar ao colocar de volta", null, { it.colocarRetoma }) { copy(colocarRetoma = it) } }
-        Nivel("Avisar bateria em", config.alertaBateria, 5..50, 5, formato = { "$it%" }) { v ->
+    Secao(tr("Regras")) {
+        Chave(Campos.pausaAuto, tr("Pausar ao tirar um fone"), tr("Feito pelo próprio fone, em qualquer aparelho"))
+        ChaveLocal(tr("Pausar ao tirar os dois"), null, { it.tirarPausa }) { copy(tirarPausa = it) }
+        Quando(config.tirarPausa) { ChaveLocal(tr("Retomar ao colocar de volta"), null, { it.colocarRetoma }) { copy(colocarRetoma = it) } }
+        Nivel(tr("Avisar bateria em"), config.alertaBateria, 5..50, 5, formato = { "$it%" }) { v ->
             fone.preferencias.muda { copy(alertaBateria = v) }
         }
     }
@@ -78,8 +79,8 @@ private fun PermissaoDoCartao() {
     var pode by remember { mutableStateOf(JanelaCartao.podeMostrar(ctx)) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { pode = JanelaCartao.podeMostrar(ctx) }
     if (pode) return
-    Linha("Permitir sobre outros apps", "Sem isso, o aviso vira uma notificação comum") {
-        Botao("Permitir", cheio = true) {
+    Linha(tr("Permitir sobre outros apps"), tr("Sem isso, o aviso vira uma notificação comum")) {
+        Botao(tr("Permitir"), cheio = true) {
             ctx.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${ctx.packageName}")))
         }
     }

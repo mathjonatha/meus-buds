@@ -33,6 +33,7 @@ import br.meusbuds.visual.E_TABLET
 import br.meusbuds.visual.Letra
 import br.meusbuds.visual.LocalCores
 import br.meusbuds.visual.Ritmo
+import br.meusbuds.visual.tr
 
 @Composable
 fun Rota(aqui: Boolean, notaDaqui: String, notaDoOutro: String, modifier: Modifier = Modifier) {
@@ -48,8 +49,8 @@ fun Rota(aqui: Boolean, notaDaqui: String, notaDoOutro: String, modifier: Modifi
             drawLine(Brush.radialGradient(listOf(c.cor, c.cor.copy(0f)), centro, (ate - de) * .7f), Offset(de, y), Offset(ate, y), 2.dp.toPx())
         },
     ) {
-        Ponto(if (E_TABLET) R.drawable.ic_tablet else R.drawable.ic_celular, "Este $APARELHO", notaDaqui, aqui, Modifier.weight(1f))
-        Ponto(R.drawable.ic_computador, "Outro aparelho", notaDoOutro, !aqui, Modifier.weight(1f))
+        Ponto(if (E_TABLET) R.drawable.ic_tablet else R.drawable.ic_celular, tr("Este {0}", APARELHO), notaDaqui, aqui, Modifier.weight(1f))
+        Ponto(R.drawable.ic_computador, tr("Outro aparelho"), notaDoOutro, !aqui, Modifier.weight(1f))
     }
 }
 

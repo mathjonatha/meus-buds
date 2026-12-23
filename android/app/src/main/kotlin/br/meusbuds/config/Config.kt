@@ -2,6 +2,8 @@ package br.meusbuds.config
 
 import androidx.datastore.core.CorruptionException
 import androidx.datastore.core.Serializer
+import br.meusbuds.visual.marca
+import br.meusbuds.visual.tr
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -43,11 +45,13 @@ data class Config(
     val conta: Int = CONTA_PADRAO,
 )
 
-enum class Acao(val texto: String) {
-    Nada("Nada"), Ruido("Alternar ruído"), Anc("Ligar ANC"), Ambiente("Ligar som ambiente"), Conversa("Detectar minha voz"),
-    Equalizador("Próximo equalizador"), Microfone("Silenciar microfone"), Tocar("Tocar ou pausar"), Proxima("Próxima faixa"),
-    Anterior("Faixa anterior"), Trazer("Trazer áudio para cá"), Assistente("Assistente de voz"),
-    Adaptativo("Ligar adaptativo"), Desligado("Desligar controle de ruído"),
+enum class Acao(private val frase: String) {
+    Nada(marca("Nada")), Ruido(marca("Alternar ruído")), Anc(marca("Ligar ANC")), Ambiente(marca("Ligar som ambiente")), Conversa(marca("Detectar minha voz")),
+    Equalizador(marca("Próximo equalizador")), Microfone(marca("Silenciar microfone")), Tocar(marca("Tocar ou pausar")), Proxima(marca("Próxima faixa")),
+    Anterior(marca("Faixa anterior")), Trazer(marca("Trazer áudio para cá")), Assistente(marca("Assistente de voz")),
+    Adaptativo(marca("Ligar adaptativo")), Desligado(marca("Desligar controle de ruído"));
+
+    val texto get() = tr(frase)
 }
 
 val leveza = Json { ignoreUnknownKeys = true; coerceInputValues = true }

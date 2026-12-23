@@ -5,8 +5,9 @@ import { WEB } from '../../../nucleo/plataforma.js';
 import { ACOES, nomeDaAcao } from '../../../nucleo/textos.js';
 import { opcoesHtml } from '../menu/menu.js';
 import { grava } from '../atalho/atalho.js';
+import { tr } from '../../../nucleo/idioma.js';
 
-const EXTRAS = WEB ? [] : [['abrir:', 'Abrir um programa…'], ['teclas:', 'Pressionar teclas…']];
+const EXTRAS = WEB ? [] : [['abrir:', tr('Abrir um programa…')], ['teclas:', tr('Pressionar teclas…')]];
 
 class Acao extends Vinculado {
   monta() {
@@ -25,7 +26,7 @@ class Acao extends Vinculado {
   }
   abreDetalhe(tipo) {
     this.detalhe.hidden = false;
-    this.botao.textContent = tipo === 'teclas:' ? 'Gravar teclas' : 'Escolher programa';
+    this.botao.textContent = tipo === 'teclas:' ? tr('Gravar teclas') : tr('Escolher programa');
   }
   mostra(v) {
     if (this.selecao.matches(':open') || this.botao.classList.contains('grava')) return;

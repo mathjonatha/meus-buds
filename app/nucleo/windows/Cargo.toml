@@ -5,6 +5,7 @@ edition.workspace = true
 license.workspace = true
 
 [dependencies]
+b4-idioma = { path = "../idioma" }
 b4-protocolo = { path = "../protocolo" }
 serde.workspace = true
 windows-numerics = "0.2"
@@ -27,6 +28,7 @@ features = [
   "Win32_Devices_Bluetooth",
   "Win32_Devices_FunctionDiscovery",
   "Win32_Foundation",
+  "Win32_Globalization",
   "Win32_Graphics_Direct2D",
   "Win32_Graphics_Direct2D_Common",
   "Win32_Graphics_DirectWrite",
