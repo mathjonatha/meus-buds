@@ -23,6 +23,7 @@ pub struct Central {
     pub visao: Mutex<Option<motor::Visao>>,
     pub cartao: Mutex<Option<motor::Cartao>>,
     pub curva: Mutex<Option<String>>,
+    pub importada: Mutex<Option<config::Lido>>,
 }
 
 impl Central {
@@ -42,7 +43,7 @@ fn main() {
     let mut config = config::Config::carrega();
     config.aplica_idioma();
     let (tx, rx) = channel();
-    let central = Central { tx: Mutex::new(tx.clone()), visao: Mutex::default(), cartao: Mutex::default(), curva: Mutex::default() };
+    let central = Central { tx: Mutex::new(tx.clone()), visao: Mutex::default(), cartao: Mutex::default(), curva: Mutex::default(), importada: Mutex::default() };
 
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, args, _| integracao::linha_de_comando::executa(app, &args[1..], true)))
@@ -61,6 +62,7 @@ fn main() {
             comandos::restaurar_fabrica,
             comandos::programas,
             comandos::historico,
+            comandos::saude,
             comandos::microfones,
             comandos::cartao,
             comandos::curva,
@@ -72,6 +74,10 @@ fn main() {
             comandos::integracao_instalada,
             comandos::instalar_integracao,
             comandos::modo_de_desenvolvedor,
+            comandos::exportar_preferencias,
+            comandos::escolher_preferencias,
+            comandos::importar_preferencias,
+            comandos::descartar_preferencias,
         ])
         .setup(move |app| {
             let h = app.handle().clone();

@@ -52,6 +52,8 @@ Avisos ao conectar, painel rápido, notificação com os modos e um aviso discre
 | Função | Windows | Android | Navegador |
 |---|:---:|:---:|:---:|
 | Bateria de cada fone e do estojo | ✓ | ✓ | ✓ |
+| Avisos de estojo com pouca carga e de fones carregados | ✓ | ✓ | ✓ |
+| Saúde da bateria: quanto dura uma carga de cada fone | ✓ | ✓ | |
 | Cancelamento de ruído, som ambiente e adaptativo, com intensidade | ✓ | ✓ | ✓ |
 | Equalizador pronto ou feito por você | ✓ | ✓ | ✓ |
 | Salvar curvas do equalizador e enviar por link | ✓ | ✓ | ✓ |
@@ -74,10 +76,15 @@ Avisos ao conectar, painel rápido, notificação com os modos e um aviso discre
 | Perfil de reunião, que entra sozinho em chamadas | ✓ | ✓ | |
 | Aviso ao silenciar o microfone | ✓ | ✓ | |
 | Atualização pelo próprio app | ✓ | ✓ | |
+| Pausar a música depois de 15, 30 ou 60 minutos | ✓ | ✓ | |
+| Exportar e importar as preferências | ✓ | ✓ | ✓ |
+| Lembrete de postura | ✓ | ✓ | ✓ |
 | Atalhos de teclado e botões na barra de tarefas | ✓ | | |
 | Comandos na Paleta do PowerToys | ✓ | | |
-| Notificação com bateria e modos | | ✓ | |
-| Widget e bloco rápido | | ✓ | |
+| Notificação com bateria e modos, que pode ser discreta ou desligada | | ✓ | |
+| Seis widgets e bloco rápido | | ✓ | |
+| Perfis que mudam vários ajustes de uma vez, sozinhos em casa, no trabalho ou na rua | | ✓ | |
+| Onde os fones ficaram: o último lugar em que estavam conectados | | ✓ | |
 | Desenho próprio para tablet | | ✓ | |
 
 ## Como usar
@@ -109,6 +116,7 @@ Use um app por vez em cada aparelho: feche o Galaxy Wearable ou outro app dos fo
 - Feito para o **Galaxy Buds4 Pro**. Outros modelos não foram testados.
 - O app **não atualiza o software dos fones**.
 - A partir da versão 0.1.4, o app procura versões novas dele mesmo no GitHub. É a única conexão que ele faz com a internet, e dá para desligar em **Ajustes**, na opção **Atualizar sozinho**.
+- No Android, o lugar dos fones e os lugares salvos ficam só no aparelho. A localização é opcional e começa desligada.
 - Use no computador, no celular e no tablet, em quantos quiser. Se o som não vier sozinho, toque em **Trazer para cá**.
 - É um projeto pessoal, gratuito e sem vínculo com a Samsung. Galaxy Buds é marca da Samsung.
 

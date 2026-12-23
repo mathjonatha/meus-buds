@@ -6,6 +6,7 @@ import android.media.AudioManager
 import android.view.KeyEvent
 import br.meusbuds.config.Acao
 import br.meusbuds.nucleo.Campos
+import br.meusbuds.poeEDevolve
 import br.meusbuds.servico.Mudo
 import br.meusbuds.visual.tr
 
@@ -27,6 +28,7 @@ class Acoes(private val ctx: Context, private val fone: Fone) {
             Acao.Proxima -> tecla(KeyEvent.KEYCODE_MEDIA_NEXT)
             Acao.Anterior -> tecla(KeyEvent.KEYCODE_MEDIA_PREVIOUS)
             Acao.Trazer -> fone.trazAudio()
+            Acao.ProximoPerfil -> ctx.poeEDevolve.proximo()
             Acao.Assistente -> runCatching {
                 ctx.startActivity(Intent(Intent.ACTION_VOICE_COMMAND).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }

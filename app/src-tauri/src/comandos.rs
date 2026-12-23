@@ -1,5 +1,6 @@
-use crate::motor::{Amostra, Cartao, Pedido, Visao};
-use crate::{arquivos, integracao, janelas, Central};
+use crate::motor::{self, Amostra, Cartao, Pedido, Visao};
+use crate::{arquivos, config, integracao, janelas, Central};
+use b4_protocolo::Resultado;
 use b4_windows::audio::{self, Microfone};
 use b4_windows::sistema::{self, Programa};
 use serde_json::Value;
@@ -71,6 +72,11 @@ pub fn historico() -> Vec<Amostra> {
 }
 
 #[tauri::command]
+pub fn saude() -> Option<Resultado> {
+    motor::saude()
+}
+
+#[tauri::command]
 pub fn cor_do_windows(escuro: bool) -> Option<String> {
     sistema::cor_do_windows(escuro)
 }
@@ -104,6 +110,36 @@ pub fn instalar_integracao(app: AppHandle) -> bool {
 pub fn escolher_programa(app: AppHandle) -> Option<String> {
     let f = app.dialog().file().add_filter(b4_idioma::tr("Programas e atalhos"), &["exe", "lnk", "bat", "cmd"]).blocking_pick_file()?;
     Some(f.into_path().ok()?.display().to_string())
+}
+
+#[tauri::command(async)]
+pub fn exportar_preferencias(app: AppHandle, w: WebviewWindow, c: C, nome: String) -> Option<bool> {
+    let texto = config::exporta(&c.visao.lock().ok()?.as_ref()?.config);
+    let f = app.dialog().file().set_parent(&w).set_file_name(nome).add_filter("JSON", &["json"]).blocking_save_file()?;
+    Some(f.into_path().is_ok_and(|p| std::fs::write(p, texto).is_ok()))
+}
+
+#[tauri::command(async)]
+pub fn escolher_preferencias(app: AppHandle, w: WebviewWindow, c: C) -> Option<&'static str> {
+    let f = app.dialog().file().set_parent(&w).add_filter("JSON", &["json"]).blocking_pick_file()?;
+    let lido = f.into_path().ok().and_then(|p| config::Lido::abre(&p));
+    let tipo = lido.as_ref().map_or("invalido", |l| if l.so_curvas() { "curvas" } else { "tudo" });
+    *c.importada.lock().ok()? = lido;
+    Some(tipo)
+}
+
+#[tauri::command]
+pub fn importar_preferencias(c: C) {
+    if let Some(l) = c.importada.lock().ok().and_then(|mut g| g.take()) {
+        c.pede(Pedido::Importar(l));
+    }
+}
+
+#[tauri::command]
+pub fn descartar_preferencias(c: C) {
+    if let Ok(mut g) = c.importada.lock() {
+        *g = None;
+    }
 }
 
 #[tauri::command(async)]

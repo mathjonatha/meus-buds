@@ -29,6 +29,17 @@ pub fn mostra(app: &AppHandle, c: &Cartao) {
         Cartao::Perto { .. } => (tr("Seus Buds4 Pro estão por perto"), tr("Estão em uso em outro aparelho. Quer trazer para cá?").into(), "perto", conectar),
         Cartao::Conectado { e, d, estojo } => (tr("Buds4 Pro conectado"), baterias(e, d, estojo), "conexao", &[][..]),
         Cartao::Bateria { e, d, estojo } => (tr("Bateria do fone acabando"), baterias(e, d, estojo), "bateria", &[][..]),
+        Cartao::Estojo { .. } => (tr("Estojo com pouca carga"), tr("Carregue o estojo quando puder.").into(), "estojo", &[][..]),
+        Cartao::Carregado { e, d } => (
+            match (e, d) {
+                (Some(_), Some(_)) => tr("Fones carregados"),
+                (Some(_), None) => tr("Fone esquerdo carregado"),
+                _ => tr("Fone direito carregado"),
+            },
+            tr("Já pode voltar a usar.").into(),
+            "carga",
+            &[][..],
+        ),
         Cartao::NaoRespondeu => (tr("Os fones não responderam"), tr("Abra o estojo perto do computador e tente de novo.").into(), "conexao", &[("conectar", tr("Tentar de novo"))][..]),
         Cartao::Atualizacao { .. } => (
             pronta.as_str(),
@@ -40,7 +51,7 @@ pub fn mostra(app: &AppHandle, c: &Cartao) {
         Cartao::Postura => (tr("Hora de endireitar o pescoço"), tr("Sua cabeça está inclinada há alguns minutos.").into(), "postura", &[("centralizar", tr("Estou reto agora"))][..]),
     };
     let h = app.clone();
-    let a = Aviso { titulo, texto: &texto, marca, botoes, silencioso: matches!(c, Cartao::Conectado { .. } | Cartao::Atualizado { .. }) };
+    let a = Aviso { titulo, texto: &texto, marca, botoes, silencioso: matches!(c, Cartao::Conectado { .. } | Cartao::Carregado { .. } | Cartao::Atualizado { .. }) };
     let r = mostra_aviso(ID, &a, move |acao| {
         pede(&h, Pedido::Agir(if acao.is_empty() { "janela".into() } else { acao }));
     });

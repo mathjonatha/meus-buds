@@ -8,7 +8,7 @@ body{display:flex;align-items:flex-end;padding:20px 16px 14px}
 .cartao.curto b4-fone3d{display:none}
 .cartao h1{padding:0 26px;text-wrap:balance}
 .cartao p{min-height:1.45em;margin-top:4px;text-wrap:balance}
-.niveis{display:grid;grid-template-columns:repeat(3,1fr);margin-top:2px}
+.niveis{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;margin-top:2px}
 .niveis div{display:grid;justify-items:center;gap:6px;opacity:0;animation:nivel .5s var(--sai) forwards;animation-delay:var(--espera)}
 @keyframes nivel{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 .niveis div{grid-auto-flow:column;justify-content:center;align-items:center;gap:12px!important;text-align:left}

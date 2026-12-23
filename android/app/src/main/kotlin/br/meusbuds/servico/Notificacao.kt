@@ -14,6 +14,7 @@ import br.meusbuds.config.Acao
 import br.meusbuds.fone
 import br.meusbuds.fone.Situacao
 import br.meusbuds.nucleo.Estado
+import br.meusbuds.nucleo.Frente
 import br.meusbuds.visual.APARELHO
 import br.meusbuds.visual.coresDe
 import br.meusbuds.visual.tr
@@ -29,6 +30,7 @@ class Notificacao(private val ctx: Context) {
         central.createNotificationChannels(
             listOf(
                 NotificationChannel(FONE, tr("Fone conectado"), NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) },
+                NotificationChannel(DISCRETA, tr("Notificação discreta"), NotificationManager.IMPORTANCE_MIN).apply { setShowBadge(false) },
                 NotificationChannel(AVISOS, tr("Avisos do fone"), NotificationManager.IMPORTANCE_HIGH),
             ),
         )
@@ -36,18 +38,21 @@ class Notificacao(private val ctx: Context) {
 
     private val quadro = QuadroDaNotificacao(ctx)
 
-    fun doFone(s: Situacao, e: Estado): Notification {
+    fun doFone(s: Situacao, e: Estado, frente: Frente): Notification {
         val c = ctx.fone.preferencias.config.value
-        return Notification.Builder(ctx, FONE)
+        val inteira = frente == Frente.Completa
+        val naHora = s == Situacao.Conectado && (inteira || frente == Frente.Discreta)
+        val b = Notification.Builder(ctx, if (inteira) FONE else DISCRETA)
             .setSmallIcon(R.drawable.ic_fone)
             .setColor(coresDe(ctx, c.destaque, escuro = true).cor.toArgb())
-            .setContentTitle(quadro.titulo(s, e)).setContentText(quadro.resumo(s, e))
+            .setContentIntent(abre()).setOngoing(true).setOnlyAlertOnce(true).setShowWhen(false)
+            .setCategory(Notification.CATEGORY_STATUS).setVisibility(Notification.VISIBILITY_PUBLIC)
+            .setForegroundServiceBehavior(if (naHora) Notification.FOREGROUND_SERVICE_IMMEDIATE else Notification.FOREGROUND_SERVICE_DEFERRED)
+        if (!inteira) return b.setContentTitle(quadro.resumo(s, e)).build()
+        return b.setContentTitle(quadro.titulo(s, e)).setContentText(quadro.resumo(s, e))
             .setSubText(if (s == Situacao.Conectado) "Buds4 Pro" else null)
             .setStyle(Notification.DecoratedCustomViewStyle())
             .setCustomContentView(quadro.pequeno(s, e)).setCustomBigContentView(quadro.grande(s, e))
-            .setContentIntent(abre()).setOngoing(true).setOnlyAlertOnce(true).setShowWhen(false)
-            .setCategory(Notification.CATEGORY_STATUS).setVisibility(Notification.VISIBILITY_PUBLIC)
-            .setForegroundServiceBehavior(if (s == Situacao.Conectado) Notification.FOREGROUND_SERVICE_IMMEDIATE else Notification.FOREGROUND_SERVICE_DEFERRED)
             .build()
     }
 
@@ -58,8 +63,8 @@ class Notificacao(private val ctx: Context) {
         .addAction(Notification.Action.Builder(Icon.createWithResource(ctx, R.drawable.ic_microfone), tr("Parar"), parar).build())
         .build()
 
-    fun mostra(id: Int, titulo: String, texto: String, acao: Pair<String, Acao>? = null) {
-        val b = Notification.Builder(ctx, AVISOS).setSmallIcon(R.drawable.ic_fone).setContentTitle(titulo).setContentText(texto)
+    fun mostra(id: Int, titulo: String, texto: String, acao: Pair<String, Acao>? = null, calada: Boolean = false) {
+        val b = Notification.Builder(ctx, if (calada) FONE else AVISOS).setSmallIcon(R.drawable.ic_fone).setContentTitle(titulo).setContentText(texto)
             .setContentIntent(abre()).setAutoCancel(true)
         acao?.let { (t, a) -> b.addAction(botao(t, a)) }
         central.notify(id, b.build())
@@ -81,6 +86,7 @@ class Notificacao(private val ctx: Context) {
         const val FIXA = 1
         const val ESCUTA = 4
         private const val FONE = "fone"
+        private const val DISCRETA = "discreta"
         private const val AVISOS = "avisos"
     }
 }

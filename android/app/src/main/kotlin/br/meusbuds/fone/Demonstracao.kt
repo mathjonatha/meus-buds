@@ -4,12 +4,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import br.meusbuds.nucleo.Ajustes
+import br.meusbuds.nucleo.Antes
 import br.meusbuds.nucleo.Aparelho
 import br.meusbuds.nucleo.Estado
 import br.meusbuds.nucleo.Informacoes
 import br.meusbuds.nucleo.Lado
 import br.meusbuds.nucleo.Lugar
 import br.meusbuds.nucleo.Multiponto
+import br.meusbuds.nucleo.Rapido
+import br.meusbuds.nucleo.Resultado
 import br.meusbuds.visual.marca
 import br.meusbuds.visual.tr
 
@@ -32,6 +35,8 @@ object Demonstracao {
         ),
         multiponto = Multiponto(doisAparelhos = true, aqui = true, tocando = true, emChamada = false), outro = Aparelho.Computador, sincronizado = true,
     )
+
+    val saude = Resultado(380, 300, Rapido.Direito, Antes(8, 430, 410))
 
     enum class Cena(private val frase: String, val monta: (Estado) -> Estado) {
         NoOuvido(marca("No ouvido"), { it.copy(esquerdo = estado.esquerdo, direito = estado.direito, estojo = estado.estojo) }),

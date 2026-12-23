@@ -52,6 +52,8 @@ Alerts when connected, a quick panel, a notification with the modes and a subtle
 | Feature | Windows | Android | Browser |
 |---|:---:|:---:|:---:|
 | Battery of each earbud and the case | ✓ | ✓ | ✓ |
+| Alerts for low case battery and for charged earbuds | ✓ | ✓ | ✓ |
+| Battery health: how long one charge of each earbud lasts | ✓ | ✓ | |
 | Noise cancelling, ambient sound and adaptive, with strength | ✓ | ✓ | ✓ |
 | Ready-made equalizer or your own | ✓ | ✓ | ✓ |
 | Save equalizer curves and send them as a link | ✓ | ✓ | ✓ |
@@ -74,10 +76,15 @@ Alerts when connected, a quick panel, a notification with the modes and a subtle
 | Meeting profile that starts on its own during calls | ✓ | ✓ | |
 | Notice when the microphone is muted | ✓ | ✓ | |
 | Updates from within the app | ✓ | ✓ | |
+| Pause the music after 15, 30 or 60 minutes | ✓ | ✓ | |
+| Export and import preferences | ✓ | ✓ | ✓ |
+| Posture reminder | ✓ | ✓ | ✓ |
 | Keyboard shortcuts and taskbar buttons | ✓ | | |
 | Commands in the PowerToys Palette | ✓ | | |
-| Notification with battery and modes | | ✓ | |
-| Widget and quick tile | | ✓ | |
+| Notification with battery and modes, which can be discreet or off | | ✓ | |
+| Six widgets and quick tile | | ✓ | |
+| Profiles that change several settings at once, on their own at home, at work or out | | ✓ | |
+| Where your earbuds were left: the last place they were connected | | ✓ | |
 | Layout made for tablets | | ✓ | |
 
 ## How to use
@@ -109,6 +116,7 @@ Use one app at a time on each device: close Galaxy Wearable or any other earbuds
 - Made for the **Galaxy Buds4 Pro**. Other models have not been tested.
 - The app **does not update the earbuds' software**.
 - Starting with version 0.1.4, the app looks for new versions of itself on GitHub. It is the only internet connection it makes, and you can turn it off in **Settings**, under **Update automatically**.
+- On Android, the earbuds' place and your saved places stay only on the device. Location is optional and starts off.
 - Use it on the computer, the phone and the tablet, on as many as you like. If the sound does not come by itself, tap **Bring here**.
 - It is a personal project, free and not affiliated with Samsung. Galaxy Buds is a Samsung trademark.
 

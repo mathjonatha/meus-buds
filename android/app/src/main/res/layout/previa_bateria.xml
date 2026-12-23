@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/previa_fundo" android:gravity="center" android:orientation="vertical" android:paddingHorizontal="8dp" android:paddingVertical="4dp">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="0dp" android:gravity="center" android:orientation="horizontal">
+<LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:orientation="horizontal">
+<ImageView android:layout_width="3dp" android:layout_height="32dp" android:layout_marginEnd="6dp" android:background="@drawable/previa_carga" android:importantForAccessibility="no" />
+<LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical">
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:maxLines="1" android:text="82%" android:textColor="@color/widget_tinta" android:textSize="18sp" />
+</LinearLayout>
+</LinearLayout>
+<LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:orientation="horizontal">
+<ImageView android:layout_width="3dp" android:layout_height="32dp" android:layout_marginEnd="6dp" android:background="@drawable/previa_carga" android:importantForAccessibility="no" />
+<LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical">
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:maxLines="1" android:text="64%" android:textColor="@color/widget_tinta" android:textSize="18sp" />
+</LinearLayout>
+</LinearLayout>
+<LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:orientation="horizontal">
+<ImageView android:layout_width="3dp" android:layout_height="32dp" android:layout_marginEnd="6dp" android:background="@drawable/previa_carga" android:importantForAccessibility="no" />
+<LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical">
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:maxLines="1" android:text="79%" android:textColor="@color/widget_tinta" android:textSize="18sp" />
+</LinearLayout>
+</LinearLayout>
+</LinearLayout>
+</LinearLayout>

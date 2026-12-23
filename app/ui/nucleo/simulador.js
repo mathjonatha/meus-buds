@@ -3,7 +3,7 @@ export const escuta = (nome, f) => { (ouvintes[nome] ??= new Set()).add(f); retu
 const emite = (nome, d) => ouvintes[nome]?.forEach(f => f(structuredClone(d)));
 
 const visao = {
-  situacao: 'conectado', nome: 'Galaxy Buds4 Pro', perto: null, chamando: false, perfil: null, perfil_fixo: false, microfone_mudo: false, buscando: false, ouvindo: false, troca_ocupada: false, tem_original: true, versao: '0.0.0', atualizacao: { fase: 'parada' },
+  situacao: 'conectado', nome: 'Galaxy Buds4 Pro', perto: null, chamando: false, perfil: null, perfil_fixo: false, microfone_mudo: false, buscando: false, ouvindo: false, pausa: null, troca_ocupada: false, tem_original: true, versao: '0.0.0', atualizacao: { fase: 'parada' },
   tocando: { titulo: 'Faixa de exemplo', artista: 'Artista', tocando: true },
   fone: {
     bateria_e: 82, bateria_d: 79, bateria_estojo: 64, lugar_e: 'no_ouvido', lugar_d: 'no_ouvido', carregando_e: false, carregando_d: false, carregando_estojo: false,
@@ -19,13 +19,16 @@ const visao = {
   },
   config: {
     tema: 'dark', cor: 'pessego', cor_fone: 'auto', bandeja_bateria: false, aviso_de_modo: true, aviso_de_microfone: true, atualizar_sozinho: true, daqui_ligado: false, daqui_modo: null, daqui_eq: null, botoes_na_miniatura: true, paleta: true, widget: true, iniciar_com_windows: false, fechar_para_bandeja: true, cartao_ao_conectar: true, estilo_aviso: 'cartao', posicao_cartao: 'baixo_direita',
-    alerta_bateria: 15, proximidade: true, alcance: 'sala', conectar_sozinho: false, avisar_no_celular: false, troca_automatica: true, chamar_ao_tocar: true, pausar_ao_perder: true, tirar_bloqueia: false, tirar_pausa: false, colocar_retoma: false,
+    alerta_bateria: 15, aviso_de_carga: true, proximidade: true, alcance: 'sala', conectar_sozinho: false, avisar_no_celular: false, troca_automatica: true, chamar_ao_tocar: true, pausar_ao_perder: true, tirar_bloqueia: false, tirar_pausa: false, colocar_retoma: false,
     postura: false, postura_graus: 25, gestos_cabeca: false, gesto_sim: 'tocar', gesto_nao: 'proxima', segurar_e: 'microfone', segurar_d: 'microfone', bixby_acao: 'nada', atalhos: { ruido: 'Ctrl+Alt+N' }, perfis_voltam: true,
     eq_salvos: [{ nome: 'Podcast', bandas: [-4, -3, 0, 2, 4, 4, 2, 0, -1] }], escuta_microfone: '', escuta_volume: 100, eixo_sim: null, eixo_nao: null, endereco: 1, dono: 1,
     perfis: [{ nome: 'Reunião', programas: [], quando: 'microfone', ativo: false, ajustes: { modo: 2, propria_voz: true } }, { nome: 'Música', programas: ['spotify.exe'], quando: 'na_frente', ativo: true, ajustes: { modo: 1, eq: 7 } }],
   },
 };
 let curva = null;
+let arquivo = { app: 'meus-buds', formato: 1, origem: 'windows', curvas: [{ nome: 'Graves', bandas: [6, 5, 3, 1, 0, 0, 0, 1, 2] }], preferencias: { tema: 'light', cor: 'gelo', alerta_bateria: 25 } };
+let lido = null;
+let saude = { e: 380, d: 300, rapido: 'd', antes: { meses: 8, e: 430, d: 410 } };
 let cartao = { tipo: 'conectado', e: 82, d: 79, estojo: 64 };
 const muda = () => emite('visao', visao);
 function ajusta({ chave, valor }) {
@@ -49,6 +52,7 @@ const ACOES = {
   ensinar: q => setTimeout(() => { visao.config.eixo_sim = visao.config.eixo_nao = [0, 0, 1]; emite('ensinou', { sim: q === 'sim', ok: true }); muda(); }, 1500),
   esquecer_movimentos: () => { visao.config.eixo_sim = visao.config.eixo_nao = null; muda(); },
   testar_cabeca: () => setTimeout(() => emite('gesto', { sim: true }), 1800),
+  pausar_em: n => { visao.pausa = +n ? { minutos: +n, fim: Math.floor(Date.now() / 1000) + n * 60 } : null; muda(); },
   perfil: n => { visao.perfil = n || null; visao.perfil_fixo = Boolean(n); muda(); },
 };
 const FUNCOES = {
@@ -58,10 +62,24 @@ const FUNCOES = {
   programas: () => [{ exe: 'spotify.exe', titulo: 'Spotify' }, { exe: 'chrome.exe', titulo: 'Página inicial' }],
   microfones: () => [{ id: 'a', nome: 'Microfone (Realtek Audio)' }, { id: 'b', nome: 'Microfone USB' }],
   historico: () => Array.from({ length: 60 }, (_, i) => ({ t: Date.now() / 1000 - (60 - i) * 1300, e: 100 - (i * 3) % 60, d: 98 - (i * 3) % 58, c: 90 - Math.floor(i / 2) })),
+  saude: () => saude,
   cor_do_windows: () => '#db9ee5', integracao_instalada: () => 'falta', modo_de_desenvolvedor: () => false, instalar_integracao: () => true, sbc: () => false, definir_sbc: ({ ligado }) => ligado, escolher_programa: () => 'C:\\Exemplo\\programa.exe',
   desfazer_tudo: () => emite('aviso', { texto: 'Configuração original enviada ao fone.' }),
   restaurar_fabrica: ({ texto }) => emite(texto === 'RESTAURAR' ? 'aviso' : 'falhou', { chave: 'fabrica', texto: 'Simulação: nada foi enviado.' }),
   janela: () => {},
+  exportar_preferencias: () => true,
+  escolher_preferencias: () => {
+    lido = arquivo;
+    if (!lido) return null;
+    return lido.app !== 'meus-buds' ? 'invalido' : lido.origem === 'android' ? 'curvas' : 'tudo';
+  },
+  importar_preferencias: () => {
+    if (!lido) return;
+    if (lido.origem !== 'android') Object.assign(visao.config, lido.preferencias);
+    visao.config.eq_salvos = [...visao.config.eq_salvos.filter(s => lido.curvas.every(c => c.nome !== s.nome)), ...lido.curvas];
+    lido = null; muda();
+  },
+  descartar_preferencias: () => { lido = null; },
 };
 export const chama = async (nome, d) => structuredClone(FUNCOES[nome]?.(d));
 
@@ -71,5 +89,7 @@ window.buds = {
   config: p => { Object.assign(visao.config, p); muda(); },
   lugar: () => structuredClone(visao),
   curva: c => { curva = c; emite('curva'); },
+  arquivo: a => { arquivo = a; },
+  saude: r => { saude = r; emite('historico', FUNCOES.historico()); },
   cartao: c => { cartao = c; emite('cartao', c); },
 };

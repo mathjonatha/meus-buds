@@ -1,9 +1,9 @@
-b4-segmento .trilho{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:3px;border-radius:10px;background:var(--toque)}
-b4-segmento .trilho::before{content:"";position:absolute;inset:3px auto 3px 3px;width:calc((100% - 6px)/var(--n));border-radius:var(--r-p);background:var(--cor);transform:translateX(calc(var(--i)*100%));transition:transform .42s var(--mola),opacity var(--rapido)}
-b4-segmento .trilho.nenhum::before{opacity:0}
-b4-segmento button{position:relative;padding:6px 14px;border-radius:var(--r-p);white-space:nowrap;transition:color var(--rapido),transform var(--rapido)}
-b4-segmento button:active{transform:scale(.95)}
-b4-segmento [aria-checked=true]{color:var(--sobre-cor);font-weight:600}
-b4-segmento[grande] .trilho{padding:4px;border-radius:var(--r-g)}
-b4-segmento[grande] .trilho::before{inset:4px auto 4px 4px;width:calc((100% - 8px)/var(--n));border-radius:10px}
-b4-segmento[grande] button{height:40px;padding:0 6px}
+:is(b4-segmento,b4-pausa) .trilho{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:3px;border-radius:10px;background:var(--toque)}
+:is(b4-segmento,b4-pausa) .trilho::before{content:"";position:absolute;inset:3px auto 3px 3px;width:calc((100% - 6px)/var(--n));border-radius:var(--r-p);background:var(--cor);transform:translateX(calc(var(--i)*100%));transition:transform .42s var(--mola),opacity var(--rapido)}
+:is(b4-segmento,b4-pausa) .trilho.nenhum::before{opacity:0}
+:is(b4-segmento,b4-pausa) button{position:relative;padding:6px 14px;border-radius:var(--r-p);white-space:nowrap;transition:color var(--rapido),transform var(--rapido)}
+:is(b4-segmento,b4-pausa) button:active{transform:scale(.95)}
+:is(b4-segmento,b4-pausa) [aria-checked=true]{color:var(--sobre-cor);font-weight:600}
+:is(b4-segmento,b4-pausa)[grande] .trilho{padding:4px;border-radius:var(--r-g)}
+:is(b4-segmento,b4-pausa)[grande] .trilho::before{inset:4px auto 4px 4px;width:calc((100% - 8px)/var(--n));border-radius:10px}
+:is(b4-segmento,b4-pausa)[grande] button{height:40px;padding:0 6px}

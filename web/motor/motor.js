@@ -1,9 +1,11 @@
 import { ligaAtalhos } from './atalhos.js';
 import * as avisos from './avisos.js';
 import { Cabeca } from './cabeca.js';
+import { Carga } from './carga.js';
 import { Conexao } from './conexao.js';
 import { config, junta } from './config.js';
 import { Envio } from './envio.js';
+import { Estojo, noEstojo } from './estojo.js';
 import { grava, le } from './guarda.js';
 import { anota } from './historico.js';
 import { comando, pede } from './nucleo.js';
@@ -16,7 +18,6 @@ import { tr } from '../nucleo/idioma.js';
 
 let fone = pede('estado'), original = le('original'), buscando = false, bandasEm = 0, abertoEm = 0, avisouBateria = false, pintando = false;
 const noOuvido = f => (f.lugar_e === 'no_ouvido') + (f.lugar_d === 'no_ouvido');
-const noEstojo = l => l === 'no_estojo' || l === 'estojo_fechado';
 const valor = chave => fone.ajustes[chave] ?? null;
 const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -39,11 +40,13 @@ const envio = new Envio({
 });
 const perfis = new Perfis(valor, (k, v) => ajusta(k, v));
 const ouvir = new Ouvir(() => mudou());
+const estojo = new Estojo();
+const carga = new Carga();
 const cabeca = new Cabeca({ envia, age: a => age(a), aviso: avisos.postura, mudou });
 const conexao = new Conexao({
   mudou, chegou: b => pede('recebe', { bytes: [...b] }).forEach(recebe),
   abriu: () => { abertoEm = agora(); },
-  caiu: () => { fone = pede('caiu'); envio.limpa(); cabeca.desligou(); perfis.desligou(); ouvir.desliga(); buscando = avisouBateria = false; mudou(); },
+  caiu: () => { fone = pede('caiu'); envio.limpa(); cabeca.desligou(); perfis.desligou(); carga.desligou(); ouvir.desliga(); buscando = avisouBateria = false; mudou(); },
 });
 
 function guardaOriginal() {
@@ -102,6 +105,9 @@ function recebe(n) {
     if (n.id === 0x78 && antes.ajustes.modo !== fone.ajustes.modo) reaplica();
   }
   if (antes.bateria_e !== fone.bateria_e || antes.bateria_d !== fone.bateria_d) confereBateria();
+  if (estojo.confere(fone, config.alerta_bateria)) avisos.estojoBaixo();
+  const cheios = carga.confere(fone);
+  if (cheios && config.aviso_de_carga) avisos.carregado(...cheios);
   if (antes.multiponto?.aqui && fone.multiponto && !fone.multiponto.aqui) ouvir.desliga();
   mudou();
 }
@@ -155,10 +161,10 @@ function aplicaDaqui() {
     if (v !== null && !perfis.segura(chave, v) && cabe && valor(chave) !== v) ajusta(chave, v);
   }
 }
-export function configura(partes) {
+export function configura(partes, importada) {
   const mic = config.escuta_microfone;
   try { junta(partes); } catch (e) { return erro('config', e.message); }
-  if (config.daqui_ligado && fone.sincronizado && fone.multiponto?.aqui !== false && Object.keys(partes).some(k => k.startsWith('daqui_'))) aplicaDaqui();
+  if (!importada && config.daqui_ligado && fone.sincronizado && fone.multiponto?.aqui !== false && Object.keys(partes).some(k => k.startsWith('daqui_'))) aplicaDaqui();
   if ('escuta_volume' in partes) ouvir.volume();
   if (ouvir.ativa && mic !== config.escuta_microfone) { ouvir.desliga(); ouve(true); }
   mudou();

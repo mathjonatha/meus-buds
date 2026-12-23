@@ -1,4 +1,4 @@
-use super::{atualizacao::Atualizacao, conexao::Situacao, proximidade::Perto, Motor};
+use super::{atualizacao::Atualizacao, conexao::Situacao, pausa::Marcada, proximidade::Perto, Motor};
 use crate::config::Config;
 use b4_protocolo::Estado;
 use b4_windows::midia::Tocando;
@@ -17,6 +17,7 @@ pub struct Visao {
     pub microfone_mudo: Option<bool>,
     pub buscando: bool,
     pub ouvindo: bool,
+    pub pausa: Option<Marcada>,
     pub troca_ocupada: bool,
     pub tem_original: bool,
     pub versao: &'static str,
@@ -38,6 +39,7 @@ impl Motor {
             microfone_mudo: self.som.microfone.as_ref().map(|m| m.mudo),
             buscando: self.som.buscando,
             ouvindo: self.ouvir.ativa(),
+            pausa: self.pausa.marcada,
             troca_ocupada: self.conexao.troca_ocupada(),
             tem_original: self.original.is_some(),
             versao: crate::VERSAO,

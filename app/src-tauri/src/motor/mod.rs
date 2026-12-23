@@ -1,18 +1,23 @@
 mod acoes;
 mod atualizacao;
 mod cabeca;
+mod carga;
 mod cartoes;
 mod conexao;
 mod daqui;
 mod envio;
 mod escuta;
+mod estojo;
+mod fila;
 mod historico;
 mod letreiro;
 mod original;
+mod pausa;
 mod perfis;
 mod proximidade;
 mod recebimento;
 mod regras;
+mod saude;
 mod som;
 mod troca;
 mod visao;
@@ -20,9 +25,10 @@ mod visao;
 pub use atualizacao::Achado;
 pub use cartoes::Cartao;
 pub use historico::Amostra;
+pub use saude::resultado as saude;
 pub use visao::Visao;
 
-use crate::config::Config;
+use crate::config::{Config, Lido};
 use b4_protocolo::{Ajustes, Canal, Estado};
 use b4_windows::bluetooth::{Anuncio, Chegada, Ligacao};
 use b4_windows::midia::Midia;
@@ -37,6 +43,7 @@ pub enum Pedido {
     Ajustar(String, Value),
     Agir(String),
     Configurar(Value),
+    Importar(Lido),
     DesfazerTudo,
     RestaurarFabrica(String),
 }
@@ -78,11 +85,16 @@ pub struct Motor {
     troca: troca::Troca,
     perfis: perfis::Perfis,
     regras: regras::Regras,
+    estojo: estojo::Estojo,
+    carga: carga::Carga,
+    fila: fila::Fila,
     cabeca: cabeca::Cabeca,
     som: som::Som,
     ouvir: escuta::Ouvir,
     historico: historico::Historico,
+    saude: saude::Saude,
     letreiro: letreiro::Letreiro,
+    pausa: pausa::Pausa,
     daqui: b4_protocolo::Daqui,
     atualizacao: atualizacao::Controle,
     inicio: Instant,
@@ -104,11 +116,16 @@ impl Motor {
             troca: Default::default(),
             perfis: Default::default(),
             regras: Default::default(),
+            estojo: Default::default(),
+            carga: Default::default(),
+            fila: Default::default(),
             cabeca: Default::default(),
             som: Default::default(),
             ouvir: Default::default(),
             historico: historico::Historico::carrega(),
+            saude: saude::Saude::carrega(),
             letreiro: Default::default(),
+            pausa: Default::default(),
             daqui: Default::default(),
             atualizacao: atualizacao::Controle::novo(),
             inicio: Instant::now(),
@@ -139,8 +156,11 @@ impl Motor {
                 self.tique_cabeca(agora);
                 self.tique_som();
                 self.tique_chamado(agora);
+                self.tique_saude();
                 self.tique_historico();
+                self.tique_fila(agora);
                 self.tique_daqui(agora);
+                self.tique_pausa(agora);
                 self.tique_atualizacao(agora);
             }
             let demora = agora.elapsed();
@@ -176,6 +196,7 @@ impl Motor {
             }
             Pedido::Agir(a) => self.age(&a),
             Pedido::Configurar(v) => self.configura(v),
+            Pedido::Importar(l) => drop(self.adota(l.aplica(&self.config))),
             Pedido::DesfazerTudo => self.desfaz_tudo(),
             Pedido::RestaurarFabrica(t) => self.restaura_fabrica(&t),
         }
@@ -184,20 +205,25 @@ impl Motor {
     fn configura(&mut self, v: Value) {
         match self.config.junta(v) {
             Ok(nova) => {
-                let antes = std::mem::replace(&mut self.config, nova);
-                if antes.proximidade && !self.config.proximidade {
-                    self.config.dono = None;
-                }
-                if antes != self.config {
-                    self.config.salva();
-                    self.saida.configurou(&antes, &self.config);
-                    self.daqui_configurou(&antes);
-                    self.escuta_configurou(antes.escuta_microfone != self.config.escuta_microfone);
-                }
-                self.mudou = true;
+                let antes = self.adota(nova);
+                self.daqui_configurou(&antes);
             }
             Err(e) => self.erro("config", &e),
         }
+    }
+
+    fn adota(&mut self, nova: Config) -> Config {
+        let antes = std::mem::replace(&mut self.config, nova);
+        if antes.proximidade && !self.config.proximidade {
+            self.config.dono = None;
+        }
+        if antes != self.config {
+            self.config.salva();
+            self.saida.configurou(&antes, &self.config);
+            self.escuta_configurou(antes.escuta_microfone != self.config.escuta_microfone);
+        }
+        self.mudou = true;
+        antes
     }
 
     fn erro(&self, chave: &str, texto: &str) {

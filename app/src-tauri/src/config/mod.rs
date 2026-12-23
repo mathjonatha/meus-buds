@@ -1,10 +1,12 @@
+mod exporta;
 mod perfil;
 
+pub use exporta::{exporta, Lido};
 pub use perfil::{Perfil, Quando};
 
 use crate::arquivos;
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
+use serde_json::{json, Map, Value};
 use std::collections::BTreeMap;
 
 const ARQUIVO: &str = "config.json";
@@ -36,6 +38,7 @@ pub struct Config {
     pub estilo_aviso: String,
     pub posicao_cartao: String,
     pub alerta_bateria: u8,
+    pub aviso_de_carga: bool,
     pub proximidade: bool,
     pub alcance: String,
     pub conectar_sozinho: bool,
@@ -91,6 +94,7 @@ impl Default for Config {
             estilo_aviso: s("cartao"),
             posicao_cartao: s("baixo_direita"),
             alerta_bateria: 15,
+            aviso_de_carga: true,
             proximidade: true,
             alcance: s("sala"),
             conectar_sozinho: false,
@@ -146,14 +150,18 @@ impl Config {
         if let Ok(c) = serde_json::from_value(guardado.clone()) {
             return (c, Vec::new());
         }
-        let (mut c, mut recusados) = (Self::default(), Vec::new());
-        for (k, v) in guardado.as_object().cloned().unwrap_or_default() {
-            match c.junta(serde_json::json!({ k.as_str(): v })) {
-                Ok(n) => c = n,
+        Self::default().junta_uma_a_uma(guardado.as_object().cloned().unwrap_or_default())
+    }
+
+    fn junta_uma_a_uma(mut self, partes: Map<String, Value>) -> (Self, Vec<String>) {
+        let mut recusados = Vec::new();
+        for (k, v) in partes {
+            match self.junta(json!({ k.as_str(): v })) {
+                Ok(n) => self = n,
                 Err(_) => recusados.push(k),
             }
         }
-        (c, recusados)
+        (self, recusados)
     }
 
     pub fn salva(&self) {
@@ -194,7 +202,6 @@ impl Config {
 #[cfg(test)]
 mod testes {
     use super::*;
-    use serde_json::json;
 
     #[test]
     fn junta_so_o_que_veio() {

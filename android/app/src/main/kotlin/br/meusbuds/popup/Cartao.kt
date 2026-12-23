@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -43,8 +44,32 @@ import br.meusbuds.visual.Ritmo
 import br.meusbuds.visual.tr
 import kotlinx.coroutines.delay
 
-enum class Cartao(val dura: Long) {
-    Conectado(6500), PertoLivre(16_000), PertoEmUso(16_000), SemPar(16_000), Bateria(9000)
+enum class Cartao(val dura: Long, val saiE: Boolean = false, val saiD: Boolean = false, val curto: Boolean = false) {
+    Conectado(6500, saiE = true, saiD = true), PertoLivre(16_000), PertoEmUso(16_000), SemPar(16_000), Bateria(9000), Estojo(9000),
+    EsquerdoCarregado(6500, saiE = true), DireitoCarregado(6500, saiD = true), Carregados(6500, saiE = true, saiD = true),
+    Postura(12_000, curto = true);
+
+    val titulo get() = when (this) {
+        Conectado -> tr("Buds4 Pro conectado")
+        Bateria -> tr("Bateria acabando")
+        Estojo -> tr("Estojo com pouca carga")
+        EsquerdoCarregado -> tr("Fone esquerdo carregado")
+        DireitoCarregado -> tr("Fone direito carregado")
+        Carregados -> tr("Fones carregados")
+        Postura -> tr("Hora de endireitar o pescoço")
+        PertoLivre, PertoEmUso, SemPar -> tr("Buds4 Pro por perto")
+    }
+
+    val detalhe get() = when (this) {
+        PertoEmUso -> tr("Em uso em outro aparelho. Trazer?")
+        PertoLivre -> tr("Quer conectar a este {0}?", APARELHO)
+        SemPar -> tr("Ainda não estão pareados com este {0}.", APARELHO)
+        Bateria -> tr("Coloque os fones no estojo quando puder.")
+        Estojo -> tr("Carregue o estojo quando puder.")
+        EsquerdoCarregado, DireitoCarregado, Carregados -> tr("Já pode voltar a usar.")
+        Postura -> tr("Sua cabeça está inclinada há alguns minutos.")
+        Conectado -> null
+    }
 }
 
 private val SO_ESTOJO = Pose(e = false, d = false, estojo = true, aberto = false)
@@ -56,55 +81,57 @@ private suspend fun Controle3d.encena(c: Cartao) {
     }
     arruma(SO_ESTOJO, jaNoLugar = true)
     gira()
+    if (c == Cartao.Estojo) return
     delay(620)
     arruma(SO_ESTOJO.copy(aberto = true))
-    if (c != Cartao.Conectado) return
+    if (!c.saiE && !c.saiD) return
     delay(420)
-    arruma(Pose(e = true, d = true, estojo = true, aberto = true))
+    arruma(Pose(e = c.saiE, d = c.saiD, estojo = true, aberto = true))
     gira()
 }
 
 @Composable
-fun ConteudoCartao(cartao: Cartao, traz: () -> Unit, fecha: () -> Unit, modifier: Modifier = Modifier) {
+fun ConteudoCartao(cartao: Cartao, aceita: () -> Unit, fecha: () -> Unit, modifier: Modifier = Modifier) {
     val c = LocalCores.current
     val fone = LocalContext.current.fone
     val e by fone.estado.collectAsState()
     val config by fone.preferencias.config.collectAsState()
     val controle = remember { Controle3d() }
-    LaunchedEffect(cartao) { controle.encena(cartao) }
+    LaunchedEffect(cartao) { if (!cartao.curto) controle.encena(cartao) }
 
     Column(
         modifier.fillMaxWidth().clip(Forma.cartao).background(c.alto).padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(
-            when (cartao) {
-                Cartao.Conectado -> tr("Buds4 Pro conectado")
-                Cartao.Bateria -> tr("Bateria acabando")
-                else -> tr("Buds4 Pro por perto")
-            },
-            style = Letra.titulo, textAlign = TextAlign.Center,
-        )
-        val detalhe = when (cartao) {
-            Cartao.PertoEmUso -> tr("Em uso em outro aparelho. Trazer?")
-            Cartao.PertoLivre -> tr("Quer conectar a este {0}?", APARELHO)
-            Cartao.SemPar -> tr("Ainda não estão pareados com este {0}.", APARELHO)
-            Cartao.Bateria -> tr("Coloque os fones no estojo quando puder.")
-            Cartao.Conectado -> null
+        Text(cartao.titulo, style = Letra.titulo, textAlign = TextAlign.Center)
+        cartao.detalhe?.let { Text(it, Modifier.padding(top = 4.dp), c.apagado, textAlign = TextAlign.Center) }
+        if (!cartao.curto) {
+            val cabe = if (cartao == Cartao.Estojo) 160.dp else 230.dp
+            Fone3d(controle, corReal(config.corDoFone, e.cor), Modifier.fillMaxWidth().padding(top = 10.dp).height(cabe).wrapContentHeight(Alignment.Bottom, unbounded = true).height(230.dp))
         }
-        detalhe?.let { Text(it, Modifier.padding(top = 4.dp), c.apagado, textAlign = TextAlign.Center) }
-        Fone3d(controle, corReal(config.corDoFone, e.cor), Modifier.fillMaxWidth().padding(top = 10.dp).height(230.dp))
-        if (cartao == Cartao.Conectado || cartao == Cartao.Bateria) {
+        if (cartao == Cartao.Estojo) {
+            Nivel(tr("Estojo"), e.estojo, config.alertaBateria, 1200)
+        } else if (cartao == Cartao.Conectado || cartao == Cartao.Bateria) {
             Row(Modifier.fillMaxWidth(), Arrangement.SpaceEvenly) {
                 Nivel(tr("Esquerdo"), e.esquerdo, config.alertaBateria, 1200)
                 Nivel(tr("Estojo"), e.estojo, config.alertaBateria, 1400)
                 Nivel(tr("Direito"), e.direito, config.alertaBateria, 1300)
             }
+        } else if (cartao.saiE || cartao.saiD) {
+            Row(Modifier.fillMaxWidth(), Arrangement.SpaceEvenly) {
+                if (cartao.saiE) Nivel(tr("Esquerdo"), e.esquerdo, config.alertaBateria, 1200)
+                if (cartao.saiD) Nivel(tr("Direito"), e.direito, config.alertaBateria, 1300)
+            }
         } else {
-            Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp)) {
-                Botao(tr("Agora não"), Modifier.weight(1f), faz = fecha)
-                val acao = when (cartao) { Cartao.PertoEmUso -> tr("Trazer para cá"); Cartao.SemPar -> tr("Parear"); else -> tr("Conectar") }
-                Botao(acao, Modifier.weight(1f), cheio = true, faz = traz)
+            Row(Modifier.fillMaxWidth().padding(top = if (cartao.curto) 14.dp else 0.dp), Arrangement.spacedBy(10.dp)) {
+                Botao(if (cartao == Cartao.Postura) tr("Certo") else tr("Agora não"), if (cartao == Cartao.Postura) Modifier else Modifier.weight(1f), faz = fecha)
+                val acao = when (cartao) {
+                    Cartao.PertoEmUso -> tr("Trazer para cá")
+                    Cartao.SemPar -> tr("Parear")
+                    Cartao.Postura -> tr("Estou reto agora")
+                    else -> tr("Conectar")
+                }
+                Botao(acao, Modifier.weight(1f), cheio = true, faz = aceita)
             }
         }
     }

@@ -4,10 +4,11 @@ import { tr } from './idioma.js';
 export const MODOS = [[0, tr('Desligado')], [1, 'ANC'], [2, tr('Ambiente')], [3, tr('Adaptativo')]];
 export const EQ = [[0, tr('Equilibrado')], [1, tr('Mais graves')], [2, tr('Suave')], [3, tr('Dinâmico')], [4, tr('Nítido')], [5, tr('Mais agudos')], [7, tr('Meu')]];
 export const TEMPOS = [[0, '5 s'], [1, '10 s'], [2, '15 s']];
+export const PAUSAS = [[0, tr('Desligado')], [15, '15 min'], [30, '30 min'], [60, '60 min']];
 export const LUGARES = { no_ouvido: tr('No ouvido'), fora: tr('Fora do ouvido'), no_estojo: tr('No estojo'), estojo_fechado: tr('Estojo fechado'), desconhecido: tr('Sem sinal') };
 const SEGURAR = [[2, tr('Alternar ruído')], [1, tr('Assistente de voz')], [3, tr('Volume')], [4, 'Spotify']];
 export const LISTAS = {
-  modos: MODOS, eq: EQ, tempos: TEMPOS,
+  modos: MODOS, eq: EQ, tempos: TEMPOS, pausas: PAUSAS,
   segurar_e: [...SEGURAR, [5, tr('Ação deste app')]],
   segurar_d: [...SEGURAR, [6, tr('Ação deste app')]],
   temas: [['dark', tr('Escuro')], ['light', tr('Claro')], ['', tr('Sistema')]],

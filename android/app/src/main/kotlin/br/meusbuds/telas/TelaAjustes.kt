@@ -65,7 +65,11 @@ fun TelaAjustes() {
         Chave(Campos.falarSemParar, tr("Falar sem interrupção"), tr("Recurso de voz da Samsung"))
         Chave(Campos.comandosVoz, tr("Comandos de voz"), tr("Reconhecidos pelo próprio fone, no idioma instalado nele"))
     }
+    EscolheNotificacao()
+    SecaoDosWidgets()
+    Permissoes()
     Ferramentas()
+    Saude()
     Sobre()
     Restaurar()
     Idiomas()

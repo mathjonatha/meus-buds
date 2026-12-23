@@ -1,6 +1,7 @@
 use super::{Cartao, Motor};
 use b4_protocolo::Estado;
 use b4_windows::{midia::Tecla, sistema};
+use std::time::Instant;
 
 #[derive(Default)]
 pub struct Regras {
@@ -45,6 +46,7 @@ impl Motor {
             self.regras.avisou_bateria = true;
             let c = Cartao::Bateria { e: e.bateria_e, d: e.bateria_d, estojo: e.bateria_estojo };
             self.saida.cartao(&c, &self.config);
+            self.fila.ocupa(&c, Instant::now());
         } else if menor.is_some_and(|b| b > self.config.alerta_bateria.saturating_add(5)) {
             self.regras.avisou_bateria = false;
         }

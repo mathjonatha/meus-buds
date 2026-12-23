@@ -1,6 +1,7 @@
 import { $ } from './dom.js';
 import { instala, instalado, ouveInstalacao, podeInstalar } from '../motor/instala.js';
 import { DAQUI } from '../telas/daqui.js';
+import { ligaPreferencias, PREFERENCIAS } from '../telas/preferencias.js';
 import { tr } from './idioma.js';
 
 const BAIXAR = 'https://github.com/mathjonatha/meus-buds/releases/latest/download/';
@@ -30,6 +31,7 @@ export const SECOES_PROPRIAS = {
     <b4-chave config="avisos_do_navegador" titulo="${tr('Notificações do navegador')}" descricao="${tr('Funcionam com a página aberta, mesmo em segundo plano')}"></b4-chave>
     <b4-chave config="cartao_ao_conectar" quando="config.avisos_do_navegador" titulo="${tr('Avisar ao conectar')}" descricao="${tr('Mostra a bateria e traz botões para trocar o modo')}"></b4-chave>
     <b4-nivel config="alerta_bateria" quando="config.avisos_do_navegador" min="5" max="50" passo="5" formato="%" titulo="${tr('Avisar bateria em')}"></b4-nivel>
+    <b4-chave config="aviso_de_carga" quando="config.avisos_do_navegador" titulo="${tr('Avisar quando terminar de carregar')}" descricao="${tr('Com a tampa aberta ou com um fone em uso. De tampa fechada, os fones desconectam')}"></b4-chave>
     <b4-chave config="icone_bateria" titulo="${tr('Bateria no ícone do aplicativo')}" descricao="${tr('Aparece quando o Meus Buds está instalado pelo navegador')}"></b4-chave></section>`],
   chamadas: [tr('Chamadas e áudio'), `<section><h1>${tr('Chamadas')}</h1>
     <b4-chave campo="propria_voz" titulo="${tr('Ouvir minha voz em chamadas')}"></b4-chave>
@@ -44,6 +46,7 @@ export const SECOES_PROPRIAS = {
     <div class="linha"><span class="rotulo">${tr('Instalar como aplicativo')}<small id="r-instalar"></small></span><button class="botao cheio" id="instalar">${tr('Instalar')}</button></div>
     <div class="linha" ${'documentPictureInPicture' in window ? '' : 'hidden'}><span class="rotulo">${tr('Janela flutuante')}<small>${tr('Bateria e modos sempre por cima das outras janelas')}</small></span><button class="botao" id="flutuar">${tr('Abrir')}</button></div>
     <div class="linha"><span class="rotulo">${tr('Esquecer estes fones')}<small>${tr('O navegador deixa de ter acesso a eles até você escolher de novo')}</small></span><button class="botao" id="esquecer-fone">${tr('Esquecer')}</button></div>
+    ${PREFERENCIAS}
     <section><h1>${tr('Aplicativos')}</h1><p class="nota">${tr('Som que troca de aparelho ao dar play, perfis por programa e avisos ao abrir o estojo só existem nos aplicativos.')}</p>
     <div class="linha"><span class="rotulo">${tr('Windows 11')}</span><button class="botao" data-baixa="MeusBuds-instalador.exe">${tr('Baixar')}</button></div>
     <div class="linha"><span class="rotulo">${tr('Android 12 ou mais novo')}</span><button class="botao" data-baixa="MeusBuds-android.apk">${tr('Baixar')}</button></div></section></section>`],
@@ -55,6 +58,7 @@ export const LIGA_PROPRIA = {
     const b = $('#instalar', el), r = $('#r-instalar', el);
     b.onclick = instala;
     $('#flutuar', el).onclick = () => age('painel');
+    ligaPreferencias(el);
     $('#esquecer-fone', el).onclick = () => age('esquecer_fone');
     el.onclick = e => { const x = e.target.dataset.baixa; if (x) open(BAIXAR + x, '_blank', 'noopener'); };
     const solta = ouveInstalacao(() => { b.disabled = !podeInstalar(); r.textContent = instalado() ? tr('Já está aberto como aplicativo') : podeInstalar() ? tr('Janela própria, ícone na área de trabalho e funciona sem internet') : tr('Já instalado, ou use o menu do navegador para instalar'); });

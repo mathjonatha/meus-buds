@@ -10,7 +10,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 button:disabled{cursor:default}
 svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 :focus-visible{outline:2px solid var(--cor);outline-offset:2px}
-b4-segmento,b4-nivel,b4-chave,b4-menu,b4-bateria,b4-equalizador,b4-campo,b4-fone3d,b4-grafico,b4-atalho,b4-rota,b4-acao,b4-ciclo,b4-perfis{display:block}
+b4-segmento,b4-nivel,b4-chave,b4-menu,b4-bateria,b4-equalizador,b4-campo,b4-fone3d,b4-grafico,b4-atalho,b4-rota,b4-acao,b4-ciclo,b4-perfis,b4-pausa{display:block}
 
 .so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .apagado{color:var(--apagado)}

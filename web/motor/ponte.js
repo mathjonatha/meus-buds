@@ -3,6 +3,7 @@ import { config } from './config.js';
 import { historico } from './historico.js';
 import * as motor from './motor.js';
 import { microfones } from './ouvir.js';
+import * as preferencias from './preferencias.js';
 import { emite, erro } from './sinais.js';
 
 export { escuta } from './sinais.js';
@@ -31,6 +32,10 @@ const FUNCOES = {
   restaurar_fabrica: ({ texto }) => motor.fabrica(texto),
   historico, microfones, curva,
   programas: () => [],
+  exportar_preferencias: preferencias.exporta,
+  escolher_preferencias: preferencias.escolhe,
+  importar_preferencias: preferencias.importa,
+  descartar_preferencias: preferencias.descarta,
 };
 export const chama = async (nome, dados = {}) => {
   const r = await FUNCOES[nome]?.(dados);

@@ -3,6 +3,7 @@ import { atual, configura, ouve } from '../nucleo/loja.js';
 import { age, chama, escuta } from '../nucleo/ponte.js';
 import { LIGA_PROPRIA, ORDEM_DAS_SECOES, SECOES_PROPRIAS, WEB } from '../nucleo/plataforma.js';
 import { abreFabrica } from './fabrica.js';
+import { ligaPreferencias, PREFERENCIAS } from './preferencias.js';
 import { PROJETO } from '../nucleo/projeto.js';
 import { IDIOMA, IDIOMAS, REGIAO, tr, trocaIdioma } from '../nucleo/idioma.js';
 
@@ -23,7 +24,8 @@ const SECOES = {
     <b4-chave config="cartao_ao_conectar" titulo="${tr('Avisar ao conectar')}" descricao="${tr('Mostra os fones e a bateria de cada um e do estojo')}"></b4-chave>
     <b4-menu config="estilo_aviso" opcoes="avisos" titulo="${tr('Tipo de aviso')}"></b4-menu>
     <b4-menu config="posicao_cartao" quando="config.estilo_aviso=cartao" opcoes="posicoes" titulo="${tr('Lugar do cartão')}"></b4-menu>
-    <b4-nivel config="alerta_bateria" min="5" max="50" passo="5" formato="%" titulo="${tr('Avisar bateria em')}"></b4-nivel></section></section>`],
+    <b4-nivel config="alerta_bateria" min="5" max="50" passo="5" formato="%" titulo="${tr('Avisar bateria em')}"></b4-nivel>
+    <b4-chave config="aviso_de_carga" titulo="${tr('Avisar quando terminar de carregar')}" descricao="${tr('Com a tampa aberta ou com um fone em uso. De tampa fechada, os fones desconectam')}"></b4-chave></section></section>`],
   chamadas: [tr('Chamadas e áudio'), `<section><h1>${tr('Chamadas')}</h1>
     <b4-chave campo="propria_voz" titulo="${tr('Ouvir minha voz em chamadas')}"></b4-chave>
     <b4-chave campo="caminho_chamada" titulo="${tr('Passar a chamada para o fone ao colocar')}" descricao="${tr('E de volta ao celular ao tirar')}"></b4-chave>
@@ -34,7 +36,7 @@ const SECOES = {
     <b4-chave campo="baixa_latencia" titulo="${tr('Baixa latência')}" descricao="${tr('Menos atraso em jogos e vídeos')}"></b4-chave>
     <b4-chave campo="espacial" titulo="${tr('Áudio 360')}" descricao="${tr('Ativa no fone. O efeito completo depende de um aparelho Galaxy')}"></b4-chave>
     <label class="linha"><span class="rotulo">${tr('Forçar codec SBC no Windows')}<small>${tr('Menos atraso, um pouco menos de qualidade. Vale para todos os fones deste computador e pede permissão de administrador')}</small></span><input type="checkbox" role="switch" class="chave" id="sbc"></label></section></section>`],
-  bateria: [tr('Bateria'), `<section><h1>${tr('Últimas 24 horas')}</h1><b4-grafico horas="24"></b4-grafico><section><h1>${tr('Últimos 7 dias')}</h1><b4-grafico horas="168"></b4-grafico></section></section>`],
+  bateria: [tr('Bateria'), `<section><h1>${tr('Últimas 24 horas')}</h1><b4-grafico horas="24"></b4-grafico><section><h1>${tr('Últimos 7 dias')}</h1><b4-grafico horas="168"></b4-grafico></section>${WEB ? '' : `<section><h1>${tr('Saúde da bateria')}</h1><div id="saude"></div></section>`}</section>`],
   ferramentas: [tr('Ferramentas'), `<section><h1>${tr('Ferramentas')}</h1>
     <div class="linha"><span class="rotulo">${tr('Teste de encaixe')}<small id="r-encaixe">${tr('Coloque os dois fones e toque em testar. Um som será reproduzido')}</small></span><button class="botao" id="encaixe">${tr('Testar')}</button></div>
     <div class="linha"><span class="rotulo">${tr('Autoteste')}<small id="r-autoteste">${tr('O fone confere os próprios sensores')}</small></span><button class="botao" id="autoteste">${tr('Conferir')}</button></div>
@@ -50,7 +52,8 @@ const SECOES = {
   aplicativo: [tr('Aplicativo'), `<section><h1>${tr('Aplicativo')}</h1>
     <b4-chave config="iniciar_com_windows" titulo="${tr('Iniciar com o Windows')}" descricao="${tr('Abre direto na bandeja')}"></b4-chave>
     <b4-chave config="fechar_para_bandeja" titulo="${tr('Continuar na bandeja ao fechar')}" descricao="${tr('Necessário para avisos, perfis e atalhos')}"></b4-chave>
-    <b4-chave config="atualizar_sozinho" titulo="${tr('Atualizar sozinho')}" descricao="${tr('Baixa a versão nova do GitHub e instala quando os fones não estiverem em uso')}"></b4-chave></section>`],
+    <b4-chave config="atualizar_sozinho" titulo="${tr('Atualizar sozinho')}" descricao="${tr('Baixa a versão nova do GitHub e instala quando os fones não estiverem em uso')}"></b4-chave>
+    ${PREFERENCIAS}</section>`],
   sobre: [tr('Sobre o fone'), `<section><h1>${tr('Sobre o fone')}</h1><dl id="infos"></dl>
     <section><p class="nota">${tr('Este app não atualiza o firmware. Para isso, use o app Galaxy Buds da Samsung ou o Galaxy Wearable.')}</p>
     <p class="nota">${tr('Modelo 3D: “SUMSUNG Buds 4 Pro”, de zhe_kan, CC BY-NC-SA 4.0. Protocolo: GalaxyBudsClient, Pods4, BudsBar, buds-connect e BudsSwitch.')}</p></section></section>`],
@@ -70,6 +73,26 @@ const CORES = [['pessego', tr('Pêssego'), '#f4ad88'], ['gelo', tr('Gelo'), '#a5
 const INFOS = [['firmware_e', tr('Firmware esquerdo')], ['firmware_d', tr('Firmware direito')], ['hardware', tr('Hardware')], ['estojo_versao', tr('Versão do estojo')], ['serie_e', tr('Série esquerdo')], ['serie_d', tr('Série direito')], ['estojo_serie', tr('Série do estojo')], ['sku_e', 'SKU'], ['ciclos_e', tr('Ciclos de carga esquerdo')], ['ciclos_d', tr('Ciclos de carga direito')], ['temperatura_e', tr('Temperatura esquerdo'), '°C'], ['temperatura_d', tr('Temperatura direito'), '°C'], ['tensao_e', tr('Tensão esquerdo'), 'V'], ['tensao_d', tr('Tensão direito'), 'V'], ['versao_voz', tr('Pacote de voz')]];
 
 const LIGA = {
+  aplicativo: ligaPreferencias,
+  bateria(el) {
+    const s = $('#saude', el);
+    if (!s) return;
+    const tempo = n => tr('{0} h {1} min', Math.floor(n / 60), n % 60);
+    const mostra = async () => {
+      const r = await chama('saude');
+      if (!r) return s.innerHTML = `<p class="nota">${tr('Juntando dados. Aparece depois de algumas horas de uso.')}</p>`;
+      const ritmo = { e: tr('O esquerdo gasta mais rápido que o direito'), d: tr('O direito gasta mais rápido que o esquerdo') }[r.rapido] ?? tr('Os dois gastam no mesmo ritmo');
+      const antes = r.antes ? `<small>${tr('Há {0} meses: esquerdo {1}, direito {2}', r.antes.meses, tempo(r.antes.e), tempo(r.antes.d))}</small>` : '';
+      s.innerHTML = `<h2>${tr('Uma carga dura cerca de')}</h2>
+        <div class="linha"><span class="rotulo">${tr('Esquerdo')}</span><span class="valor">${tempo(r.e)}</span></div>
+        <div class="linha"><span class="rotulo">${tr('Direito')}</span><span class="valor">${tempo(r.d)}</span></div>
+        <div class="linha"><span class="rotulo">${ritmo}${antes}</span></div>
+        <p class="nota">${tr('É uma estimativa deste aparelho. Chamadas e modo de ruído mudam a duração.')}</p>`;
+    };
+    mostra();
+    const solta = escuta('historico', mostra);
+    return () => solta.then(x => x());
+  },
   aparencia(el) {
     const c = $('.cores', el);
     c.innerHTML = CORES.map(([k, t, x]) => `<button role="radio" data-cor="${k}" aria-label="${t}" title="${t}" style="--c:${x}"></button>`).join('');

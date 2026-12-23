@@ -35,6 +35,7 @@ fun TelaSom() {
         }
         Chave(Campos.eqAdaptativo, tr("Equalizador adaptativo"), tr("Corrige o som conforme o encaixe no seu ouvido"))
     }
+    PausarAMusica()
     Secao(tr("Ruído")) {
         Segmento(MODOS, a.modo.takeIf { e.sincronizado }, ativo = e.sincronizado) { fone.ajusta(Campos.modo, it) }
         Nivel(Campos.nivelAnc, tr("Intensidade do ANC"))

@@ -18,6 +18,11 @@ const TIPOS = {
   }),
   conectado: c => ({ titulo: tr('Buds4 Pro conectado'), texto: '', niveis: c, dura: 6500, cena: 'chegada' }),
   bateria: c => ({ titulo: tr('Bateria acabando'), texto: tr('Coloque os fones no estojo quando puder.'), niveis: c, dura: 9000, cena: 'par' }),
+  estojo: c => ({ titulo: tr('Estojo com pouca carga'), texto: tr('Carregue o estojo quando puder.'), niveis: c, dura: 9000, cena: 'estojo' }),
+  carregado: c => ({
+    titulo: c.e == null ? tr('Fone direito carregado') : c.d == null ? tr('Fone esquerdo carregado') : tr('Fones carregados'),
+    texto: tr('Já pode voltar a usar.'), niveis: c, dura: 6500, cena: 'carregado',
+  }),
   nao_respondeu: () => ({ titulo: tr('Os fones não responderam'), texto: tr('Abra o estojo perto do computador e tente de novo.'), acoes: [['conectar', tr('Tentar de novo')], ['', tr('Fechar')]], dura: 10_000, cena: 'convite' }),
   atualizacao: c => ({ titulo: tr('Versão {0} pronta', c.versao), texto: tr('O app fecha por alguns segundos e volta sozinho.'), acoes: [['atualizar', tr('Atualizar agora')], ['', tr('Depois')]], dura: 16_000, curto: true }),
   atualizado: c => ({ titulo: tr('Meus Buds atualizado'), texto: tr('Agora na versão {0}.', c.versao), acoes: [[novidadesDe(c.versao), tr('Ver novidades')], ['', tr('Fechar')]], dura: 8000, curto: true }),
@@ -25,12 +30,12 @@ const TIPOS = {
 };
 
 const CENAS = {
-  async chegada(c, eu) {
+  async chegada(c, eu, fora = { e: true, d: true }) {
     c.arruma({ e: false, d: false, estojo: true, aberto: false }); c.instala(); tresD.gira();
     await espera(520); if (eu !== vez) return;
     c.arruma({ e: false, d: false, estojo: true, aberto: true }); tresD.acorda();
     await espera(420); if (eu !== vez) return;
-    c.arruma({ e: true, d: true, estojo: true, aberto: true }); tresD.gira();
+    c.arruma({ ...fora, estojo: true, aberto: true }); tresD.gira();
   },
   async convite(c, eu) {
     c.arruma({ e: false, d: false, estojo: true, aberto: false }); c.instala(); tresD.gira(1);
@@ -38,6 +43,8 @@ const CENAS = {
     c.arruma({ e: false, d: false, estojo: true, aberto: true }); tresD.acorda();
   },
   async par(c) { c.arruma({ e: true, d: true, estojo: false, aberto: false }); c.instala(); tresD.gira(); },
+  carregado(c, eu, { e, d }) { return this.chegada(c, eu, { e: e != null, d: d != null }); },
+  async estojo(c) { c.arruma({ e: false, d: false, estojo: true, aberto: false }); c.instala(); tresD.gira(); },
 };
 
 async function mostra(dados) {
@@ -50,16 +57,16 @@ async function mostra(dados) {
   niveis.hidden = !t.niveis;
   if (t.niveis) {
     const lim = atual()?.config.alerta_bateria ?? 15;
-    niveis.innerHTML = [['e', tr('Esquerdo'), 1500], ['estojo', tr('Estojo'), 1700], ['d', tr('Direito'), 1600]].map(([k, n, ms]) => {
+    niveis.innerHTML = [['e', tr('Esquerdo'), 1500], ['estojo', tr('Estojo'), 1700], ['d', tr('Direito'), 1600]].filter(([k]) => k in t.niveis).map(([k, n, ms]) => {
       const x = t.niveis[k];
-      return `<div style="--espera:${t.cena === 'chegada' ? ms : 100}ms">${cargaHtml(x, x != null && x <= lim ? 'baixa' : '')}<span><strong>${numero(x)}</strong><small class="nota">${n}</small></span></div>`;
+      return `<div style="--espera:${t.cena === 'chegada' || t.cena === 'carregado' ? ms : 100}ms">${cargaHtml(x, x != null && x <= lim ? 'baixa' : '')}<span><strong>${numero(x)}</strong><small class="nota">${n}</small></span></div>`;
     }).join('');
   }
   acoes.hidden = !t.acoes;
   acoes.replaceChildren(...(t.acoes ?? []).map(([a, texto], i) => Object.assign(document.createElement('button'), { className: 'botao' + (i ? '' : ' cheio'), textContent: texto, onclick: () => { if (a) age(a); if (i || a !== 'conectar') some(eu); else esperaConexao(eu); } })));
   janela('pronta');
   await tresD.pronta;
-  if (tresD.carregada && t.cena) CENAS[t.cena](tresD.cena, eu);
+  if (tresD.carregada && t.cena) CENAS[t.cena](tresD.cena, eu, dados);
   await espera(t.dura);
   while (eu === vez && cx.matches(':hover')) await espera(400);
   some(eu);

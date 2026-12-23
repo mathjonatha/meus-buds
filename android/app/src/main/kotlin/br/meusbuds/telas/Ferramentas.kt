@@ -69,6 +69,7 @@ fun Ferramentas() {
             Botao(tr("Iniciar"), ativo = ligado) { parear = true }
         }
         ChaveLocal(tr("Atualizar sozinho"), tr("Baixa a versão nova do GitHub, só no Wi-Fi, e instala quando os fones não estiverem em uso"), { it.atualizarSozinho }) { copy(atualizarSozinho = it) }
+        PreferenciasEmArquivo()
         Chave(tr("Modo demonstração"), tr("Mostra o app funcionando sem os fones. Nada é enviado a eles"), demonstrando) { fone.demonstra(it) }
     }
     if (parear) AlertDialog(

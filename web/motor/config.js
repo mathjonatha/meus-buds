@@ -1,7 +1,7 @@
 import { grava, le } from './guarda.js';
 
-const PADRAO = {
-  tema: 'dark', cor: 'pessego', cor_fone: 'auto', cartao_ao_conectar: true, avisos_do_navegador: false, icone_bateria: true, alerta_bateria: 15,
+export const PADRAO = {
+  tema: 'dark', cor: 'pessego', cor_fone: 'auto', cartao_ao_conectar: true, avisos_do_navegador: false, icone_bateria: true, alerta_bateria: 15, aviso_de_carga: true,
   postura: false, postura_graus: 25, gestos_cabeca: false, gesto_sim: 'ruido', gesto_nao: 'eq', segurar_e: 'ruido', segurar_d: 'ruido', bixby_acao: 'nada',
   daqui_ligado: false, daqui_modo: null, daqui_eq: null,
   atalhos: {}, perfis_voltam: true, eq_salvos: [], escuta_microfone: '', escuta_volume: 100, eixo_sim: null, eixo_nao: null,

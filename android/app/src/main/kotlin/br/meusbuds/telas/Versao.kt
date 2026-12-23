@@ -2,7 +2,6 @@ package br.meusbuds.telas
 
 import android.content.Context
 import android.content.Intent
-import android.provider.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -34,7 +33,9 @@ import br.meusbuds.R
 import br.meusbuds.atualiza.Atualizacao
 import br.meusbuds.atualiza.Atualizador
 import br.meusbuds.atualiza.versaoDoApp
+import br.meusbuds.nucleo.Etapa
 import br.meusbuds.pecas.Botao
+import br.meusbuds.permissao.liberadoAgora
 import br.meusbuds.visual.Letra
 import br.meusbuds.visual.LocalCores
 import br.meusbuds.visual.tr
@@ -80,28 +81,28 @@ fun Versao() {
             Text(texto, color = if (s is Atualizacao.Falhou) c.alerta else c.cor, style = Letra.nota)
         }
     }
-    pergunta?.let { Pergunta(it) { pergunta = null } }
+    pergunta?.let {
+        if (liberadoAgora().falta(Etapa.Instalar)) FolhaDePermissao(Etapa.Instalar, {}) { pergunta = null }
+        else Pergunta(it) { pergunta = null }
+    }
 }
 
 @Composable
 private fun Pergunta(versao: String, fecha: () -> Unit) {
     val ctx = LocalContext.current
     val c = LocalCores.current
-    val pode = ctx.packageManager.canRequestPackageInstalls()
     AlertDialog(
         fecha, containerColor = c.alto,
         title = { Text(tr("Versão {0} pronta", versao)) },
         text = {
             Column {
-                Text(if (pode) tr("O app fecha por alguns segundos e volta sozinho.") else tr("Permita que o Meus Buds instale a própria atualização."))
+                Text(tr("O app fecha por alguns segundos e volta sozinho."))
                 TextButton({ ctx.abrePagina(novidadesDe(versao)) }) { Text(tr("Ver novidades"), color = c.cor) }
             }
         },
         confirmButton = {
-            Botao(if (pode) tr("Atualizar agora") else tr("Permitir"), cheio = true) {
-                if (pode) Atualizador.instala(ctx) else runCatching {
-                    ctx.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, "package:${ctx.packageName}".toUri()))
-                }
+            Botao(tr("Atualizar agora"), cheio = true) {
+                Atualizador.instala(ctx)
                 fecha()
             }
         },

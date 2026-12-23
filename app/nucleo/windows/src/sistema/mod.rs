@@ -7,6 +7,7 @@ mod lingua;
 mod link;
 mod pacote;
 mod programas;
+mod relogio;
 mod sessao;
 mod teclado;
 
@@ -18,5 +19,6 @@ pub use lingua::lingua_do_windows;
 pub use link::registra_link;
 pub use pacote::{instala_pacote, modo_de_desenvolvedor, versao_do_pacote};
 pub use programas::{abre, em_primeiro_plano, exe_do_processo, programas_abertos, Programa};
+pub use relogio::mes_local;
 pub use sessao::{bloqueia_tela, nao_incomodar};
 pub use teclado::envia_combinacao;

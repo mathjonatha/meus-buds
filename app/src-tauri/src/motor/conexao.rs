@@ -188,6 +188,7 @@ impl Motor {
         self.perfis.desligou();
         self.daqui.desligou();
         self.regras.desligou();
+        self.carga = Default::default();
         self.situacao(Situacao::Desconectado);
         self.mudou = true;
     }

@@ -71,6 +71,14 @@ enum class Aba(private val frase: String, @param:DrawableRes val icone: Int) {
     val nome get() = tr(frase)
 }
 
+object AbaPedida {
+    var atual by mutableStateOf<Aba?>(null)
+
+    fun abre(nome: String?) {
+        Aba.entries.firstOrNull { it.name == nome }?.let { atual = it }
+    }
+}
+
 @Composable
 fun Casa() {
     val fone = LocalContext.current.fone
@@ -78,6 +86,10 @@ fun Casa() {
     var aba by rememberSaveable { mutableStateOf(Aba.Inicio) }
     val recados = remember { SnackbarHostState() }
     BackHandler(aba != Aba.Inicio) { aba = Aba.Inicio }
+    LaunchedEffect(AbaPedida.atual) {
+        aba = AbaPedida.atual ?: return@LaunchedEffect
+        AbaPedida.atual = null
+    }
     Recados(fone, recados, LocalContext.current)
     CompositionLocalProvider(LocalFone provides fone) {
         CurvaQueChegou()
@@ -88,6 +100,7 @@ fun Casa() {
                     if (largura.menuDoLado) MenuDoLado(aba) { aba = it }
                     Moldura(aba, recados, !largura.menuDoLado) { aba = it }
                 }
+                EditaPerfil()
             }
         }
     }

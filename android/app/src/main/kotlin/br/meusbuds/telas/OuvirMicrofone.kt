@@ -1,22 +1,22 @@
 package br.meusbuds.telas
 
-import android.Manifest.permission.RECORD_AUDIO
 import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import br.meusbuds.config.VOLUME_DA_ESCUTA
 import br.meusbuds.escuta.Microfone
 import br.meusbuds.escuta.ServicoEscuta
 import br.meusbuds.escuta.audio
 import br.meusbuds.escuta.microfones
+import br.meusbuds.nucleo.Etapa
 import br.meusbuds.pecas.Chave
 import br.meusbuds.pecas.Escolha
 import br.meusbuds.pecas.Nivel
@@ -31,9 +31,7 @@ fun OuvirMicrofone() {
     val config = preferencias()
     val ligado = estadoDoFone().sincronizado
     val ouvindo by ServicoEscuta.ouvindo.collectAsState()
-    val pede = rememberLauncherForActivityResult(RequestPermission()) { deixou ->
-        if (deixou) ServicoEscuta.liga(ctx) else fone.avisa(tr("Sem a permissão de microfone, não há o que ouvir."))
-    }
+    var pedindo by rememberSaveable { mutableStateOf(false) }
     Secao(tr("Ouvir pelo microfone")) {
         Chave(
             tr("Ouvir o som em volta do {0}", APARELHO),
@@ -43,13 +41,14 @@ fun OuvirMicrofone() {
             when {
                 !quer -> ServicoEscuta.desliga(ctx)
                 ServicoEscuta.permitida(ctx) -> ServicoEscuta.liga(ctx)
-                else -> pede.launch(RECORD_AUDIO)
+                else -> pedindo = true
             }
         }
         val lista = microfonesAgora()
         val escolhido = lista.firstOrNull { it.chave == config.escutaMicrofone } ?: lista.firstOrNull()
         Escolha(tr("Microfone"), lista.map { it.chave to it.nome }, escolhido?.chave.orEmpty()) { fone.preferencias.muda { copy(escutaMicrofone = it) } }
-        Nivel(tr("Volume da escuta"), config.escutaVolume, 50..800, 50, formato = { "$it%" }) { fone.preferencias.muda { copy(escutaVolume = it) } }
+        Nivel(tr("Volume da escuta"), config.escutaVolume, VOLUME_DA_ESCUTA, 50, formato = { "$it%" }) { fone.preferencias.muda { copy(escutaVolume = it) } }
+        if (pedindo) FolhaDePermissao(Etapa.Microfone, { pedindo = false; ServicoEscuta.liga(ctx) }) { pedindo = false }
     }
 }
 

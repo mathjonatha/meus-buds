@@ -16,9 +16,11 @@ object CurvaPorLink {
         return "$PAGINA#curva=$letras&nome=${URLEncoder.encode(nome, "UTF-8").replace("+", "%20")}"
     }
 
+    fun limpaNome(nome: String) = nome.filterNot { it.isISOControl() || it.category == CharCategory.FORMAT }.trim().take(NOME_MAXIMO)
+
     fun le(texto: String?): CurvaDeFora? {
         val (letras, nome) = PARTES.find(texto ?: return null)?.destructured ?: return null
-        val limpo = runCatching { URLDecoder.decode(nome, "UTF-8") }.getOrDefault("").filterNot { it.isISOControl() || it.category == CharCategory.FORMAT }
-        return CurvaDeFora(limpo.trim().take(NOME_MAXIMO), letras.map { it - ZERO })
+        val escrito = runCatching { URLDecoder.decode(nome, "UTF-8") }.getOrDefault("")
+        return CurvaDeFora(limpaNome(escrito), letras.map { it - ZERO })
     }
 }

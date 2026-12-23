@@ -1,9 +1,11 @@
 import { tr } from '../nucleo/idioma.js';
+import { WEB } from '../nucleo/plataforma.js';
 
 export const html = `
 <section><b4-equalizador></b4-equalizador>
   <b4-nivel solto campo="balanco" min="0" max="32" formato="lados" titulo="${tr('Balanço')}"></b4-nivel>
   <b4-chave campo="eq_adaptativo" titulo="${tr('Equalizador adaptativo')}" descricao="${tr('Corrige o som conforme o encaixe no seu ouvido')}"></b4-chave></section>
+${WEB ? '' : `<section><h1>${tr('Pausar a música')}</h1><b4-pausa opcoes="pausas" aria-label="${tr('Pausar a música')}"></b4-pausa></section>`}
 <div class="duas">
   <section><h1>${tr('Ruído')}</h1>
     <b4-segmento campo="modo" opcoes="modos" grande aria-label="${tr('Modo de ruído')}"></b4-segmento>

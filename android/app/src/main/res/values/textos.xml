@@ -1,9 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app">Meus Buds</string>
-    <string name="widget_descricao">Earbud battery and noise control</string>
     <string name="atalho_anc">Turn on ANC</string>
     <string name="atalho_ambiente">Ambient sound</string>
     <string name="atalho_trazer">Bring here</string>
     <string name="bloco_ruido">Earbud noise</string>
+    <string name="widget_completo">Full</string>
+    <string name="widget_descricao">Earbud battery and noise control</string>
+    <string name="widget_bateria">Battery</string>
+    <string name="widget_bateria_descricao">Earbud and case charge</string>
+    <string name="widget_ruido">Noise mode</string>
+    <string name="widget_ruido_descricao">Switch mode with one tap</string>
+    <string name="widget_perfis">Profiles</string>
+    <string name="widget_perfis_descricao">Use a profile with one tap</string>
+    <string name="widget_musica">Music and sound</string>
+    <string name="widget_musica_descricao">Control music and the equalizer</string>
+    <string name="widget_botao">Button</string>
+    <string name="widget_botao_descricao">One tap for whatever you choose</string>
+    <string name="widget_esquerdo">Left</string>
+    <string name="widget_estojo">Case</string>
+    <string name="widget_direito">Right</string>
+    <string name="widget_desligado">Off</string>
+    <string name="widget_ambiente">Ambient</string>
+    <string name="widget_adaptativo">Adaptive</string>
+    <string name="widget_escolher">Choose</string>
+    <string name="widget_exemplo_um">Work</string>
+    <string name="widget_exemplo_dois">Home</string>
 </resources>

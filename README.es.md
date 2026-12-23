@@ -52,6 +52,8 @@ Avisos al conectar, panel rápido, notificación con los modos y un aviso discre
 | Función | Windows | Android | Navegador |
 |---|:---:|:---:|:---:|
 | Batería de cada audífono y del estuche | ✓ | ✓ | ✓ |
+| Avisos de estuche con poca carga y de audífonos cargados | ✓ | ✓ | ✓ |
+| Salud de la batería: cuánto dura una carga de cada audífono | ✓ | ✓ | |
 | Cancelación de ruido, sonido ambiente y adaptativo, con intensidad | ✓ | ✓ | ✓ |
 | Ecualizador listo o hecho por ti | ✓ | ✓ | ✓ |
 | Guardar curvas del ecualizador y enviarlas por enlace | ✓ | ✓ | ✓ |
@@ -74,10 +76,15 @@ Avisos al conectar, panel rápido, notificación con los modos y un aviso discre
 | Perfil de reunión que se activa solo en las llamadas | ✓ | ✓ | |
 | Aviso al silenciar el micrófono | ✓ | ✓ | |
 | Actualización desde la propia aplicación | ✓ | ✓ | |
+| Pausar la música después de 15, 30 o 60 minutos | ✓ | ✓ | |
+| Exportar e importar las preferencias | ✓ | ✓ | ✓ |
+| Recordatorio de postura | ✓ | ✓ | ✓ |
 | Atajos de teclado y botones en la barra de tareas | ✓ | | |
 | Comandos en la Paleta de PowerToys | ✓ | | |
-| Notificación con batería y modos | | ✓ | |
-| Widget y acceso rápido | | ✓ | |
+| Notificación con batería y modos, que puede ser discreta o estar apagada | | ✓ | |
+| Seis widgets y acceso rápido | | ✓ | |
+| Perfiles que cambian varios ajustes a la vez, solos en casa, en el trabajo o en la calle | | ✓ | |
+| Dónde quedaron los audífonos: el último lugar en que estaban conectados | | ✓ | |
 | Diseño propio para tablet | | ✓ | |
 
 ## Cómo usar
@@ -109,6 +116,7 @@ Usa una app a la vez en cada dispositivo: cierra Galaxy Wearable u otra app de l
 - Hecha para los **Galaxy Buds4 Pro**. Otros modelos no se han probado.
 - La app **no actualiza el software de los audífonos**.
 - A partir de la versión 0.1.4, la aplicación busca versiones nuevas de sí misma en GitHub. Es la única conexión a internet que hace, y puedes desactivarla en **Ajustes**, en la opción **Actualizar automáticamente**.
+- En Android, el lugar de los audífonos y tus lugares guardados se quedan solo en el dispositivo. La ubicación es opcional y empieza desactivada.
 - Úsala en la computadora, el teléfono y la tablet, en todos los que quieras. Si el sonido no viene solo, toca **Traer aquí**.
 - Es un proyecto personal, gratuito y sin vínculo con Samsung. Galaxy Buds es una marca de Samsung.
 

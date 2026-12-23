@@ -16,13 +16,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import br.meusbuds.visual.Forma
 import br.meusbuds.visual.Letra
 import br.meusbuds.visual.LocalCores
 
 @Composable
-fun Botao(texto: String, modifier: Modifier = Modifier, cheio: Boolean = false, perigo: Boolean = false, ativo: Boolean = true, faz: () -> Unit) {
+fun Botao(texto: String, modifier: Modifier = Modifier, cheio: Boolean = false, perigo: Boolean = false, ativo: Boolean = true, linhas: Int = 1, faz: () -> Unit) {
     val c = LocalCores.current
     val dedos = remember { MutableInteractionSource() }
     val apertado by dedos.collectIsPressedAsState()
@@ -35,5 +36,5 @@ fun Botao(texto: String, modifier: Modifier = Modifier, cheio: Boolean = false, 
             disabledContainerColor = c.toque.copy(.5f), disabledContentColor = c.apagado,
         ),
         elevation = null, contentPadding = PaddingValues(16.dp, 8.dp), interactionSource = dedos,
-    ) { Text(texto, style = Letra.texto, fontWeight = if (cheio) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1) }
+    ) { Text(texto, style = Letra.texto, fontWeight = if (cheio) FontWeight.SemiBold else FontWeight.Normal, textAlign = TextAlign.Center, maxLines = linhas) }
 }

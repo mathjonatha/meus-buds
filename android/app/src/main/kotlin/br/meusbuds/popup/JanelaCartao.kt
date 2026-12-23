@@ -40,10 +40,13 @@ import kotlinx.coroutines.delay
 object JanelaCartao {
     private var aberta: Janela? = null
 
+    val aberto get() = aberta != null
+
     fun podeMostrar(ctx: Context) = Settings.canDrawOverlays(ctx)
 
     fun mostra(ctx: Context, c: Cartao): Boolean {
         if (!podeMostrar(ctx) || !ctx.getSystemService(PowerManager::class.java).isInteractive) return false
+        JanelaLetreiro.fecha()
         aberta?.let { it.cartao = c; it.vez++ } ?: Janela(ctx.applicationContext, c).also { aberta = it }.abre()
         return true
     }
@@ -98,10 +101,12 @@ object JanelaCartao {
             ) {
                 ConteudoCartao(
                     cartao,
-                    traz = {
-                        if (cartao == Cartao.SemPar) {
-                            ctx.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                        } else ctx.fone.trazAudio()
+                    aceita = {
+                        when (cartao) {
+                            Cartao.SemPar -> ctx.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                            Cartao.Postura -> ctx.fone.centraliza()
+                            else -> ctx.fone.trazAudio()
+                        }
                         saindo.targetState = false
                     },
                     fecha = { saindo.targetState = false },

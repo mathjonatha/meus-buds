@@ -1,15 +1,24 @@
 package br.meusbuds.teste
 
+import android.graphics.Rect
+import android.graphics.Point
 import android.media.AudioManager
 import br.meusbuds.JanelaPrincipal
 import br.meusbuds.config.Config
 import br.meusbuds.fone
 import br.meusbuds.fone.Demonstracao
+import br.meusbuds.lugar.LugaresSalvos
+import br.meusbuds.permissao.PrimeiroUso
 import br.meusbuds.nucleo.Campos
+import br.meusbuds.nucleo.ETAPAS_DO_COMECO
+import br.meusbuds.nucleo.NotificacaoFixa
 import br.meusbuds.servico.Mudo
+import br.meusbuds.servico.PausaDaMusica
+import br.meusbuds.telas.Edicao
 import kotlinx.coroutines.runBlocking
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
@@ -17,8 +26,11 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeFalse
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
+import java.util.regex.Pattern
 
 class TelasTeste {
     private val instrumentos = InstrumentationRegistry.getInstrumentation()
@@ -27,7 +39,10 @@ class TelasTeste {
     private val fone get() = ctx.fone
 
     @Before fun abre() {
-        instrumentos.runOnMainSync { fone.demonstra(true) }
+        instrumentos.runOnMainSync {
+            PrimeiroUso.dispensa(ctx)
+            fone.demonstra(true)
+        }
         celular.executeShellCommand("cmd statusbar collapse")
         celular.executeShellCommand("am start -W -f 0x10008000 -n ${ctx.packageName}/${JanelaPrincipal::class.java.name}")
         acha("Aparelhos")
@@ -39,7 +54,10 @@ class TelasTeste {
     @After fun sai() {
         audio.mode = AudioManager.MODE_NORMAL
         runBlocking { fone.preferencias.muda { antes }.join() }
-        instrumentos.runOnMainSync { fone.demonstra(false) }
+        instrumentos.runOnMainSync {
+            Edicao.fecha()
+            fone.demonstra(false)
+        }
     }
 
     private fun prefere(como: Config.() -> Config) = runBlocking { fone.preferencias.muda(como).join() }
@@ -54,12 +72,35 @@ class TelasTeste {
     private fun toca(texto: String) = acha(texto).click()
 
     private fun desceAte(texto: String): UiObject2 {
-        repeat(8) {
-            celular.findObject(By.pkg(ctx.packageName).text(texto))?.let { o -> if (o.visibleBounds.bottom < celular.displayHeight * .88) return o }
-            celular.swipe(celular.displayWidth / 2, (celular.displayHeight * .72).toInt(), celular.displayWidth / 2, (celular.displayHeight * .38).toInt(), 18)
+        var antes = naTela()
+        repeat(30) {
+            parado(texto)?.let { o -> if (seExiste { o.visibleBounds.bottom < celular.displayHeight * .88 } == true) return o }
+            val (de, ate) = listOf(.72, .38).map { Point(celular.displayWidth / 2, (celular.displayHeight * it).toInt()) }
+            celular.swipe(arrayOf(de, ate, ate), 25)
             celular.waitForIdle(400)
+            val agora = naTela()
+            if (agora != null && agora == antes) return parado(texto) ?: acha(texto)
+            antes = agora
         }
-        return acha(texto)
+        return parado(texto) ?: acha(texto)
+    }
+
+    private fun <T> seExiste(le: () -> T): T? = try { le() } catch (_: StaleObjectException) { null }
+
+    private fun naTela() = seExiste { celular.findObjects(By.pkg(ctx.packageName).text(Pattern.compile(".+"))).map { it.text to it.visibleBounds } }
+
+    private fun parado(texto: String): UiObject2? {
+        fun le() = celular.findObject(By.pkg(ctx.packageName).text(texto))
+        fun lugar(o: UiObject2?) = if (o == null) Rect() else seExiste { o.visibleBounds }
+        var antes = lugar(le())
+        repeat(15) {
+            Thread.sleep(200)
+            val o = le()
+            val agora = lugar(o)
+            if (agora != null && agora == antes) return o
+            antes = agora
+        }
+        return le()
     }
 
     private fun espera(o_que: String, prazo: Long = 3000, vale: () -> Boolean) {
@@ -120,6 +161,21 @@ class TelasTeste {
         espera("não usou os ajustes daqui", 5000) { modo == 3 }
     }
 
+    @Test fun perfilDeConfiguracoesEntraEDevolve() {
+        prefere { copy(daquiLigado = false, reuniao = false, perfis = emptyList()) }
+        toca("Aparelhos")
+        desceAte("Criar do jeito que está agora").click()
+        toca("Casa")
+        desceAte("Salvar").click()
+        espera("não guardou o perfil") { fone.preferencias.config.value.perfis.singleOrNull()?.let { it.nome == "Casa" && it.modo == 1 } == true }
+        fone.ajusta(Campos.modo, 2)
+        espera("não mudou à mão") { modo == 2 }
+        desceAte("Usar agora").click()
+        espera("o perfil não entrou", 6000) { modo == 1 }
+        toca("Parar de usar")
+        espera("não voltou ao que era", 6000) { modo == 2 }
+    }
+
     @Test fun microfoneSilenciaEVolta() {
         assertTrue(Mudo.alterna(ctx))
         assertTrue(audio.isMicrophoneMute)
@@ -140,6 +196,95 @@ class TelasTeste {
         acha("Trazer áudio para cá")
         toca("Início")
         acha("Conectados nos dois. Toque em “Trazer para cá” para ouvir aqui")
+    }
+
+    @Test fun pausaPorTempoLigaEDesliga() {
+        toca("Som")
+        desceAte("30 min").click()
+        espera("a contagem não ligou") { PausaDaMusica.minutos.value == 30 && PausaDaMusica.fim.value != null }
+        toca("Desligado")
+        espera("a contagem não parou") { PausaDaMusica.fim.value == null }
+    }
+
+    @Test fun avisoDeModoLigaEDesliga() {
+        prefere { copy(avisoDeModo = true) }
+        toca("Aparelhos")
+        desceAte("Aviso ao trocar o modo de ruído").click()
+        espera("a chave não desligou") { !fone.preferencias.config.value.avisoDeModo }
+    }
+
+    @Test fun guardarOLugarComecaDesligado() {
+        assumeFalse(antes.guardarLugar)
+        toca("Aparelhos")
+        desceAte("Guardar o último lugar")
+        assertTrue(celular.findObjects(By.text("Permitir a localização")).isEmpty())
+    }
+
+    @Test fun lugaresSalvosTemANotaEOBotao() {
+        toca("Aparelhos")
+        desceAte("Um perfil pode entrar sozinho em cada lugar. Tudo fica só neste celular")
+        desceAte("Salvar este lugar")
+    }
+
+    @Test fun perfilSemLugarSalvoExplicaComoEntrarSozinho() {
+        runBlocking { LugaresSalvos.confere(ctx).join() }
+        assumeTrue(LugaresSalvos.atual.value.isEmpty())
+        toca("Aparelhos")
+        desceAte("Novo perfil").click()
+        desceAte("Usar sozinho em")
+        desceAte("Salve um lugar em Aparelhos para o perfil entrar sozinho")
+    }
+
+    @Test fun lembreteDePosturaMostraONivel() {
+        prefere { copy(postura = false) }
+        toca("Aparelhos")
+        desceAte("Lembrete de postura").click()
+        espera("a chave não ligou") { fone.preferencias.config.value.postura }
+        desceAte("Inclinação para avisar")
+    }
+
+    @Test fun ajustesMostraOsWidgets() {
+        toca("Ajustes")
+        listOf("Widgets", "Completo", "Bateria", "Modo de ruído", "Perfis", "Música e som", "Botão").forEach { desceAte(it) }
+    }
+
+    @Test fun ajustesTemExportarEImportar() {
+        toca("Ajustes")
+        desceAte("Exportar preferências")
+        desceAte("Importar preferências")
+    }
+
+    @Test fun ajustesMostraASaudeDaBateria() {
+        toca("Ajustes")
+        desceAte("Saúde da bateria")
+        desceAte("O direito gasta mais rápido que o esquerdo")
+    }
+
+    @Test fun notificacaoFixaTemAsTresOpcoesEADiscretaVaiEVolta() {
+        prefere { copy(notificacaoFixa = NotificacaoFixa.Completa) }
+        toca("Ajustes")
+        desceAte("Bateria, modos e “Trazer para cá” na notificação")
+        acha("Nenhuma")
+        toca("Discreta")
+        espera("não ficou discreta") { fone.preferencias.config.value.notificacaoFixa == NotificacaoFixa.Discreta }
+        acha("Só uma linha, sem som")
+        toca("Completa")
+        espera("não voltou à completa") { fone.preferencias.config.value.notificacaoFixa == NotificacaoFixa.Completa }
+    }
+
+    @Test fun apresentacaoAbreDeNovoPorAjustesEVoltaAoFim() {
+        toca("Ajustes")
+        desceAte("Ver a apresentação de novo").click()
+        toca("Começar")
+        repeat(ETAPAS_DO_COMECO.size) {
+            val o = celular.wait(Until.findObject(By.pkg(ctx.packageName).text(Pattern.compile("Agora não|Continuar|Tudo pronto"))), 5000)
+            assertNotNull("o passo não apareceu", o)
+            if (o.text != "Tudo pronto") o.click()
+            celular.waitForIdle(600)
+        }
+        acha("Tudo pronto")
+        toca("Começar")
+        desceAte("Ver a apresentação de novo")
     }
 
     @Test fun curvaPorLinkAbreEGuarda() {

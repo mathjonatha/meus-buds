@@ -11,6 +11,8 @@ import br.meusbuds.config.Config
 import br.meusbuds.config.Preferencias
 import br.meusbuds.nucleo.Ajustes
 import br.meusbuds.nucleo.Aparelho
+import br.meusbuds.nucleo.AvisoDeCarga
+import br.meusbuds.nucleo.AvisoDoEstojo
 import br.meusbuds.nucleo.Campo
 import br.meusbuds.nucleo.Campos
 import br.meusbuds.nucleo.Canal
@@ -31,6 +33,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -51,6 +54,7 @@ class Fone(private val ctx: Context) {
     val diario = Diario(ctx)
     val preferencias = Preferencias(ctx, CoroutineScope(SupervisorJob() + Dispatchers.IO))
     private val config: Config get() = preferencias.config.value
+    suspend fun <T> naVez(le: () -> T) = escopo.async { le() }.await()
 
     private val _estado = MutableStateFlow(Estado())
     val estado = _estado.asStateFlow()
@@ -73,6 +77,7 @@ class Fone(private val ctx: Context) {
         _estado.value = Demonstracao.estado
         _situacao.value = Situacao.Conectado
         _temOriginal.value = true
+        confereSensor()
     }
 
     fun encena(c: Demonstracao.Cena) = escopo.launch { if (_demonstrando.value) muda { c.monta(copy(multiponto = Demonstracao.estado.multiponto)) } }
@@ -90,6 +95,7 @@ class Fone(private val ctx: Context) {
 
     private val original = Original(ctx).also { _temOriginal.value = it.ajustes != null }
     private val movimento = Movimento(escopo, ::poe)
+    private var sensorPedido = false
     private val som = Som(ctx)
 
     private val marcado = MutableStateFlow(false)
@@ -100,6 +106,8 @@ class Fone(private val ctx: Context) {
     private var endereco: String? = null
     private var bandasReenviadas = 0L
     private var avisouBateria = false
+    private val estojoFraco = AvisoDoEstojo()
+    private var carga = AvisoDeCarga()
     private var bandasEsperadas: Job? = null
 
     private val envio = Envio(
@@ -134,9 +142,10 @@ class Fone(private val ctx: Context) {
         escopo.launch {
             preferencias.config.map { Triple(it.gestosCabeca, it.eixoSim, it.eixoNao) }.distinctUntilChanged().collect {
                 movimento.calibra(config)
-                if (_estado.value.sincronizado) movimento.liga(config.gestosCabeca)
+                confereSensor()
             }
         }
+        escopo.launch { preferencias.config.map { it.postura }.distinctUntilChanged().collect { confereSensor() } }
     }
 
     private fun avisa(a: Aviso) { _avisos.tryEmit(a) }
@@ -193,6 +202,7 @@ class Fone(private val ctx: Context) {
         diario.escreve("fone desconectado")
         val cortado = agora() - outroEntrou < 6000 && agora() - ultimaVolta >= VOLTA
         val tinhaSom = _estado.value.multiponto?.let { it.aqui && it.tocando } == true
+        if (_situacao.value != Situacao.Chamando) avisa(Aviso.Desconectou)
         _situacao.value = Situacao.Desconectado
         troca.desliga()
         ajustes.desliga()
@@ -200,6 +210,7 @@ class Fone(private val ctx: Context) {
         envio.limpa()
         movimento.esquece()
         avisouBateria = false
+        carga = AvisoDeCarga()
         _buscando.value = false
         muda { desconectado() }
         if (cortado && d != null) volta(d, tinhaSom)
@@ -233,12 +244,17 @@ class Fone(private val ctx: Context) {
             is Novidade.Encaixe -> { poe(Comando.Encaixe(false)); avisa(Aviso.Encaixe(n.e, n.d)) }
             is Novidade.Autoteste -> avisa(Aviso.Autoteste(n.erros))
             is Novidade.AcaoDoApp -> age(if (n.esquerdo) config.segurarE else config.segurarD)
-            is Novidade.Cabeca -> movimento.chegou(n.q)?.let { avisa(Aviso.Cabeca(it)) }
+            is Novidade.Cabeca -> {
+                movimento.chegou(n.q)?.let { avisa(Aviso.Cabeca(it)) }
+                if (config.postura && movimento.curvado(config.posturaGraus, agora())) avisa(Aviso.Postura)
+            }
             Novidade.Superaquecimento -> avisa(Aviso.Erro(tr("O fone está quente. Tire-o do ouvido por alguns minutos.")))
             Novidade.Mudou, Novidade.Bixby, Novidade.Nada -> Unit
         }
         if (novo.multiponto != antes.multiponto) diario.escreve("áudio: ${novo.multiponto}")
         if (antes.sincronizado) compara(antes, novo)
+        if (estojoFraco.passo(novo, config.alertaBateria)) avisa(Aviso.EstojoBaixo)
+        carga.passo(novo)?.let { avisa(Aviso.Carregado(it.esquerdo, it.direito)) }
     }
 
     private fun recebeuTroca(q: Quadro) {
@@ -261,7 +277,7 @@ class Fone(private val ctx: Context) {
         poe(Comando.LerEq)
         Consulta.entries.forEach { poe(Comando.Pergunta(it)) }
         bandasReenviadas = agora()
-        if (config.gestosCabeca) movimento.liga(true)
+        confereSensor()
         bandasEsperadas?.cancel()
         bandasEsperadas = escopo.launch { delay(8000); guardaOriginal() }
         avisa(Aviso.Conectou)
@@ -283,6 +299,7 @@ class Fone(private val ctx: Context) {
     }
 
     private fun compara(antes: Estado, e: Estado) {
+        if ((antes.noOuvido > 0) != (e.noOuvido > 0)) confereSensor()
         if (antes.noOuvido > 0 && e.noOuvido == 0) avisa(Aviso.FonesTirados)
         if (e.noOuvido > antes.noOuvido) {
             avisa(Aviso.FoneColocado)
@@ -382,8 +399,15 @@ class Fone(private val ctx: Context) {
     fun pareamento() = escopo.launch { envia(Comando.Pareamento) }
     fun restauraFabrica(c: Confirmacao) = escopo.launch { envia(Comando.RestauraFabrica(c)) }
 
-    fun sensor(liga: Boolean) = escopo.launch { movimento.liga(liga || config.gestosCabeca) }
+    fun sensor(liga: Boolean) = escopo.launch { sensorPedido = liga; confereSensor() }
     suspend fun aprendeMovimento() = movimento.aprende()
+    fun centraliza() = escopo.launch { movimento.centraliza() }
+
+    private fun confereSensor() {
+        if (_demonstrando.value) return movimento.esquece()
+        val e = _estado.value
+        if (e.sincronizado) movimento.liga(e.noOuvido > 0 && (sensorPedido || config.gestosCabeca || config.postura))
+    }
 
     fun age(a: Acao) = escopo.launch { Acoes(ctx, this@Fone).faz(a) }
 

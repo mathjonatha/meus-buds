@@ -79,9 +79,11 @@ class ReageAMusica(private val ctx: Context, private val fone: Fone) {
 
     private suspend fun retoma() {
         if (SystemClock.elapsedRealtime() - pediuEm > 5000) return
+        val pedido = pediuEm
         pediuEm = -10_000
         repeat(5) {
             delay(500)
+            if (PausaDaMusica.pausouEm >= pedido) return
             if (!agora) {
                 fone.diario.escreve("o fone pausou a música na troca: retomando")
                 return ctx.tecla(KeyEvent.KEYCODE_MEDIA_PLAY)

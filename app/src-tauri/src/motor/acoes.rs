@@ -30,6 +30,7 @@ impl Motor {
                 "nao" => false,
                 _ => !self.ouvir.ativa(),
             }),
+            "pausar_em" => self.marca_pausa(arg),
             "trazer" => self.traz_audio(),
             "conectar" => self.conecta(),
             "desconectar" => {

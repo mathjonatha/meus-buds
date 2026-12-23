@@ -1,4 +1,5 @@
 import './componentes/segmento/segmento.js';
+import './componentes/pausa/pausa.js';
 import './componentes/nivel/nivel.js';
 import './componentes/chave/chave.js';
 import './componentes/menu/menu.js';

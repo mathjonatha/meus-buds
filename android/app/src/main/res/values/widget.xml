@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="widget_fundo">#EEF0F0</color>
+    <color name="widget_toque">#DFE3E4</color>
+    <color name="widget_tinta">#16191A</color>
+    <color name="widget_apagado">#596063</color>
+    <color name="widget_cor">#B4552A</color>
+    <color name="widget_sobre_cor">#FFFFFF</color>
+</resources>

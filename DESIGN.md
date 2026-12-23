@@ -98,6 +98,7 @@ Todos são elementos HTML próprios com prefixo `b4-`. **A tela só declara; o c
 | `b4-escuta` | Ouvir no fone o que um microfone do computador capta | – |
 | `b4-campo` | Linhas do fundo | – |
 | `b4-fone3d` | Fones e estojo em 3D | `cena` (`livre`, `gesto`). `gesto(n)` mostra um toque |
+| `b4-pausa` | Pausar a música depois de um tempo. Estende o `b4-segmento`; não existe na web | `opcoes` |
 | `b4-versao` | Número da versão e atualização, no fim dos Ajustes, logo abaixo do GitHub. Na web, "Ver novidades" ou "Recarregar" | – |
 
 **Curvas salvas.** Ficha com três botões: usar, copiar o link e apagar. "Adicionar por link" abre `telas/curva.js`, a mesma janela que aparece quando um link é aberto. No Android, tocar na ficha abre o menu Usar, Enviar link e Apagar (`telas/Curvas.kt`).
@@ -146,6 +147,8 @@ Dentro de `.duas`, `b4-nivel` e `b4-ciclo` se arrumam em duas linhas quando a co
 | `b4-campo` | `Linhas` e `Ondas` |
 | `b4-rota` | `Rota` |
 | `b4-equalizador` | `Equalizador` |
+| `b4-pausa` | `telas/PausarAMusica` |
+| Barras do modo (`desenho/barras.rs`) | `Barras` |
 | `b4-fone3d` | `tresd/Fone3d` com `Controle3d(deLado, afasta)` |
 | `.demonstra`, em Controles | `telas/Demonstracao` |
 | Rolagem da tela | `Rolavel`: o conteúdo passa por baixo da barra de status e esmaece |
@@ -155,9 +158,11 @@ Dentro de `.duas`, `b4-nivel` e `b4-ciclo` se arrumam em duas linhas quando a co
 | Peça | O que tem |
 |---|---|
 | **Painel da bandeja** (`painel.html`) | Fones, onde está o som, três baterias, modo e nível, perfil, equalizador, música, microfone, "Trazer para cá" e "Abrir app". 412 × 520 |
-| **Cartão** (`cartao.html`, `popup/`) | Conectado, por perto, bateria acabando, sem resposta, postura, atualização pronta e app atualizado |
+| **Cartão** (`cartao.html`, `popup/`) | Conectado, por perto, bateria acabando, estojo com pouca carga, carga completa, sem resposta, postura, atualização pronta e app atualizado. Um cartão mostra só os níveis que trouxe |
+| **Cápsula do modo** (`letreiro.rs`, `popup/JanelaLetreiro`) | Modo que entrou, com as barras. No Android, mostra também "Perfil {nome}" |
 | **Notificação do Android** (`QuadroDaNotificacao`) | Fones que giram a cada 5 s, ondas do modo atual, três baterias, os quatro modos e "Trazer para cá" quando o som está fora. Segue o tema do sistema |
-| **Widget** (`widget/`) | Três baterias, ANC e Ambiente. Segue o tema do app |
+| **Widgets** (`widget/`) | Seis: Completo, Bateria, Modo de ruído, Perfis, Música e som, e Botão (uma ação ou perfil à escolha). Seguem o tema do app e mudam de conteúdo com o tamanho (`nucleo/Widgets.kt`), sem esticar. Toque de 48 dp |
+| **Notificação discreta** | Uma linha: modo e bateria, sem som |
 
 ## 5. Organização
 
@@ -221,10 +226,11 @@ Abaixo de 600 dp nada muda: é o desenho do celular.
 - Código: `visual/Tela.kt` (larguras e nome do aparelho), `pecas/DuasColunas.kt`, `telas/Casa.kt` e `telas/Inicio.kt`.
 - As colunas são divididas uma vez, na abertura da tela. Assim uma seção não pula de lado quando outra abre.
 
-## Aviso de modo e barras (Windows)
+## Aviso de modo e barras (Windows e Android)
 
 - Cápsula de 60 px de altura, embaixo e no centro, acima do aviso de volume. Fundo `--alto`, borda `--fio`, sombra leve.
 - **Barras do modo:** cinco traços que resumem o que acontece com o ruído. Desligado: pontos iguais. ANC: alto nas pontas, quase nada no meio. Ambiente: cresce no meio. Adaptativo: irregular. Mudam de uma forma para a outra em 0,38 s.
 - As mesmas barras são o ícone do modo na miniatura da barra de tarefas.
 - Entra em 0,22 s subindo 16 px, fica 1,7 s e some em 0,2 s. Com animações reduzidas, só aparece e some.
+- No Android, a cápsula recebe toque e fecha com ele: uma janela por cima, opaca e sem toque, bloquearia o app de baixo.
 - Valores em `app/nucleo/windows/src/desenho/barras.rs` e `letreiro.rs`; cores em `integracao/letreiro.rs`, iguais às de `tokens.css`.

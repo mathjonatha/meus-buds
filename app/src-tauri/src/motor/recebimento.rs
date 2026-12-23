@@ -52,6 +52,9 @@ impl Motor {
         if (antes.bateria_e, antes.bateria_d) != (self.estado.bateria_e, self.estado.bateria_d) {
             self.confere_bateria();
         }
+        self.confere_estojo();
+        self.confere_carga();
+        self.tique_fila(Instant::now());
         if antes.ajustes.modo != self.estado.ajustes.modo {
             diario::escreve(&format!("modo de ruído: {}", self.estado.ajustes.modo));
         }

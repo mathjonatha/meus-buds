@@ -17,6 +17,8 @@ async function notifica(titulo, corpo, extra = {}) {
 }
 export const conectado = f => config.cartao_ao_conectar && notifica(tr('Buds4 Pro conectado'), tr('Esquerdo {0}, direito {1}, estojo {2}', pct(f.bateria_e), pct(f.bateria_d), pct(f.bateria_estojo)), { silent: true, actions: MODOS.map(([action, title]) => ({ action, title })) });
 export const bateriaBaixa = f => notifica(tr('Bateria acabando'), tr('Esquerdo {0}, direito {1}. Coloque os fones no estojo quando puder.', pct(f.bateria_e), pct(f.bateria_d)));
+export const estojoBaixo = () => notifica(tr('Estojo com pouca carga'), tr('Carregue o estojo quando puder.'), { tag: 'estojo' });
+export const carregado = (e, d) => notifica(e == null ? tr('Fone direito carregado') : d == null ? tr('Fone esquerdo carregado') : tr('Fones carregados'), tr('Já pode voltar a usar.'), { silent: true, tag: 'carga' });
 export const postura = () => notifica(tr('Hora de endireitar o pescoço'), tr('Sua cabeça está inclinada há alguns minutos.'), { tag: 'postura' });
 
 let antes;

@@ -1,9 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app">Meus Buds</string>
-    <string name="widget_descricao">Bateria dos fones e controle de ruído</string>
     <string name="atalho_anc">Ligar ANC</string>
     <string name="atalho_ambiente">Som ambiente</string>
     <string name="atalho_trazer">Trazer para cá</string>
     <string name="bloco_ruido">Ruído do fone</string>
+    <string name="widget_completo">Completo</string>
+    <string name="widget_descricao">Bateria dos fones e controle de ruído</string>
+    <string name="widget_bateria">Bateria</string>
+    <string name="widget_bateria_descricao">A carga dos fones e do estojo</string>
+    <string name="widget_ruido">Modo de ruído</string>
+    <string name="widget_ruido_descricao">Troque o modo com um toque</string>
+    <string name="widget_perfis">Perfis</string>
+    <string name="widget_perfis_descricao">Use um perfil com um toque</string>
+    <string name="widget_musica">Música e som</string>
+    <string name="widget_musica_descricao">Controle a música e o equalizador</string>
+    <string name="widget_botao">Botão</string>
+    <string name="widget_botao_descricao">Um toque para o que você escolher</string>
+    <string name="widget_esquerdo">Esquerdo</string>
+    <string name="widget_estojo">Estojo</string>
+    <string name="widget_direito">Direito</string>
+    <string name="widget_desligado">Desligado</string>
+    <string name="widget_ambiente">Ambiente</string>
+    <string name="widget_adaptativo">Adaptativo</string>
+    <string name="widget_escolher">Escolher</string>
+    <string name="widget_exemplo_um">Trabalho</string>
+    <string name="widget_exemplo_dois">Casa</string>
 </resources>

@@ -5,9 +5,9 @@ import android.media.AudioManager
 import android.os.SystemClock
 import br.meusbuds.fone.Fone
 import br.meusbuds.fone.Situacao
-import br.meusbuds.nucleo.Campo
-import br.meusbuds.nucleo.Campos
 import br.meusbuds.nucleo.Daqui
+import br.meusbuds.nucleo.Item
+import br.meusbuds.poeEDevolve
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.asExecutor
 import kotlinx.coroutines.Dispatchers
@@ -20,13 +20,12 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.JsonPrimitive
 
 class AjustesDoMomento(ctx: Context, private val fone: Fone) {
-    private class Troca<T>(val campo: Campo<T>, var antes: T, val posto: T)
-
+    private val poeEDevolve = ctx.poeEDevolve
     private val audio = ctx.getSystemService(AudioManager::class.java)
     private val daqui = Daqui()
-    private var trocas = emptyList<Troca<*>>()
     private val config get() = fone.preferencias.config.value
 
     private val emChamada = callbackFlow {
@@ -56,8 +55,8 @@ class AjustesDoMomento(ctx: Context, private val fone: Fone) {
             combine(emChamada, fone.situacao, ligada) { fala, s, modo -> modo.takeIf { fala && s == Situacao.Conectado } }
                 .distinctUntilChanged().collectLatest { modo ->
                     delay(if (modo == null) SOLTOU else FIRMEZA)
-                    devolve()
-                    if (modo != null) entra(modo)
+                    if (modo != null) fone.diario.escreve("chamada: usando o perfil de reunião")
+                    poeEDevolve.reuniao(modo)
                 }
         }
     }
@@ -70,36 +69,12 @@ class AjustesDoMomento(ctx: Context, private val fone: Fone) {
 
     private fun aplicaDaqui() {
         if (!config.daquiLigado) return
-        config.daquiModo?.takeIf { fone.estado.value.aceitaModo(it) }?.let { usa(Campos.modo, it) }
-        config.daquiEq?.let { usa(Campos.eq, it) }
-    }
-
-    private fun <T> usa(campo: Campo<T>, valor: T) {
-        @Suppress("UNCHECKED_CAST")
-        val segura = trocas.firstOrNull { it.campo === campo } as Troca<T>?
-        if (segura != null) segura.antes = valor else if (campo.le(fone.estado.value.ajustes) != valor) fone.ajusta(campo, valor)
-    }
-
-    private fun entra(modo: Int) {
-        fone.diario.escreve("chamada: usando o perfil de reunião")
-        trocas = listOfNotNull(poe(Campos.modo, modo), poe(Campos.propriaVoz, true))
-    }
-
-    private fun <T> poe(campo: Campo<T>, valor: T): Troca<T>? {
-        val antes = campo.le(fone.estado.value.ajustes)
-        if (antes == valor) return null
-        fone.ajusta(campo, valor)
-        return Troca(campo, antes, valor)
-    }
-
-    private fun devolve() {
-        val lista = trocas
-        trocas = emptyList()
-        if (fone.situacao.value == Situacao.Conectado) lista.forEach { devolve(it) }
-    }
-
-    private fun <T> devolve(t: Troca<T>) {
-        if (t.campo.le(fone.estado.value.ajustes) == t.posto) fone.ajusta(t.campo, t.antes)
+        poeEDevolve.doAparelho(
+            listOfNotNull(
+                config.daquiModo?.takeIf { fone.estado.value.aceitaModo(it) }?.let { Item.Modo to JsonPrimitive(it) },
+                config.daquiEq?.let { Item.Equalizador to JsonPrimitive(it) },
+            ).toMap(),
+        )
     }
 
     private fun agora() = SystemClock.elapsedRealtime()

@@ -57,13 +57,18 @@ fun Secao(titulo: String, modifier: Modifier = Modifier, conteudo: @Composable C
 }
 
 @Composable
-fun Linha(titulo: String, descricao: String? = null, modifier: Modifier = Modifier, ativo: Boolean = true, controle: @Composable RowScope.() -> Unit) {
+fun Linha(
+    titulo: String, descricao: String? = null, modifier: Modifier = Modifier, ativo: Boolean = true, abaixo: (@Composable () -> Unit)? = null,
+    controle: @Composable RowScope.() -> Unit,
+) {
     val c = LocalCores.current
     Column(modifier.alpha(if (ativo) 1f else .45f)) {
-        Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(vertical = 8.dp), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
+        val folga = Modifier.padding(top = 8.dp, bottom = if (abaixo == null) 8.dp else 0.dp)
+        Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).then(folga), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(titulo)
                 descricao?.let { Text(it, color = c.apagado, style = Letra.nota) }
+                abaixo?.invoke()
             }
             controle()
         }
