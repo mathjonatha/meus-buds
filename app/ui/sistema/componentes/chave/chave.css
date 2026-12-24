@@ -1,7 +1,7 @@
 b4-chave .linha{cursor:pointer}
 b4-chave input,.chave{appearance:none;flex:none;margin:0;width:42px;height:24px;border-radius:12px;background:var(--toque);box-shadow:inset 0 0 0 1px var(--apagado);cursor:pointer;transition:background .2s,box-shadow .2s}
-b4-chave input::before,.chave::before{content:"";display:block;width:14px;height:14px;margin:5px;border-radius:50%;background:var(--apagado);transition:transform .32s var(--mola),background .2s,width var(--rapido)}
+b4-chave input::before,.chave::before{content:"";display:block;width:12px;height:12px;margin:6px;border-radius:50%;background:var(--apagado);transition:transform .32s var(--mola),background .2s,width var(--rapido)}
 b4-chave input:checked,.chave:checked{background:var(--cor);box-shadow:none}
-b4-chave input:checked::before,.chave:checked::before{transform:translateX(18px) scale(1.15);background:var(--sobre-cor)}
-b4-chave .linha:active input::before,.chave:active::before{width:18px;border-radius:7px}
-b4-chave .linha:active input:checked::before,.chave:checked:active::before{transform:translateX(14px) scale(1.15)}
+b4-chave input:checked::before,.chave:checked::before{transform:translateX(18px) scale(1.333);background:var(--sobre-cor)}
+b4-chave .linha:active input::before,.chave:active::before{width:16px;border-radius:6px}
+b4-chave .linha:active input:checked::before,.chave:checked:active::before{transform:translateX(14px) scale(1.333)}

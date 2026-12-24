@@ -7,6 +7,7 @@ import android.content.IntentFilter
 import android.media.AudioManager
 import android.widget.Toast
 import androidx.core.content.ContextCompat
+import br.meusbuds.fone
 import br.meusbuds.visual.tr
 
 class Mudo(private val ctx: Context) : BroadcastReceiver() {
@@ -26,7 +27,7 @@ class Mudo(private val ctx: Context) : BroadcastReceiver() {
         val agora = audio.isMicrophoneMute
         if (agora == antes) return
         antes = agora
-        Toast.makeText(ctx, if (agora) tr("Microfone silenciado") else tr("Microfone ligado"), Toast.LENGTH_SHORT).show()
+        if (ctx.fone.preferencias.config.value.avisoDoMicrofone) Toast.makeText(ctx, if (agora) tr("Microfone silenciado") else tr("Microfone ligado"), Toast.LENGTH_SHORT).show()
     }
 
     companion object {

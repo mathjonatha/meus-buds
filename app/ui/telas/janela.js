@@ -8,29 +8,29 @@ import { chama, escuta, janela } from '../nucleo/ponte.js';
 import { SITUACOES_PROPRIAS } from '../nucleo/plataforma.js';
 import * as inicio from './inicio.js';
 import * as som from './som.js';
-import * as controles from './controles.js';
-import * as automacao from './automacao.js';
 import * as ajustes from './ajustes.js';
 import { recebeCurva } from './curva.js';
 import { tr } from '../nucleo/idioma.js';
 
-const TELAS = { inicio, som, controles, automacao, ajustes }, ORDEM = Object.keys(TELAS);
+const TELAS = { inicio, som, ajustes }, ORDEM = Object.keys(TELAS);
 const area = $('#telas');
-let onde = null, solta = null;
+let onde = null, tela = null;
 
-function troca(nome) {
-  solta?.();
+function troca(nome, pagina) {
+  tela?.solta();
   area.innerHTML = `<div class="tela ${TELAS[nome].classe ?? 'rola'}">${TELAS[nome].html}</div>`;
-  solta = TELAS[nome].liga?.(area.firstChild) ?? null;
+  const ligada = TELAS[nome].liga(area.firstChild, pagina);
+  tela = typeof ligada === 'function' ? { solta: ligada } : ligada;
   onde = nome;
   const nova = area.firstChild;
   setTimeout(() => nova.classList.add('assentada'), 500);
   $$('[data-ir]', $('.barra')).forEach(b => b.dataset.ir === nome ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
 }
-function vai(nome) {
-  if (nome === onde) return;
+function vai(lugar) {
+  const [nome, pagina] = lugar.split('/');
+  if (nome === onde) return pagina ? tela.abre?.(pagina) : tela.fecha?.();
   document.documentElement.style.setProperty('--lado', ORDEM.indexOf(nome) < ORDEM.indexOf(onde) ? -1 : 1);
-  if (onde && document.startViewTransition && !calmo.matches) document.startViewTransition(() => troca(nome)); else troca(nome);
+  if (onde && document.startViewTransition && !calmo.matches) document.startViewTransition(() => troca(nome, pagina)); else troca(nome, pagina);
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-ir],[data-janela]');
@@ -53,11 +53,11 @@ escuta('aviso', d => recado(d.texto));
 escuta('microfone', d => recado(d.mudo ? tr('Microfone silenciado') : tr('Microfone ligado')));
 
 escuta('ir', vai);
-const curvaPorLink = async () => { const c = await chama('curva'); if (c) { vai('som'); recebeCurva(c); } };
+const curvaPorLink = async () => { const c = await chama('curva'); if (c) { vai('som/equalizador'); recebeCurva(c); } };
 escuta('ir', t => { if (t === 'som') curvaPorLink(); });
 escuta('curva', curvaPorLink);
 const volta = sessionStorage.getItem('volta');
 sessionStorage.removeItem('volta');
-troca([volta, window.telaInicial].find(x => TELAS[x]) ?? 'inicio');
+troca(...([volta, window.telaInicial].find(x => TELAS[x?.split('/')[0]]) ?? 'inicio').split('/'));
 setTimeout(() => janela('pronta'));
 curvaPorLink();

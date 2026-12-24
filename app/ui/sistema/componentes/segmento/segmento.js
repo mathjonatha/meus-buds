@@ -2,7 +2,7 @@ import { Vinculado } from '../vinculado.js';
 import { LISTAS } from '../../../nucleo/textos.js';
 import { $$, seguro } from '../../../nucleo/dom.js';
 
-export class Segmento extends Vinculado {
+class Segmento extends Vinculado {
   monta() {
     this.lista = LISTAS[this.getAttribute('opcoes')];
     const rotulo = seguro(this.titulo || this.getAttribute('aria-label'));

@@ -21,3 +21,7 @@ option{background:var(--alto);color:var(--tinta)}
 }
 b4-menu select{justify-content:space-between}
 b4-menu .linha .rotulo{flex:1}
+.linha select{color:var(--cor);font-weight:400}
+.amostra,b4-menu[amostra] option::before{content:"";flex:none;width:16px;height:16px;border-radius:50%;background:var(--tom)}
+.amostra+select{margin-left:-6px}
+b4-menu .linha:has(select:enabled){cursor:pointer}

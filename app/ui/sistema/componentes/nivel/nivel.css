@@ -1,10 +1,10 @@
 b4-nivel .rotulo{flex:1}
-b4-nivel input{flex:1.4;appearance:none;height:28px;margin:0;background:none;cursor:pointer;--p:50;--pontos:none}
+b4-nivel input{flex:1.4;appearance:none;height:28px;margin:0;background:none;cursor:pointer;--p:50;--pontos:none;--fraca:color-mix(in oklab,var(--cor) 10%,var(--toque))}
 b4-nivel output{min-width:58px;text-align:right;font-variant-numeric:tabular-nums}
-b4-nivel input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--pontos),linear-gradient(90deg,var(--toque) var(--de),var(--cor) 0 var(--ate),var(--toque) 0);--de:var(--inicio,0px);--ate:calc(6px + (100% - 12px)*var(--p)/100)}
-b4-nivel input.contado{--pontos:radial-gradient(circle at 6px 50%,color-mix(in srgb,var(--apagado) 70%,transparent) 1px,#0000 1.8px) 0 0/calc((100% - 12px)/var(--vaos)) 100%}
-b4-nivel input::-webkit-slider-thumb{appearance:none;width:12px;height:26px;margin-top:-10px;border:0;border-radius:6px;background:var(--aco);box-shadow:var(--sombra-p);transition:transform var(--rapido) var(--mola)}
-b4-nivel input:hover::-webkit-slider-thumb{transform:scale(1.06)}
+b4-nivel input::-webkit-slider-runnable-track{--ponto:14px;height:4px;border-radius:2px;background:linear-gradient(90deg,#0000 var(--de),var(--nasce,var(--fraca)) var(--de),var(--chega,var(--cor)) var(--ate),#0000 var(--ate)),var(--pontos),var(--toque);--de:calc(var(--inicio,0)*(100% - var(--ponto))/100 + var(--borda,0px));--ate:calc(var(--ponto)/2 + (100% - var(--ponto))*var(--p)/100)}
+b4-nivel input.contado{--pontos:radial-gradient(circle at 7px 50%,var(--apagado) 1px,#0000 1.8px) 0 0/calc((100% - 14px)/var(--vaos)) 100%}
+b4-nivel input::-webkit-slider-thumb{appearance:none;width:14px;height:14px;margin-top:-5px;border:0;border-radius:50%;background:var(--cor);box-shadow:0 0 12px 2px color-mix(in srgb,var(--cor) 50%,transparent);transition:transform var(--rapido) var(--mola)}
+b4-nivel input:hover::-webkit-slider-thumb{transform:scale(1.08)}
 b4-nivel input:active::-webkit-slider-thumb{transform:scale(1.16)}
 b4-nivel[solto] .linha{border:0}
 @container (max-width:420px){

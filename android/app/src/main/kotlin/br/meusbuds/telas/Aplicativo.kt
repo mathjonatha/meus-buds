@@ -1,39 +1,36 @@
 package br.meusbuds.telas
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import br.meusbuds.R
 import br.meusbuds.config.CorDoFone
 import br.meusbuds.config.Destaque
 import br.meusbuds.config.Tema
-import br.meusbuds.nucleo.Campos
+import br.meusbuds.pecas.Botao
+import br.meusbuds.pecas.Chave
 import br.meusbuds.pecas.Escolha
 import br.meusbuds.pecas.Linha
 import br.meusbuds.pecas.Secao
-import br.meusbuds.pecas.Segmento
+import br.meusbuds.permissao.PrimeiroUso
 import br.meusbuds.visual.APARELHO
 import br.meusbuds.visual.Idioma
 import br.meusbuds.visual.Letra
@@ -48,31 +45,39 @@ private val DESTAQUES get() = listOf(
 private val CORES get() = listOf(CorDoFone.Auto to tr("Automática"), CorDoFone.Preto to tr("Preto"), CorDoFone.Branco to tr("Branco"), CorDoFone.Pessego to tr("Pêssego"))
 
 @Composable
-fun TelaAjustes() {
+fun Aplicativo() {
+    val ctx = LocalContext.current
+    val escuro = LocalCores.current.escuro
     val fone = LocalFone.current
     val config = preferencias()
-    Secao(tr("Aparência")) {
-        Segmento(TEMAS, config.tema, Modifier.padding(vertical = 8.dp)) { fone.preferencias.muda { copy(tema = it) } }
-        Linha(tr("Cor de destaque"), DESTAQUES.first { it.first == config.destaque }.second) { Amostras(config.destaque) }
-        Escolha(tr("Cor do fone"), CORES, config.corDoFone) { fone.preferencias.muda { copy(corDoFone = it) } }
-    }
-    Secao(tr("Chamadas e áudio")) {
-        Chave(Campos.propriaVoz, tr("Ouvir minha voz em chamadas"))
-        Chave(Campos.caminhoChamada, tr("Passar a chamada para o fone ao colocar"), tr("E de volta ao {0} ao tirar", APARELHO))
-        Chave(Campos.chamadaNitida, tr("Som de chamada mais nítido"))
-        Chave(Campos.baixaLatencia, tr("Baixa latência"), tr("Menos atraso em jogos e vídeos"))
-        Chave(Campos.espacial, tr("Áudio 360"), tr("Ativa no fone. O efeito completo depende de um aparelho Galaxy"))
-        Chave(Campos.falarSemParar, tr("Falar sem interrupção"), tr("Recurso de voz da Samsung"))
-        Chave(Campos.comandosVoz, tr("Comandos de voz"), tr("Reconhecidos pelo próprio fone, no idioma instalado nele"))
-    }
-    EscolheNotificacao()
-    SecaoDosWidgets()
-    Permissoes()
-    Ferramentas()
-    Saude()
-    Sobre()
-    Restaurar()
+    Escolha(tr("Tema"), TEMAS, config.tema) { fone.preferencias.muda { copy(tema = it) } }
+    Escolha(tr("Cor de destaque"), DESTAQUES, config.destaque, amostra = { coresDe(ctx, it, escuro).cor }) { fone.preferencias.muda { copy(destaque = it) } }
+    Escolha(tr("Cor do fone"), CORES, config.corDoFone) { fone.preferencias.muda { copy(corDoFone = it) } }
     Idiomas()
+    Secao(tr("Permissões")) { Permissoes() }
+    Secao(tr("Exportar e importar")) { PreferenciasEmArquivo() }
+}
+
+@Composable
+fun Sobre() {
+    SobreOFone()
+    Saude()
+    Secao(tr("Sobre o app")) { SobreOApp() }
+}
+
+@Composable
+private fun SobreOApp() {
+    val ctx = LocalContext.current
+    val fone = LocalFone.current
+    val demonstrando by fone.demonstrando.collectAsState()
+    Chave(tr("Modo demonstração"), tr("Mostra o app funcionando sem os fones. Nada é enviado a eles"), demonstrando) { fone.demonstra(it) }
+    Botao(tr("Ver a apresentação de novo"), Modifier.fillMaxWidth().padding(vertical = 12.dp), linhas = 2) { PrimeiroUso.reabre(ctx) }
+    ChaveLocal(tr("Atualizar sozinho"), tr("Baixa a versão nova do GitHub, só no Wi-Fi, e instala quando os fones não estiverem em uso"), { it.atualizarSozinho }) { copy(atualizarSozinho = it) }
+    Text(
+        tr("Este app não atualiza o firmware. Modelo 3D: “SUMSUNG Buds 4 Pro”, de zhe_kan, CC BY-NC-SA 4.0.") + " " +
+            tr("Protocolo: GalaxyBudsClient, Pods4, BudsBar, buds-connect, BudsSwitch e galaxy-buds-multipoint."),
+        Modifier.padding(top = 12.dp), LocalCores.current.apagado, style = Letra.nota,
+    )
     Projeto()
     Versao()
 }
@@ -80,7 +85,7 @@ fun TelaAjustes() {
 @Composable
 private fun Idiomas() {
     val ctx = LocalContext.current
-    Box(Modifier.padding(top = 28.dp)) { Escolha(tr("Idioma"), Idioma.OPCOES.map { it to it.nome }, Idioma.atual) { Idioma.troca(ctx, it) } }
+    Escolha(tr("Idioma"), Idioma.OPCOES.map { it to it.nome }, Idioma.atual) { Idioma.troca(ctx, it) }
 }
 
 @Composable
@@ -102,24 +107,7 @@ private fun Projeto() {
 }
 
 @Composable
-private fun Amostras(atual: Destaque) {
-    val fone = LocalFone.current
-    val ctx = LocalContext.current
-    val c = LocalCores.current
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        DESTAQUES.forEach { (d, nome) ->
-            val dele = coresDe(ctx, d, c.escuro).cor
-            Box(
-                Modifier.size(36.dp).clip(CircleShape).border(2.dp, if (d == atual) c.tinta else c.alto.copy(0f), CircleShape).padding(5.dp)
-                    .clip(CircleShape).background(dele).semantics { contentDescription = nome }
-                    .selectable(d == atual, role = Role.RadioButton) { fone.preferencias.muda { copy(destaque = d) } },
-            )
-        }
-    }
-}
-
-@Composable
-private fun Sobre() {
+private fun SobreOFone() {
     val i = estadoDoFone().info
     fun n(v: Double?, casas: Int, u: String) = v?.let { "%.${casas}f %s".format(Idioma.local, it, u) }
     val linhas = listOf(
@@ -128,12 +116,5 @@ private fun Sobre() {
         tr("Temperatura") to n(i.temperaturaE, 1, "°C")?.let { "$it / ${n(i.temperaturaD, 1, "°C")}" },
         tr("Ciclos de carga") to i.ciclosE?.let { "$it / ${i.ciclosD}" },
     )
-    Secao(tr("Sobre o fone")) {
-        linhas.forEach { (t, v) -> if (v != null) Linha(t) { Text(v, color = LocalCores.current.apagado, style = Letra.nota) } }
-        Text(
-            tr("Este app não atualiza o firmware. Modelo 3D: “SUMSUNG Buds 4 Pro”, de zhe_kan, CC BY-NC-SA 4.0.") + " " +
-                tr("Protocolo: GalaxyBudsClient, Pods4, BudsBar, buds-connect, BudsSwitch e galaxy-buds-multipoint."),
-            Modifier.padding(top = 12.dp), LocalCores.current.apagado, style = Letra.nota,
-        )
-    }
+    linhas.forEach { (t, v) -> if (v != null) Linha(t) { Text(v, color = LocalCores.current.apagado, style = Letra.nota) } }
 }

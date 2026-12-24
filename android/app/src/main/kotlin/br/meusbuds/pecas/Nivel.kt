@@ -2,7 +2,6 @@ package br.meusbuds.pecas
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -13,8 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
@@ -25,14 +22,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.contentDescription
@@ -41,7 +38,7 @@ import androidx.compose.ui.unit.dp
 import br.meusbuds.visual.Letra
 import br.meusbuds.visual.LocalCores
 import br.meusbuds.visual.tr
-import kotlin.math.max
+import kotlin.math.abs
 import kotlin.math.min
 import kotlin.math.roundToInt
 
@@ -58,7 +55,7 @@ fun Nivel(
     val apertando by dedos.collectIsPressedAsState()
     val cresce by animateFloatAsState(if (puxando || apertando) 1.16f else 1f, spring(.55f), label = "puxador")
     var dedo by remember(valor) { mutableFloatStateOf(valor.toFloat()) }
-    Column(Modifier.fillMaxWidth().alpha(if (ativo) 1f else .45f).padding(top = 10.dp)) {
+    Column(Modifier.fillMaxWidth().graphicsLayer { alpha = if (ativo) 1f else .45f; compositingStrategy = CompositingStrategy.ModulateAlpha }.padding(top = 10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(titulo, Modifier.weight(1f))
             Text(formato(dedo.roundToInt()), color = c.apagado, style = Letra.nota)
@@ -70,19 +67,28 @@ fun Nivel(
             onValueChangeFinished = { muda(dedo.roundToInt()) },
             valueRange = faixa.first.toFloat()..faixa.last.toFloat(), steps = (faixa.last - faixa.first) / passo - 1,
             interactionSource = dedos,
-            thumb = { Box(Modifier.size(PUXADOR, 28.dp).scale(cresce).shadow(2.dp, CircleShape).clip(RoundedCornerShape(7.dp)).background(c.aco)) },
+            thumb = {
+                Box(Modifier.size(PONTO, 28.dp).drawBehind {
+                    val raio = PONTO.toPx() / 2 * cresce
+                    drawCircle(Brush.radialGradient(listOf(c.cor.copy(.5f), c.cor.copy(0f)), center, raio * 2.6f), raio * 2.6f)
+                    drawCircle(c.cor, raio)
+                })
+            },
             track = {
                 val f = (dedo - faixa.first) / (faixa.last - faixa.first)
-                Box(Modifier.fillMaxWidth().height(6.dp).drawBehind {
+                Box(Modifier.fillMaxWidth().height(4.dp).drawBehind {
                     val raio = CornerRadius(size.height / 2)
-                    val folga = PUXADOR.toPx() / 2
+                    val folga = PONTO.toPx() / 2
                     drawRoundRect(c.toque, Offset(-folga, 0f), Size(size.width + folga * 2, size.height), raio)
-                    val de = if (doMeio) .5f else 0f
-                    val x = if (doMeio) min(de, f) * size.width else -folga
-                    drawRoundRect(c.cor, Offset(x, 0f), Size(max(de, f) * size.width - x, size.height), raio)
+                    val nasce = if (doMeio) size.width / 2 else -folga
+                    val ponta = f * size.width
+                    if (ponta != nasce) drawRoundRect(
+                        Brush.horizontalGradient(listOf(lerp(c.toque, c.cor, .1f), c.cor), nasce, ponta),
+                        Offset(min(nasce, ponta), 0f), Size(abs(ponta - nasce), size.height), raio,
+                    )
                     if (faixa.last - faixa.first <= 5) for (n in faixa) {
                         val k = (n - faixa.first).toFloat() / (faixa.last - faixa.first)
-                        drawCircle((if (k <= f) c.sobreCor else c.apagado).copy(.5f), 1.dp.toPx(), Offset(k * size.width, size.height / 2))
+                        if (k > f) drawCircle(c.apagado, 1.dp.toPx(), Offset(k * size.width, size.height / 2))
                     }
                 })
             },
@@ -90,6 +96,6 @@ fun Nivel(
     }
 }
 
-private val PUXADOR = 13.dp
+private val PONTO = 14.dp
 
 internal fun deCinco(v: Int, faixa: IntRange) = tr("{0} de {1}", v - faixa.first + 1, faixa.last - faixa.first + 1)

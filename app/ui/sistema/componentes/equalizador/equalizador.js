@@ -2,6 +2,7 @@ import { Vinculado } from '../vinculado.js';
 import { $, $$, calmo, novoId, seguro } from '../../../nucleo/dom.js';
 import { ajusta, configura } from '../../../nucleo/loja.js';
 import { EQ } from '../../../nucleo/textos.js';
+import { opcoesHtml } from '../menu/menu.js';
 import { bandasDe, FREQ, traco } from './curva.js';
 import { enviaCurva, recebeCurva, salvaCurva } from '../../../telas/curva.js';
 import { tr } from '../../../nucleo/idioma.js';
@@ -20,12 +21,13 @@ class Equalizador extends Vinculado {
     if (this.mini) { this.innerHTML = '<svg viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden="true"><path/></svg>'; return; }
     const linha = (v, c = '') => `<line ${c} x1="0" y1="${Y(v)}" y2="${Y(v)}"/>`;
     const tinta = novoId();
-    this.innerHTML = `<div class="topo"><h1>${tr('Equalizador')}</h1><div class="fichas">${EQ.map(([v, t]) => `<button type="button" data-v="${v}">${t}</button>`).join('')}</div></div>
+    this.innerHTML = `<label class="linha"><span class="rotulo">${tr('Curva')}</span><select>${opcoesHtml(EQ)}</select></label>
       <svg class="curva-area" role="group" aria-label="${tr('Curva do equalizador de 9 bandas')}"><linearGradient id="${tinta}" x2="0" y2="1"><stop/><stop offset="1"/></linearGradient>${[8, 4, -4, -8].map(v => linha(v)).join('')}${linha(0, 'class="zero"')}<path class="area" fill="url(#${tinta})"/><path class="curva"/>
       ${FREQ.map((f, i) => `<g class="banda" tabindex="0" role="slider" aria-label="${tr('{0} hertz', f)}" aria-valuemin="-10" aria-valuemax="10" data-b="${i}"><rect height="${FUNDO}"/><circle r="7"/><text class="v"></text><text class="hz" y="${ALTO - 8}">${f}</text></g>`).join('')}</svg>
       <div class="salvos"></div>`;
     this.svg = $('.curva-area', this);
-    $$('.fichas button', this).forEach(b => { b.onclick = () => ajusta('eq', +b.dataset.v); });
+    this.pronta = $('select', this);
+    this.pronta.onchange = () => ajusta('eq', +this.pronta.value);
     this.ligaArraste();
     new ResizeObserver(() => this.mede()).observe(this.svg);
     this.svg.onkeydown = e => {
@@ -98,7 +100,7 @@ class Equalizador extends Vinculado {
   mostra(_, v) {
     const a = v.fone.ajustes;
     if (!this.mini) {
-      $$('.fichas button', this).forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === a.eq));
+      if (!this.pronta.matches(':open')) this.pronta.value = a.eq;
       this.pintaSalvos(v);
     }
     const alvo = bandasDe(a);

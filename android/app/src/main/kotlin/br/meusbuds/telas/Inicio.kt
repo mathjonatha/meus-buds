@@ -33,13 +33,15 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import br.meusbuds.fone.Situacao
-import br.meusbuds.nucleo.Aparelho
 import br.meusbuds.nucleo.Campos
 import br.meusbuds.nucleo.Estado
 import br.meusbuds.nucleo.Lado
+import br.meusbuds.nucleo.Quem
 import br.meusbuds.pecas.Carga
+import br.meusbuds.pecas.Entrada
 import br.meusbuds.pecas.Equalizador
 import br.meusbuds.pecas.Escolha
 import br.meusbuds.pecas.Linhas
@@ -47,19 +49,19 @@ import br.meusbuds.pecas.Nivel
 import br.meusbuds.pecas.Porcento
 import br.meusbuds.pecas.Rolavel
 import br.meusbuds.pecas.Segmento
-import br.meusbuds.pecas.bandasDe
+import br.meusbuds.poeEDevolve
+import br.meusbuds.servico.PausaDaMusica
 import br.meusbuds.tresd.Controle3d
 import br.meusbuds.tresd.Fone3d
 import br.meusbuds.tresd.Pose
 import br.meusbuds.tresd.corReal
-import br.meusbuds.visual.APARELHO
 import br.meusbuds.visual.EQ
+import br.meusbuds.visual.Idioma
 import br.meusbuds.visual.Largura
 import br.meusbuds.visual.Letra
 import br.meusbuds.visual.LocalCores
 import br.meusbuds.visual.LocalLargura
 import br.meusbuds.visual.MODOS
-import br.meusbuds.visual.nomeDoOutro
 import br.meusbuds.visual.situacao
 import br.meusbuds.visual.tr
 
@@ -151,14 +153,20 @@ private fun Medida(nome: String, l: Lado, conectado: Boolean, limite: Int, direi
 private fun Resumo(e: Estado) {
     val fone = LocalFone.current
     val c = LocalCores.current
+    val ctx = LocalContext.current
+    val abre = LocalAbre.current
+    val perfis = preferencias().perfis
+    val emUso by ctx.poeEDevolve.emUso.collectAsState()
+    val pausa by PausaDaMusica.fim.collectAsState()
     var busca by remember { mutableStateOf(false) }
-    Bloco(tr("Áudio em"), ondeEsta(e), notaDoLugar(e, preferencias().trocaAutomatica)) {
-        if (e.sincronizado && e.multiponto?.aqui != true) TextButton({ fone.trazAudio() }, Modifier.offset(x = 12.dp)) { Text(tr("Trazer para cá"), color = c.cor) }
+    OndeToca(e, e.sincronizado)
+    Entrada(Pagina.Troca.nome, resumoDa(Pagina.Troca)) { abre(Pagina.Troca) }
+    if (perfis.isNotEmpty()) Escolha(tr("Perfil"), listOf(null to tr("Nenhum")) + perfis.map { it.nome to it.nome }, emUso) { nome ->
+        if (nome != emUso) ctx.poeEDevolve.usa(perfis.firstOrNull { it.nome == nome }, Quem.Mao)
     }
     Escolha(Campos.eq, tr("Equalizador"), EQ)
-    if (e.sincronizado) Equalizador(bandasDe(e.ajustes), Modifier.padding(vertical = 12.dp))
-    HorizontalDivider(color = c.fio)
-    Bloco(tr("Estojo"), e.estojo.bateria?.let { "$it%" + if (e.estojo.carregando) ", carregando" else "" } ?: "Guarde um fone para ler") {
+    if (pausa != null) Entrada(Pagina.Pausa.nome, resumoDa(Pagina.Pausa)) { abre(Pagina.Pausa) }
+    Bloco(tr("Estojo"), e.estojo.bateria?.let { "$it%" + if (e.estojo.carregando) ", ${tr("Carregando").lowercase(Idioma.local)}" else "" } ?: tr("Guarde um fone para ler")) {
         Carga(e.estojo.bateria, e.estojo.carregando, 15, 44.dp)
     }
     TextButton({ busca = true }, Modifier.offset(x = (-12).dp).padding(top = 8.dp), e.sincronizado) { Text(tr("Achar meus fones"), color = if (e.sincronizado) c.cor else c.apagado) }
@@ -166,36 +174,14 @@ private fun Resumo(e: Estado) {
 }
 
 @Composable
-private fun Bloco(titulo: String, valor: String, nota: String? = null, controle: @Composable () -> Unit) {
+private fun Bloco(titulo: String, valor: String, controle: @Composable () -> Unit) {
     val c = LocalCores.current
     Row(Modifier.fillMaxWidth().heightIn(min = 72.dp).padding(vertical = 8.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(titulo, color = c.apagado, style = Letra.nota)
             Text(valor, style = Letra.valor)
-            nota?.let { Text(it, color = c.apagado, style = Letra.nota) }
         }
         controle()
     }
     HorizontalDivider(color = c.fio)
-}
-
-private fun notaDoLugar(e: Estado, automatica: Boolean): String? {
-    val m = e.multiponto?.takeIf { e.sincronizado } ?: return null
-    return when {
-        !m.aqui && automatica -> tr("Os fones estão conectados nos dois. Dê play para ouvir aqui")
-        !m.aqui -> tr("Conectados nos dois. Toque em “Trazer para cá” para ouvir aqui")
-        m.doisAparelhos && e.outro == Aparelho.Computador -> tr("O computador também está conectado")
-        m.doisAparelhos -> tr("Outro aparelho também está conectado")
-        else -> null
-    }
-}
-
-fun ondeEsta(e: Estado): String {
-    val m = e.multiponto
-    return when {
-        !e.sincronizado -> nomeDoOutro(e)
-        m == null -> tr("Este {0}", APARELHO)
-        m.aqui -> tr("Este {0}", APARELHO)
-        else -> nomeDoOutro(e)
-    }
 }

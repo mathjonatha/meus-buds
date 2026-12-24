@@ -5,6 +5,8 @@ body{margin:0;color:var(--tinta);background:var(--fundo);font:var(--t-texto)/1.4
 h1,h2,p,figure,dl,dd,ul{margin:0;padding:0}
 h1{font:600 var(--t-titulo)/1.2 var(--fonte-titulo)}
 h2{font-size:var(--t-nota);font-weight:400;color:var(--apagado)}
+.pagina{font-size:var(--t-pagina)}
+.parte{margin-bottom:8px;font:600 var(--t-titulo)/1.2 var(--fonte-titulo);color:var(--tinta)}
 button,select,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}
 button:disabled{cursor:default}
@@ -21,6 +23,11 @@ b4-segmento,b4-nivel,b4-chave,b4-menu,b4-bateria,b4-equalizador,b4-campo,b4-fone
 .botao:hover:enabled{filter:brightness(1.08)}
 .botao:active:enabled{transform:scale(.97)}
 .botao:disabled{color:var(--apagado)}
+.linha>.botao{min-height:34px;padding:0 14px;border-radius:9px;font-size:14px}
+.cartaz{display:flex;align-items:center;gap:16px;width:100%;padding:14px 18px;border-radius:var(--r-g);background:var(--alto);text-align:left;transition:filter var(--rapido)}
+.cartaz:hover{filter:brightness(1.08)}
+.cartaz svg{width:26px;height:26px;flex:none}
+.cartaz small{display:block;font-size:var(--t-nota);color:var(--cor)}
 .botao svg{width:16px;height:16px}
 .botao.cheio:enabled{background:var(--cor);color:var(--sobre-cor);font-weight:600}
 .botao.perigo:enabled{background:var(--alerta);color:var(--fundo);font-weight:600}
@@ -36,9 +43,8 @@ b4-segmento,b4-nivel,b4-chave,b4-menu,b4-bateria,b4-equalizador,b4-campo,b4-fone
 .linha:first-child,.sem-fio>.linha,.sem-fio{border-top:0}
 .linha>.rotulo{flex:1}
 .linha small{display:block;text-wrap:pretty;font-size:var(--t-nota);color:var(--apagado)}
-section>h1{margin-bottom:14px}
 .topo{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:14px}
-.topo h1{margin:0}
+.topo>.nota{flex:1 1 260px}
 .duas{display:grid;grid-template-columns:1fr 1fr;gap:34px 56px;align-items:start}
 .duas>*{container-type:inline-size}
 .acoes{display:flex;flex-wrap:wrap;gap:8px}
@@ -69,7 +75,7 @@ dialog p{margin:10px 0}
 @keyframes treme{25%{transform:translateX(-5px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}
 @keyframes abre{from{opacity:0;transform:translateY(20px) scale(.97)}}
 
-@media(max-width:860px){.duas{grid-template-columns:1fr}}
+@container (max-width:700px){.duas{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){
   *,::before,::after,::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }

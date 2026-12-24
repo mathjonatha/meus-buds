@@ -45,7 +45,7 @@ import br.meusbuds.config.Acao
 import br.meusbuds.nucleo.Lado
 import br.meusbuds.nucleo.Conexao
 import br.meusbuds.nucleo.cabemOsQuatroModos
-import br.meusbuds.telas.Aba
+import br.meusbuds.telas.Pagina
 import br.meusbuds.visual.MODOS
 import br.meusbuds.visual.nome
 import br.meusbuds.visual.porcento
@@ -56,10 +56,10 @@ val ACOES_DOS_MODOS = listOf(Acao.Desligado, Acao.Anc, Acao.Ambiente, Acao.Adapt
 fun letra(cor: Color, tamanho: Int, forte: Boolean = false, meio: Boolean = false) =
     TextStyle(ColorProvider(cor), tamanho.sp, if (forte) FontWeight.Medium else FontWeight.Normal, textAlign = if (meio) TextAlign.Center else TextAlign.Start)
 
-fun abreApp(ctx: Context, aba: Aba? = null): Action {
-    if (aba == null) return actionStartActivity<JanelaPrincipal>()
+fun abreApp(ctx: Context, pagina: Pagina? = null): Action {
+    if (pagina == null) return actionStartActivity<JanelaPrincipal>()
     return actionStartActivity(
-        Intent(ctx, JanelaPrincipal::class.java).putExtra(JanelaPrincipal.ABA, aba.name).setData(Uri.parse("meusbudswidget:aba/${aba.name}")),
+        Intent(ctx, JanelaPrincipal::class.java).putExtra(JanelaPrincipal.PAGINA, pagina.name).setData(Uri.parse("meusbudswidget:pagina/${pagina.name}")),
     )
 }
 

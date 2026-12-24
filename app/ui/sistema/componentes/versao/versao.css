@@ -1,6 +1,4 @@
-b4-versao button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 0 8px 14px;border-radius:var(--r-p);text-align:left;color:var(--apagado);transition:color var(--rapido)}
-b4-versao button:hover{color:var(--tinta)}
+b4-versao button{width:100%}
 b4-versao [aria-disabled=true]{cursor:default}
 b4-versao b{font-weight:inherit}
 b4-versao small{display:block;white-space:nowrap;font-size:var(--t-nota);color:var(--cor);font-variant-numeric:tabular-nums}
-@media(max-width:860px){b4-versao{grid-column:2}}

@@ -35,6 +35,7 @@ data class Config(
     val pausarAoPerder: Boolean = true,
     val cartaoAoConectar: Boolean = true,
     val avisoDeModo: Boolean = true,
+    val avisoDoMicrofone: Boolean = true,
     val notificacaoFixa: NotificacaoFixa = NotificacaoFixa.Completa,
     val proximidade: Boolean = false,
     val avisarEmUso: Boolean = false,

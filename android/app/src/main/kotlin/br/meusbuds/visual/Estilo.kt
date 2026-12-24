@@ -31,6 +31,7 @@ object Letra {
     val texto = TextStyle(fontSize = 16.sp, lineHeight = 22.sp)
     val valor = TextStyle(fontSize = 18.sp, lineHeight = 24.sp)
     val titulo = TextStyle(fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.Medium, lineBreak = LineBreak.Heading)
+    val pagina = TextStyle(fontSize = 26.sp, lineHeight = 32.sp, fontWeight = FontWeight.Medium, lineBreak = LineBreak.Heading)
     val numero = TextStyle(fontSize = 44.sp, lineHeight = 48.sp, fontWeight = FontWeight.Light, fontFeatureSettings = "tnum")
 }
 

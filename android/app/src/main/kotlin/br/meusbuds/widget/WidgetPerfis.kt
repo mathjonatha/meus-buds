@@ -7,6 +7,7 @@ import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.lazy.LazyColumn
 import androidx.glance.appwidget.lazy.items
 import androidx.glance.layout.Box
+import androidx.glance.layout.Column
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
@@ -17,12 +18,15 @@ import br.meusbuds.nucleo.FormatoPerfis
 import br.meusbuds.nucleo.Medida
 import br.meusbuds.nucleo.TipoDeWidget
 import br.meusbuds.nucleo.formatoPerfis
-import br.meusbuds.telas.Aba
+import br.meusbuds.telas.Pagina
 import br.meusbuds.visual.tr
 
 class WidgetPerfis : WidgetDoFone(TipoDeWidget.Perfis, Medida(180, 110)) {
     @Composable
     override fun Desenha(v: Vista) = if (formatoPerfis(v.medida) == FormatoPerfis.Lista) Lista(v) else Proximo(v)
+
+    @Composable
+    override fun Amostra(v: Vista) = Moldura(v, 8.dp, 8.dp) { Column(GlanceModifier.fillMaxSize()) { v.r.perfis.take(2).forEach { Item(v, it) } } }
 }
 
 class RecebeWidgetPerfis : GlanceAppWidgetReceiver() {
@@ -30,7 +34,7 @@ class RecebeWidgetPerfis : GlanceAppWidgetReceiver() {
 }
 
 @Composable
-private fun Lista(v: Vista) = Moldura(v, 8.dp, 8.dp, abreApp(v.ctx, Aba.Aparelhos)) {
+private fun Lista(v: Vista) = Moldura(v, 8.dp, 8.dp, abreApp(v.ctx, Pagina.Perfis)) {
     if (v.r.perfis.isEmpty()) {
         Text(tr("Nenhum perfil. Crie um para mudar vários ajustes de uma vez."), style = letra(v.c.apagado, 13, meio = true))
     } else {
@@ -50,12 +54,12 @@ private fun Item(v: Vista, nome: String) = Box(GlanceModifier.fillMaxWidth().pad
 }
 
 @Composable
-private fun Proximo(v: Vista) = Moldura(v, 4.dp, 4.dp, abreApp(v.ctx, Aba.Aparelhos)) {
+private fun Proximo(v: Vista) = Moldura(v, 4.dp, 4.dp, abreApp(v.ctx, Pagina.Perfis)) {
     val vazio = v.r.perfis.isEmpty()
     val usando = v.r.emUso
     val nome = if (vazio) tr("Perfis") else usando ?: tr("Nenhum")
     val dito = if (vazio) tr("Perfis de configurações") else "${tr("Perfil")}: $nome. ${tr("Próximo perfil")}"
-    val acao = if (vazio) abreApp(v.ctx, Aba.Aparelhos) else toca(v.ctx, Acao.ProximoPerfil)
+    val acao = if (vazio) abreApp(v.ctx, Pagina.Perfis) else toca(v.ctx, Acao.ProximoPerfil)
     val tom = if (usando != null) v.c.sobreCor else v.c.tinta
     Ficha(v, GlanceModifier.fillMaxSize(), usando != null, dito, acao) {
         Text(nome, style = letra(tom, 13, usando != null, true), maxLines = 2)

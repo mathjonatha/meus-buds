@@ -158,7 +158,7 @@ private fun PorLugar(edicao: Edicao) {
     val ligados = edicao.entraEm ?: ligacoes.ondeEntra(edicao.antes ?: CurvaPorLink.limpaNome(edicao.perfil.nome), salvos).toSet()
     Secao(tr("Usar sozinho em")) {
         if (salvos.isEmpty()) {
-            Text(tr("Salve um lugar em Aparelhos para o perfil entrar sozinho"), color = c.apagado, style = Letra.nota)
+            Text(tr("Salve um lugar em Som, em Perfis e lugares, para o perfil entrar sozinho"), color = c.apagado, style = Letra.nota)
         } else Fileira(segue = false) {
             (salvos.map { Onde.Em(it.id) to it.nome } + (Onde.Fora to tr("Em outro lugar"))).forEach { (onde, nome) ->
                 Ficha(nome, onde in ligados) { edicao.entraEm = if (onde in ligados) ligados - onde else ligados + onde }

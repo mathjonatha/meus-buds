@@ -31,7 +31,7 @@ import br.meusbuds.nucleo.cabemNomesDosFones
 import br.meusbuds.nucleo.cabemNomesDosModos
 import br.meusbuds.nucleo.formatoCompleto
 import br.meusbuds.nucleo.medidas
-import br.meusbuds.telas.Aba
+import br.meusbuds.telas.Pagina
 import br.meusbuds.tresd.corReal
 import br.meusbuds.visual.EQ
 import br.meusbuds.visual.nome
@@ -99,7 +99,7 @@ private fun RowScope.PerfilEmUso(v: Vista) {
     val usando = v.r.emUso
     val nome = usando ?: tr("Perfis")
     val dito = listOfNotNull(tr("Perfil").takeIf { usando != null }, nome, tr("Próximo perfil")).joinToString()
-    val acao = if (v.r.perfis.isEmpty()) abreApp(v.ctx, Aba.Aparelhos) else toca(v.ctx, Acao.ProximoPerfil)
+    val acao = if (v.r.perfis.isEmpty()) abreApp(v.ctx, Pagina.Perfis) else toca(v.ctx, Acao.ProximoPerfil)
     Ficha(v, GlanceModifier.defaultWeight().height(48.dp), usando != null, dito, acao) {
         Desenho(R.drawable.ic_perfil, if (usando != null) v.c.sobreCor else v.c.tinta, 16.dp)
         Text(nome, style = letra(if (usando != null) v.c.sobreCor else v.c.tinta, 11, usando != null, true), maxLines = 1)

@@ -3,6 +3,7 @@ package br.meusbuds.widget
 import android.app.Activity
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -68,10 +69,18 @@ class EscolheBotao : ComponentActivity() {
                         guardaNoBotao(this@EscolheBotao, id, escolha)
                         setResult(Activity.RESULT_OK, resposta)
                         finish()
+                        if (intent.getBooleanExtra(DO_APP, false)) vaiParaATelaInicial()
                     }
                 }
             }
         }
+    }
+
+    companion object {
+        private const val DO_APP = "do_app"
+
+        fun doApp(ctx: Context, id: Int): Intent =
+            Intent(ctx, EscolheBotao::class.java).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id).putExtra(DO_APP, true)
     }
 }
 

@@ -71,7 +71,7 @@ fun Demonstracao() {
     LaunchedEffect(Unit) {
         controle.arruma(Pose(e = true, d = true, estojo = false, aberto = false), jaNoLugar = true)
         delay(900)
-        mostra(listOf(Movimento.Um))
+        if (roteiro == null) mostra(listOf(Movimento.Um))
     }
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.fillMaxWidth().padding(top = 12.dp).height(230.dp)) {

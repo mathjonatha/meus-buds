@@ -9,10 +9,6 @@ b4-equalizador .banda circle{fill:var(--fundo);stroke:var(--cor);stroke-width:2.
 b4-equalizador .banda:hover circle,b4-equalizador .banda:focus-visible circle,b4-equalizador .banda.pega circle{r:10px;fill:var(--cor)}
 b4-equalizador .banda .v{fill:var(--tinta);font-weight:600;opacity:0;transition:opacity var(--rapido)}
 b4-equalizador .banda:is(:hover,:focus,.pega) .v{opacity:1}
-b4-equalizador .fichas{display:flex;flex-wrap:wrap;gap:4px}
-b4-equalizador .fichas button{padding:7px 13px;border-radius:9px;color:var(--apagado);transition:color var(--rapido),background var(--rapido)}
-b4-equalizador .fichas button:hover{color:var(--tinta)}
-b4-equalizador .fichas [aria-pressed=true]{background:var(--toque);color:var(--tinta);font-weight:600}
 b4-equalizador .salvos{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
 b4-equalizador .salvos .ficha{display:inline-flex;align-items:center;border-radius:9px;background:var(--toque)}
 b4-equalizador .salvos .ficha button{padding:7px 12px}

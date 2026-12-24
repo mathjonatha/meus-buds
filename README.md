@@ -1,127 +1,127 @@
-<p align="center"><img src="imagens/icone.png" width="112" alt="Ícone do Meus Buds"></p>
+<p align="center"><img src="imagens/icone.png" width="112" alt="Meus Buds icon"></p>
 
 <h1 align="center">Meus Buds</h1>
 
-<p align="center"><b>Português</b> · <a href="README.en.md">English</a> · <a href="README.es.md">Español</a></p>
+<p align="center"><b>English</b> · <a href="README.pt.md">Português</a> · <a href="README.es.md">Español</a></p>
 
-<p align="center">Seus <b>Galaxy Buds4 Pro</b> completos no Windows e em qualquer celular ou tablet Android,<br>com o som passando de um aparelho para o outro.</p>
+<p align="center">Your <b>Galaxy Buds4 Pro</b> with every feature, on Windows and on any Android phone or tablet,<br>with the sound moving from one device to the other.</p>
 
 <p align="center">
-<a href="../../releases/latest/download/MeusBuds-instalador.exe"><b>Baixar para Windows</b></a>
+<a href="../../releases/latest/download/MeusBuds-instalador.exe"><b>Download for Windows</b></a>
 &nbsp;&nbsp;·&nbsp;&nbsp;
-<a href="../../releases/latest/download/MeusBuds-android.apk"><b>Baixar para Android</b></a>
+<a href="../../releases/latest/download/MeusBuds-android.apk"><b>Download for Android</b></a>
 &nbsp;&nbsp;·&nbsp;&nbsp;
-<a href="https://mathjonatha.github.io/meus-buds/"><b>Usar no navegador</b></a>
+<a href="https://mathjonatha.github.io/meus-buds/"><b>Use in the browser</b></a>
 &nbsp;&nbsp;·&nbsp;&nbsp;
-<a href="../../releases/latest">Novidades da versão</a>
+<a href="../../releases/latest">What's new</a>
 </p>
 
-<p align="center"><img src="imagens/computador.webp" width="820" alt="Tela inicial no computador, com os fones em 3D, a bateria de cada lado e os modos de ruído"></p>
+<p align="center"><img src="imagens/en/computador.webp" width="820" alt="Home screen on the computer, with the earbuds in 3D, the battery of each side and the noise modes"></p>
 
-O app da Samsung só entrega tudo em um aparelho Galaxy. O Meus Buds leva os mesmos controles para o seu computador e para o seu Android, seja qual for a marca. Dê play em um ou no outro: o som vai junto, e o outro pausa sozinho.
+Samsung's app only gives you everything on a Galaxy device. Meus Buds ("My Buds" in Portuguese) brings the same controls to your computer and to your Android, whatever the brand. Press play on one or the other: the sound goes along, and the other one pauses by itself.
 
-## Abriu o estojo, apareceu
+## Open the case, there it is
 
-<p align="center"><img src="imagens/conexao.webp" width="520" alt="Aviso de conexão no Windows: o estojo abre, os fones saem e a bateria aparece"></p>
+<p align="center"><img src="imagens/en/conexao.webp" width="520" alt="Connection alert on Windows: the case opens, the earbuds come out and the battery shows up"></p>
 
-## No celular
+## On the phone
 
 <table align="center">
 <tr>
-<td align="center"><img src="imagens/celular-perto.webp" width="250" alt="Cartão que aparece no celular quando os fones estão por perto"><br>Os fones por perto</td>
-<td align="center"><img src="imagens/celular-conexao.webp" width="250" alt="Cartão de conexão no celular: o estojo abre, os fones saem e a bateria aparece"><br>Ao conectar</td>
-<td align="center"><img src="imagens/celular-app.webp" width="250" alt="Tela inicial no celular: as ondas mudam com o modo e os fones entram no estojo"><br>Tela inicial</td>
+<td align="center"><img src="imagens/en/celular-perto.webp" width="250" alt="Card that shows up on the phone when the earbuds are nearby"><br>Earbuds nearby</td>
+<td align="center"><img src="imagens/en/celular-conexao.webp" width="250" alt="Connection card on the phone: the case opens, the earbuds come out and the battery shows up"><br>When connected</td>
+<td align="center"><img src="imagens/en/celular-app.webp" width="250" alt="Home screen on the phone: the waves change with the mode and the earbuds go into the case"><br>Home screen</td>
 </tr>
 </table>
 
 <table align="center">
 <tr>
-<td align="center"><img src="imagens/celular-som.webp" width="250" alt="Tela de som no celular, com o equalizador mudando de forma"><br>Som e equalizador</td>
-<td align="center"><img src="imagens/celular-toques.webp" width="250" alt="Tela de toques no celular, com o fone mostrando cada movimento"><br>Toques na haste</td>
+<td align="center"><img src="imagens/en/celular-som.webp" width="250" alt="Sound screen on the phone, with the equalizer changing shape"><br>Sound and equalizer</td>
+<td align="center"><img src="imagens/en/celular-toques.webp" width="250" alt="Gestures screen on the phone, with the earbud showing each movement"><br>Stem gestures</td>
 </tr>
 </table>
 
-## Sempre à mão
+## Always at hand
 
-Avisos ao conectar, painel rápido, notificação com os modos e um aviso discreto quando o ruído muda.
+Alerts when connected, a quick panel, a notification with the modes and a subtle alert when the noise mode changes.
 
-<p align="center"><img src="imagens/avisos.webp" width="820" alt="Cartões, painel rápido, notificação do celular e aviso de modo"></p>
+<p align="center"><img src="imagens/en/avisos.webp" width="820" alt="Cards, quick panel, phone notification and mode alert"></p>
 
-## O que o app faz
+## What the app does
 
-| Função | Windows | Android | Navegador |
+| Feature | Windows | Android | Browser |
 |---|:---:|:---:|:---:|
-| Bateria de cada fone e do estojo | ✓ | ✓ | ✓ |
-| Avisos de estojo com pouca carga e de fones carregados | ✓ | ✓ | ✓ |
-| Saúde da bateria: quanto dura uma carga de cada fone | ✓ | ✓ | |
-| Cancelamento de ruído, som ambiente e adaptativo, com intensidade | ✓ | ✓ | ✓ |
-| Equalizador pronto ou feito por você | ✓ | ✓ | ✓ |
-| Salvar curvas do equalizador e enviar por link | ✓ | ✓ | ✓ |
-| Som que troca de aparelho ao dar play, com opção de deixar só no botão | ✓ | ✓ | |
-| Modo e equalizador próprios para cada aparelho | ✓ | ✓ | ✓ |
-| "Trazer para cá": passar o som para qualquer aparelho seu com um toque | ✓ | ✓ | ✓ |
-| Escolher o que cada toque na haste faz | ✓ | ✓ | ✓ |
-| Responder com a cabeça: sim e não | ✓ | ✓ | ✓ |
-| Detectar sua voz e sirenes | ✓ | ✓ | ✓ |
-| Ouvir o ambiente pelo microfone do aparelho | ✓ | ✓ | ✓ |
-| Achar os fones por som | ✓ | ✓ | ✓ |
-| Teste de encaixe | ✓ | ✓ | ✓ |
-| Aviso quando os fones estão por perto | ✓ | ✓ | |
-| Desfazer tudo e voltar os fones ao que eram | ✓ | ✓ | ✓ |
-| Temas claro e escuro, com cor à sua escolha | ✓ | ✓ | ✓ |
-| Português, inglês e espanhol | ✓ | ✓ | ✓ |
-| Painel rápido no ícone perto do relógio | ✓ | | |
-| Janela flutuante com bateria e modos | | | ✓ |
-| Perfis que mudam conforme o programa aberto | ✓ | | |
-| Perfil de reunião, que entra sozinho em chamadas | ✓ | ✓ | |
-| Aviso ao silenciar o microfone | ✓ | ✓ | |
-| Atualização pelo próprio app | ✓ | ✓ | |
-| Pausar a música depois de 15, 30 ou 60 minutos | ✓ | ✓ | |
-| Exportar e importar as preferências | ✓ | ✓ | ✓ |
-| Lembrete de postura | ✓ | ✓ | ✓ |
-| Atalhos de teclado e botões na barra de tarefas | ✓ | | |
-| Comandos na Paleta do PowerToys | ✓ | | |
-| Notificação com bateria e modos, que pode ser discreta ou desligada | | ✓ | |
-| Seis widgets e bloco rápido | | ✓ | |
-| Perfis que mudam vários ajustes de uma vez, sozinhos em casa, no trabalho ou na rua | | ✓ | |
-| Onde os fones ficaram: o último lugar em que estavam conectados | | ✓ | |
-| Desenho próprio para tablet | | ✓ | |
+| Battery of each earbud and the case | ✓ | ✓ | ✓ |
+| Alerts for low case battery and for charged earbuds | ✓ | ✓ | ✓ |
+| Battery health: how long one charge of each earbud lasts | ✓ | ✓ | |
+| Noise cancelling, ambient sound and adaptive, with strength | ✓ | ✓ | ✓ |
+| Ready-made equalizer or your own | ✓ | ✓ | ✓ |
+| Save equalizer curves and send them as a link | ✓ | ✓ | ✓ |
+| Sound that switches devices when you press play, or only with the button if you prefer | ✓ | ✓ | |
+| Separate mode and equalizer for each device | ✓ | ✓ | ✓ |
+| "Bring here": move the sound to any of your devices with one tap | ✓ | ✓ | ✓ |
+| Choose what each stem gesture does | ✓ | ✓ | ✓ |
+| Answer with your head: yes and no | ✓ | ✓ | ✓ |
+| Detect your voice and sirens | ✓ | ✓ | ✓ |
+| Listen to the surroundings through the device's microphone | ✓ | ✓ | ✓ |
+| Find the earbuds by sound | ✓ | ✓ | ✓ |
+| Fit test | ✓ | ✓ | ✓ |
+| Alert when the earbuds are nearby | ✓ | ✓ | |
+| Undo everything and put the earbuds back as they were | ✓ | ✓ | ✓ |
+| Light and dark themes, with the color you choose | ✓ | ✓ | ✓ |
+| Portuguese, English and Spanish | ✓ | ✓ | ✓ |
+| Quick panel on the icon next to the clock | ✓ | | |
+| Floating window with battery and modes | | | ✓ |
+| Profiles that change with the program in use | ✓ | | |
+| Meeting profile that starts on its own during calls | ✓ | ✓ | |
+| Notice when the microphone is muted | ✓ | ✓ | |
+| Updates from within the app | ✓ | ✓ | |
+| Pause the music after 15, 30 or 60 minutes | ✓ | ✓ | |
+| Export and import preferences | ✓ | ✓ | ✓ |
+| Posture reminder | ✓ | ✓ | ✓ |
+| Keyboard shortcuts and taskbar buttons | ✓ | | |
+| Commands in the PowerToys Palette | ✓ | | |
+| Notification with battery and modes, which can be discreet or off | | ✓ | |
+| Six widgets and quick tile | | ✓ | |
+| Profiles that change several settings at once, on their own at home, at work or out | | ✓ | |
+| Where your earbuds were left: the last place they were connected | | ✓ | |
+| Layout made for tablets | | ✓ | |
 
-## Como usar
+## How to use
 
-**No navegador, sem instalar nada**
-1. Conecte os fones pelo Bluetooth do computador, uma vez.
-2. Abra [Meus Buds no navegador](https://mathjonatha.github.io/meus-buds/) no Chrome ou no Edge do computador.
-3. Clique em **Escolher os fones** e selecione os Buds4 Pro na lista.
+**In the browser, nothing to install**
+1. Connect the earbuds through the computer's Bluetooth, once.
+2. Open [Meus Buds in the browser](https://mathjonatha.github.io/meus-buds/) in Chrome or Edge on the computer.
+3. Click **Choose the earbuds** and pick the Buds4 Pro from the list.
 
-Quer só conhecer? A página tem uma demonstração que funciona sem os fones.
+Just curious? The page has a demo that works without the earbuds.
 
-**No Windows 11**
-1. Conecte os fones pelo Bluetooth do Windows, uma vez.
-2. [Baixe o instalador](../../releases/latest/download/MeusBuds-instalador.exe) e abra.
-3. O Windows pode mostrar um aviso, porque o app não vem da loja. Clique em **Mais informações** e em **Executar assim mesmo**.
-4. O app fica perto do relógio. Clique no ícone para abrir o painel rápido.
+**On Windows 11**
+1. Connect the earbuds through Windows Bluetooth, once.
+2. [Download the installer](../../releases/latest/download/MeusBuds-instalador.exe) and open it.
+3. Windows may show a warning, because the app does not come from the store. Click **More info** and then **Run anyway**.
+4. The app stays next to the clock. Click the icon to open the quick panel.
 
-**No Android 12 ou mais novo**
-1. Conecte os fones pelo Bluetooth do celular, uma vez.
-2. [Baixe o app](../../releases/latest/download/MeusBuds-android.apk) e abra.
-3. Permita a instalação quando o celular perguntar e aceite o acesso ao Bluetooth.
+**On Android 12 or newer**
+1. Connect the earbuds through the phone's Bluetooth, once.
+2. [Download the app](../../releases/latest/download/MeusBuds-android.apk) and open it.
+3. Allow the installation when the phone asks and accept the Bluetooth access.
 
-O app segue o idioma do seu sistema. Para trocar, vá em **Ajustes** e escolha em **Idioma**.
+The app follows the language of your system. To change it, go to **Settings**, open **App** and choose under **Language**.
 
-Use um app por vez em cada aparelho: feche o Galaxy Wearable ou outro app dos fones antes de abrir o Meus Buds.
+Use one app at a time on each device: close Galaxy Wearable or any other earbuds app before opening Meus Buds.
 
-## Bom saber
+## Good to know
 
-- Feito para o **Galaxy Buds4 Pro**. Outros modelos não foram testados.
-- O app **não atualiza o software dos fones**.
-- A partir da versão 0.1.4, o app procura versões novas dele mesmo no GitHub. É a única conexão que ele faz com a internet, e dá para desligar em **Ajustes**, na opção **Atualizar sozinho**.
-- No Android, o lugar dos fones e os lugares salvos ficam só no aparelho. A localização é opcional e começa desligada.
-- Use no computador, no celular e no tablet, em quantos quiser. Se o som não vier sozinho, toque em **Trazer para cá**.
-- É um projeto pessoal, gratuito e sem vínculo com a Samsung. Galaxy Buds é marca da Samsung.
+- Made for the **Galaxy Buds4 Pro**. Other models have not been tested.
+- The app **does not update the earbuds' software**.
+- Starting with version 0.1.4, the app looks for new versions of itself on GitHub. It is the only internet connection it makes, and you can turn it off in **Settings**, inside **About**, under **Update automatically**.
+- On Android, the earbuds' place and your saved places stay only on the device. Location is optional and starts off.
+- Use it on the computer, the phone and the tablet, on as many as you like. If the sound does not come by itself, tap **Bring here**.
+- It is a personal project, free and not affiliated with Samsung. Galaxy Buds is a Samsung trademark.
 
-## Créditos
+## Credits
 
-- Modelo 3D: “SUMSUNG Buds 4 Pro”, de zhe_kan, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br), ajustado para este projeto. Uso não comercial.
-- Projetos que abriram o caminho: [GalaxyBudsClient](https://github.com/timschneeb/GalaxyBudsClient), Pods4, BudsBar, buds-connect, BudsSwitch e galaxy-buds-multipoint.
-- Código sob a licença [GPL-3.0](LICENSE). O modelo 3D segue a licença própria.
+- 3D model: “SUMSUNG Buds 4 Pro”, by zhe_kan, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), adjusted for this project. Non-commercial use.
+- Projects that paved the way: [GalaxyBudsClient](https://github.com/timschneeb/GalaxyBudsClient), Pods4, BudsBar, buds-connect, BudsSwitch and galaxy-buds-multipoint.
+- Code under the [GPL-3.0](LICENSE) license. The 3D model follows its own license.

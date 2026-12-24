@@ -12,7 +12,7 @@ O visual vem do próprio Buds4 Pro: grafite, metal escovado e a forma da haste. 
 
 1. **Cor só em `tokens.css`.** Nenhum outro arquivo CSS ou tela define cor. Exceções: as amostras de cor em Ajustes e os materiais do modelo 3D.
 2. **Destaque é para o que está ativo ou para a ação principal.** Nunca para enfeite. Um botão `cheio` por grupo.
-3. **Metal (`--aco`) só no puxador do nível.** A bateria usa a linha de carga, na cor de destaque.
+3. **Toda barra é uma linha de luz.** Bateria e nível usam o mesmo desenho: linha fina, cor que nasce apagada e um ponto brilhante no valor. Sem puxador vertical nem metal, nos três apps.
 4. **Todo ajuste mostra se o fone confirmou.** Quem estende `Vinculado` ganha isso pronto.
 5. **Nada é escrito no fone ao abrir uma tela.** Só quando o usuário muda algo.
 6. **Ação perigosa** (`perigo`) pede confirmação e explica a consequência antes.
@@ -28,9 +28,8 @@ O visual vem do próprio Buds4 Pro: grafite, metal escovado e a forma da haste. 
 | Superfícies | `--fundo` janela, `--alto` o que flutua, `--toque` controle em repouso, `--fio` divisórias |
 | Texto | `--tinta` principal, `--apagado` secundário, `--alerta` erro e bateria baixa |
 | Destaque | `--cor`, `--sobre-cor` (texto por cima dela) |
-| Metal | `--aco` |
 | Raios | `--r-p` 8, `--r-m` 12, `--r-g` 14 |
-| Texto | `--t-nota` 13, `--t-texto` 15, `--t-valor` 17, `--t-titulo` 20, `--t-numero` 52 |
+| Texto | `--t-nota` 13, `--t-texto` 15, `--t-valor` 17, `--t-titulo` 20, `--t-pagina` 26, `--t-numero` 52 |
 | Fontes | `--fonte` e `--fonte-titulo`: Segoe UI Variable, a do Windows 11 |
 | Movimento | `--mola` para o que o dedo move, `--sai` para o que aparece; `--rapido`, `--normal`, `--lento` |
 
@@ -39,6 +38,8 @@ Tema: `data-theme="dark|light"` na raiz, ou nada para seguir o sistema. Cor: `da
 ## 3b. Peças que dão identidade
 
 **Linha de carga.** Um traço vertical fino ao lado do número, na cor de destaque, com um ponto de luz no nível. Sobe junto com o número. Carregando, uma luz percorre o traço; com pouca carga, fica em `--alerta` e o ponto pulsa. Nada de anel nem barra grossa. Alturas: 104 px no Início, 48 no painel e no estojo, 44 nos cartões.
+
+**Linha de nível.** A linha de carga deitada, para arrastar. Vale para todo ajuste de escala. Linha de 4 dp em `--toque`; a parte cheia vai de 10% da cor até a cor inteira; no valor, um ponto de 14 dp com brilho em volta (50% da cor, até 2,6 vezes o raio). Ao arrastar, o ponto cresce 16%. No balanço, a luz nasce no centro. Com até cinco passos, marcas de 1 dp mostram só os que faltam. Área de toque de 28 dp ou mais. Android: `pecas/Nivel.kt`; Windows e web: `componentes/nivel/`.
 
 **Ondas.** São o ruído de fora chegando aos fones. As contas são as mesmas nos dois apps (`campo/ondas.js` e `pecas/Ondas.kt`).
 
@@ -57,7 +58,7 @@ Ao trocar, o modo novo se espalha a partir dos fones em 1,25 s. Atrás dos núme
 
 **No navegador.** Mesmas telas e componentes do Windows. Some o que o navegador não faz, em vez de aparecer desligado. Sem fone, o primeiro botão é sempre o próximo passo possível. A janela flutuante mostra só bateria e modos.
 
-**Idiomas.** Português, inglês e espanhol. O app segue o idioma do sistema até a pessoa escolher; depois vale a escolha. Sistema em outro idioma abre em inglês. No Windows e na web, a linha **Idioma** (nome e seleção, sem ícone) e o link do projeto ficam fixos no fim da coluna dos Ajustes, separados da lista por uma linha; em tela estreita, no rodapé. No Android, são os dois últimos itens da tela.
+**Idiomas.** Português, inglês e espanhol. O app segue o idioma do sistema até a pessoa escolher; depois vale a escolha. Sistema em outro idioma abre em inglês. Nos três, Idioma fica em Ajustes > Aplicativo, e o projeto e a versão ficam no fim de Ajustes > Sobre.
 
 Toda frase passa por `tr("…")`, com o português como origem. As traduções ficam só em `app/ui/idiomas/en.json` e `es.json`, usadas pelos três apps. Valores entram por `{0}`, `{1}`. **Frase nova, alterada ou apagada: revisar os dois dicionários na mesma mudança.** Nas telas estreitas, conferir se o texto cabe nos três idiomas.
 
@@ -83,8 +84,8 @@ Todos são elementos HTML próprios com prefixo `b4-`. **A tela só declara; o c
 
 | Componente | Para quê | Atributos próprios |
 |---|---|---|
-| `b4-segmento` | Escolher 1 entre 2 a 4 opções | `opcoes`, `grande` |
-| `b4-menu` | Escolher 1 entre 5 ou mais | `opcoes` |
+| `b4-segmento` | Só o modo de ruído | `opcoes`, `grande` |
+| `b4-menu` | Escolher 1 opção, com qualquer quantidade | `opcoes`; `amostra` mostra a bolinha da cor |
 | `b4-chave` | Ligar e desligar | – |
 | `b4-nivel` | Valor em uma escala. No formato `de`, conta de 1 a 5 e mostra as marcas | `min`, `max`, `passo`, `formato` (`de`, `lados`, `%`, `°`), `solto` |
 | `b4-ciclo` | Modos que o toque longo percorre | – |
@@ -98,12 +99,12 @@ Todos são elementos HTML próprios com prefixo `b4-`. **A tela só declara; o c
 | `b4-escuta` | Ouvir no fone o que um microfone do computador capta | – |
 | `b4-campo` | Linhas do fundo | – |
 | `b4-fone3d` | Fones e estojo em 3D | `cena` (`livre`, `gesto`). `gesto(n)` mostra um toque |
-| `b4-pausa` | Pausar a música depois de um tempo. Estende o `b4-segmento`; não existe na web | `opcoes` |
-| `b4-versao` | Número da versão e atualização, no fim dos Ajustes, logo abaixo do GitHub. Na web, "Ver novidades" ou "Recarregar" | – |
+| `b4-pausa` | Pausar a música depois de um tempo. Estende o `b4-menu`; não existe na web | `opcoes` |
+| `b4-versao` | Número da versão e atualização, no fim de Sobre, logo abaixo do GitHub. Na web, "Ver novidades" ou "Recarregar" | – |
 
 **Curvas salvas.** Ficha com três botões: usar, copiar o link e apagar. "Adicionar por link" abre `telas/curva.js`, a mesma janela que aparece quando um link é aberto. No Android, tocar na ficha abre o menu Usar, Enviar link e Apagar (`telas/Curvas.kt`).
 
-**Ajustes deste aparelho.** Uma chave e duas escolhas que começam em "Não mudar" (`telas/daqui.js`, igual no Windows e na web; `Aparelhos.kt` no Android).
+**Ajustes deste aparelho.** Uma chave e duas escolhas que começam em "Não mudar" (`telas/daqui.js`, igual no Windows e na web; `Troca.kt` no Android).
 
 **Nome do outro aparelho.** `nomeDoOutro` (`rota.js`) e `nomeDoOutro` (`Textos.kt`). "Outro aparelho" só quando não se sabe qual é.
 
@@ -124,7 +125,7 @@ Exemplo completo, sem nenhum JavaScript:
 
 ```html
 <b4-chave campo="conversa" titulo="Detectar minha voz" descricao="Abre o som ambiente quando você fala"></b4-chave>
-<b4-segmento campo="conversa_tempo" quando="conversa" opcoes="tempos" titulo="Voltar depois de"></b4-segmento>
+<b4-menu campo="conversa_tempo" quando="conversa" opcoes="tempos" titulo="Voltar depois de"></b4-menu>
 ```
 
 **Classes simples:** `botao`, `botao cheio`, `botao perigo`, `elo`, `icone`, `linha` + `rotulo`, `topo`, `duas`, `nota`, `valor`, `apagado`.
@@ -141,8 +142,8 @@ Dentro de `.duas`, `b4-nivel` e `b4-ciclo` se arrumam em duas linhas quando a co
 |---|---|
 | `b4-segmento` | `Segmento` |
 | `b4-nivel` | `Nivel` (`deCinco` para "3 de 5") |
-| `b4-chave`, `b4-menu` | `Chave`, `Escolha` |
-| `b4-ciclo`, fichas do equalizador e dos toques | `Ficha` dentro de `Fileira`, que esmaece nas bordas e leva a escolhida ao centro |
+| `b4-chave`, `b4-menu` | `Chave` (desenho em `Interruptor`), `Escolha` |
+| `b4-ciclo` e fichas dos toques | `Ficha` dentro de `Fileira`, que esmaece nas bordas e leva a escolhida ao centro |
 | `b4-bateria`, `.carga` | `Carga` e `Porcento`; no widget e na notificação, `DesenhoDaCarga` |
 | `b4-campo` | `Linhas` e `Ondas` |
 | `b4-rota` | `Rota` |
@@ -151,7 +152,57 @@ Dentro de `.duas`, `b4-nivel` e `b4-ciclo` se arrumam em duas linhas quando a co
 | Barras do modo (`desenho/barras.rs`) | `Barras` |
 | `b4-fone3d` | `tresd/Fone3d` com `Controle3d(deLado, afasta)` |
 | `.demonstra`, em Controles | `telas/Demonstracao` |
+| `telas/paginas.js` | `Grupo`, `Entrada` e `Cabecalho`: listas que abrem páginas, ver 4b-2 |
 | Rolagem da tela | `Rolavel`: o conteúdo passa por baixo da barra de status e esmaece |
+
+## 4b-2. Organização das opções (Android, Windows e web)
+
+**Regra:** o menu tem três abas. Som e Ajustes são listas curtas, de até sete linhas em dois grupos. Tocar em uma linha abre uma página com todas as funções daquele assunto. Só os widgets têm um terceiro nível, porque são uma galeria.
+
+| Aba | Grupo | Páginas |
+|---|---|---|
+| Início | | Fones, baterias, modo e nível, onde o som está e "Trazer áudio para cá", troca, perfil, equalizador, estojo, achar os fones |
+| Som | Ouvir | Equalizador · Ruído e som ambiente · Chamadas e vídeos · Ouvir pelo microfone |
+| | Automação | Troca entre aparelhos (com ajustes deste celular) · Perfis e lugares (com onde os fones ficaram) · Pausar a música (por tempo e ao tirar os fones) |
+| Ajustes | Controles | Toques na haste (com a demonstração em 3D e apertar e segurar) · Cabeça e voz |
+| | Geral | Avisos e widgets · Aplicativo (aparência, idioma, permissões, exportar e importar) · Testes e restauração · Sobre |
+
+- **Avisos e widgets reúne tudo o que o app mostra fora dele:** notificação fixa, cartão, fone por perto, avisos de modo, microfone, postura e bateria, e a linha que abre os widgets.
+- **Galeria dos widgets** (`telas/SecaoDosWidgets.kt`): um cartão por widget, com o desenho de verdade no tamanho e nas cores escolhidas, nome, o que faz, quantos já estão na tela inicial e o botão. A prévia não responde ao toque.
+- **Adicionar sempre dá resposta:** o botão vira "Adicionando…" e os outros travam. Quando o widget existe de fato, o app avisa e vai para a tela inicial (o Botão passa antes pela escolha da ação). Se não entrar em 6 s, diz que não foi adicionado. Com um já posto, o botão diz "Adicionar outro".
+- **Sobre reúne toda informação:** modelo, firmware, séries e saúde da bateria do fone; demonstração, apresentação e atualização do app; créditos e, no fim, os cartões do projeto e da versão.
+- **No Windows e na web** (`telas/paginas.js`): com mais de 860 px, a lista fica à esquerda (280 px) e a página à direita, sem clique a mais. Mais estreito, funciona como no Android: lista, página e voltar; tocar na aba já aberta fecha a página. Diferenças de conteúdo: Ajustes tem também Atalhos do teclado; Perfis não tem lugares; a integração com o Windows fica em Avisos e widgets; o histórico de bateria fica em Sobre. Na web, entra a página Navegador e sai Pausar a música.
+- **Uma página é um objeto** com `titulo`, `resumo(v)`, `html` e, se precisar, `liga(el)`. A aba declara os grupos.
+- **Página com menos de quatro opções se junta a outra** do mesmo assunto, com `Secao` separando. Exceção: o que é um assunto só, como Ouvir pelo microfone.
+- **Resumo na linha:** cada entrada mostra o estado de agora ("ANC", "Automática", "Avisa em 20%") ou o que há dentro.
+- **Início é atalho, não cópia:** o atalho abre a mesma página, e o voltar retorna ao Início.
+- **O perigoso por último:** pareamento e restauração de fábrica ficam no fim da página deles.
+- **Peças:** `Grupo`, `Entrada`, `Cabecalho` e `Titulo` em `pecas/Entrada.kt`; `Seta` em `pecas/Seta.kt`.
+- **Onde mudar:** `telas/Pagina.kt` tem a organização inteira; `Resumos.kt`, o texto de cada linha; `Indice.kt`, o que cada página mostra.
+
+## 4b-3. Qual controle usar (Android, Windows e web)
+
+| Situação | Peça |
+|---|---|
+| Escolher **uma** opção de uma lista fechada, com qualquer quantidade | `Escolha`: título à esquerda, valor atual na cor de destaque e seta à direita. A linha inteira abre a lista |
+| Escolher uma **cor** | `Escolha` com `amostra`: bolinha de 16 dp ao lado do nome, na linha e na lista |
+| **Modo de ruído** | `Segmento`. É o único: é o controle principal do app, usado várias vezes ao dia |
+| Ligar e desligar | `Chave` |
+| Valor em uma escala | `Nivel` |
+| **Várias** marcadas ao mesmo tempo, sugestão de nome, curva salva ou demonstração | `Ficha` dentro de `Fileira` |
+| Fazer algo agora | `Botao` |
+
+A explicação da opção escolhida vai na descrição da própria `Escolha`, nunca em um texto solto embaixo.
+
+**Tamanhos.** Dentro de uma linha, o controle é menor que o texto que ele acompanha, e a área de toque continua grande, porque a linha inteira responde ou o botão reserva 48 dp.
+
+| Peça | Medida |
+|---|---|
+| Chave (`Interruptor`) | 42 × 24 dp; bolinha de 12 dp desligada e 16 dp ligada |
+| Botão dentro de linha | 38 dp de altura, letra `ficha` (14), raio 12 |
+| Botão solto ou em janela | 48 dp de altura, letra `texto` (16), raio 14 |
+
+**Onde o som está, sem conexão:** os dois círculos ficam apagados e a linha, sem luz. Só acende quem o app sabe que está com o som.
 
 ## 4c. Fora da janela
 
@@ -182,7 +233,7 @@ app/ui/
   telas/                                 uma tela por arquivo
 ```
 
-Uma tela exporta `html` e, se precisar, `liga(el)`, que devolve a função de limpeza.
+Uma tela exporta `html` e, se precisar, `liga(el)`, que devolve a função de limpeza. Som e Ajustes nascem de `abaDePaginas`.
 
 ## 6. Receitas
 

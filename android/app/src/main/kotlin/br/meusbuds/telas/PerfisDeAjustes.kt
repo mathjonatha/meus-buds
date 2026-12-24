@@ -38,24 +38,24 @@ fun PerfisDeAjustes() {
     val lugares = lugaresSalvos()
     val ligacoes = ligacoesSalvas()
     val cabe = config.perfis.size < PERFIS_NO_MAXIMO
-    Secao(tr("Perfis de configurações")) {
-        Text(tr("Mudam vários ajustes de uma vez. Ao parar de usar, tudo volta ao que era"), color = c.apagado, style = Letra.nota)
-        if (config.perfis.isEmpty()) Text(tr("Nenhum perfil. Crie um para mudar vários ajustes de uma vez."), Modifier.padding(top = 12.dp), c.apagado)
-        config.perfis.forEach { p ->
-            val usando = p.nome == emUso
-            val edita = Modifier.clickable(onClickLabel = tr("Editar perfil"), role = Role.Button) { Edicao.abre(p.nome, p) }
-            val entra = ligacoes.ondeEntra(p.nome, lugares).joinToString { o -> lugares.firstOrNull { o == Onde.Em(it.id) }?.nome ?: tr("outro lugar") }
-            val sozinho = entra.takeIf { it.isNotEmpty() }?.let { tr("Entra sozinho em {0}", it) }
-            val toque: @Composable () -> Unit = {
-                TextButton({ Edicao.abre(p.nome, p) }, contentPadding = PaddingValues(0.dp)) { Text(tr("Editar perfil"), color = c.cor) }
-            }
-            Linha(p.nome, listOfNotNull(resumo(p, config.curvas), sozinho).joinToString(" · "), edita, abaixo = toque) {
-                Botao(if (usando) tr("Parar de usar") else tr("Usar agora"), cheio = usando) { motor.usa(p.takeUnless { usando }, Quem.Mao) }
-            }
+    Text(tr("Mudam vários ajustes de uma vez. Ao parar de usar, tudo volta ao que era"), color = c.apagado, style = Letra.nota)
+    if (config.perfis.isEmpty()) Text(tr("Nenhum perfil. Crie um para mudar vários ajustes de uma vez."), Modifier.padding(top = 12.dp), c.apagado)
+    config.perfis.forEach { p ->
+        val usando = p.nome == emUso
+        val edita = Modifier.clickable(onClickLabel = tr("Editar perfil"), role = Role.Button) { Edicao.abre(p.nome, p) }
+        val entra = ligacoes.ondeEntra(p.nome, lugares).joinToString { o -> lugares.firstOrNull { o == Onde.Em(it.id) }?.nome ?: tr("outro lugar") }
+        val sozinho = entra.takeIf { it.isNotEmpty() }?.let { tr("Entra sozinho em {0}", it) }
+        val toque: @Composable () -> Unit = {
+            TextButton({ Edicao.abre(p.nome, p) }, contentPadding = PaddingValues(0.dp)) { Text(tr("Editar perfil"), color = c.cor) }
         }
-        Column(Modifier.padding(top = 12.dp), Arrangement.spacedBy(8.dp)) {
-            Botao(tr("Novo perfil"), Modifier.fillMaxWidth(), ativo = cabe) { Edicao.abre(null, Perfil()) }
-            Botao(tr("Criar do jeito que está agora"), Modifier.fillMaxWidth(), ativo = cabe && ligado) { Edicao.abre(null, motor.doJeitoQueEsta("")) }
+        Linha(p.nome, listOfNotNull(resumo(p, config.curvas), sozinho).joinToString(" · "), edita, abaixo = toque) {
+            Botao(if (usando) tr("Parar de usar") else tr("Usar agora"), cheio = usando) { motor.usa(p.takeUnless { usando }, Quem.Mao) }
         }
     }
+    Column(Modifier.padding(top = 12.dp), Arrangement.spacedBy(8.dp)) {
+        Botao(tr("Novo perfil"), Modifier.fillMaxWidth(), ativo = cabe) { Edicao.abre(null, Perfil()) }
+        Botao(tr("Criar do jeito que está agora"), Modifier.fillMaxWidth(), ativo = cabe && ligado) { Edicao.abre(null, motor.doJeitoQueEsta("")) }
+    }
+    Secao(tr("Lugares salvos")) { Lugares() }
+    Secao(tr("Onde os fones ficaram")) { OndeFicaram() }
 }

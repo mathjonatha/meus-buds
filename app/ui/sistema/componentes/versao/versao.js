@@ -30,7 +30,7 @@ function pergunta(versao) {
 
 class Versao extends Vinculado {
   monta() {
-    this.innerHTML = `<button type="button"><svg viewBox="0 0 24 24"><path d="M19.500 12a7.500 7.500 0 1 1-2.200-5.300M19.500 4v4h-4"/></svg><span><b></b><small></small></span></button>`;
+    this.innerHTML = `<button type="button" class="cartaz"><svg viewBox="0 0 24 24"><path d="M19.500 12a7.500 7.500 0 1 1-2.200-5.300M19.500 4v4h-4"/></svg><span><b></b><small></small></span></button>`;
     [this.botao, this.nome, this.nota] = ['button', 'b', 'small'].map(s => $(s, this));
     this.botao.onclick = () => this.faz?.();
     const guarda = WEB && navigator.serviceWorker;

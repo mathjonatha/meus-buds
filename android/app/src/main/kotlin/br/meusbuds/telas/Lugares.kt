@@ -47,7 +47,6 @@ import br.meusbuds.pecas.Ficha
 import br.meusbuds.pecas.Fileira
 import br.meusbuds.pecas.Linha
 import br.meusbuds.pecas.Nivel
-import br.meusbuds.pecas.Secao
 import br.meusbuds.permissao.liberadoAgora
 import br.meusbuds.poeEDevolve
 import br.meusbuds.visual.APARELHO
@@ -102,21 +101,19 @@ fun Lugares() {
             else aberto = LugarSalvo(System.currentTimeMillis(), "", p.latitude, p.longitude)
         }
     }
-    Secao(tr("Lugares salvos")) {
-        Text(tr("Um perfil pode entrar sozinho em cada lugar. Tudo fica só neste {0}", APARELHO), Modifier.padding(bottom = 4.dp), c.apagado, style = Letra.nota)
-        lugares.forEach { l ->
-            Linha(l.nome, tr("{0} m em volta", l.raio), Modifier.clickable(role = Role.Button) { aberto = l }) {
-                if (onde == Onde.Em(l.id)) Text(tr("Você está aqui"), color = c.cor, style = Letra.nota)
-            }
+    Text(tr("Um perfil pode entrar sozinho em cada lugar. Tudo fica só neste {0}", APARELHO), Modifier.padding(bottom = 4.dp), c.apagado, style = Letra.nota)
+    lugares.forEach { l ->
+        Linha(l.nome, tr("{0} m em volta", l.raio), Modifier.clickable(role = Role.Button) { aberto = l }) {
+            if (onde == Onde.Em(l.id)) Text(tr("Você está aqui"), color = c.cor, style = Letra.nota)
         }
-        val soDoPerfil = lugares.isNotEmpty() && !preferencias().guardarLugar
-        if (soDoPerfil && liberadoAgora().falta(Etapa.Lugar)) FaltaPermitirOLugar()
-        if (semLocalizacao || soDoPerfil) LocalizacaoDesligada()
-        Botao(
-            if (procurando) tr("Procurando o lugar…") else tr("Salvar este lugar"), Modifier.fillMaxWidth().padding(top = 12.dp),
-            ativo = !demonstra && !procurando && lugares.size < LUGARES_NO_MAXIMO, faz = ::salvaAqui,
-        )
     }
+    val soDoPerfil = lugares.isNotEmpty() && !preferencias().guardarLugar
+    if (soDoPerfil && liberadoAgora().falta(Etapa.Lugar)) FaltaPermitirOLugar()
+    if (semLocalizacao || soDoPerfil) LocalizacaoDesligada()
+    Botao(
+        if (procurando) tr("Procurando o lugar…") else tr("Salvar este lugar"), Modifier.fillMaxWidth().padding(top = 12.dp),
+        ativo = !demonstra && !procurando && lugares.size < LUGARES_NO_MAXIMO, faz = ::salvaAqui,
+    )
     if (pedindo) FolhaDePermissao(Etapa.Lugar, { salvaAqui() }) { pedindo = false }
     aberto?.let { DialogoDoLugar(it) { aberto = null } }
 }

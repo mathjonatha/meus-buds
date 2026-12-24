@@ -28,7 +28,7 @@ function resumo(p) {
 
 class Perfis extends Vinculado {
   monta() {
-    this.innerHTML = `<div class="topo"><h1>${WEB ? tr('Perfis') : tr('Perfis por aplicativo')}</h1><button type="button" class="botao novo"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>${tr('Novo perfil')}</button></div><div class="lista"></div><dialog></dialog>`;
+    this.innerHTML = `<div class="topo"><p class="nota">${tr('Mudam vários ajustes de uma vez. Ao parar de usar, tudo volta ao que era')}</p><button type="button" class="botao novo"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>${tr('Novo perfil')}</button></div><div class="lista"></div><dialog></dialog>`;
     [this.lista, this.dialogo] = ['.lista', 'dialog'].map(s => $(s, this));
     $('.novo', this).onclick = () => this.edita(-1);
     this.lista.onclick = e => {

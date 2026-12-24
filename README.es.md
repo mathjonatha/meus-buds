@@ -2,7 +2,7 @@
 
 <h1 align="center">Meus Buds</h1>
 
-<p align="center"><a href="README.md">Português</a> · <a href="README.en.md">English</a> · <b>Español</b></p>
+<p align="center"><a href="README.md">English</a> · <a href="README.pt.md">Português</a> · <b>Español</b></p>
 
 <p align="center">Tus <b>Galaxy Buds4 Pro</b> completos en Windows y en cualquier teléfono o tablet Android,<br>con el sonido pasando de un dispositivo al otro.</p>
 
@@ -107,7 +107,7 @@ Avisos al conectar, panel rápido, notificación con los modos y un aviso discre
 2. [Descarga la app](../../releases/latest/download/MeusBuds-android.apk) y ábrela.
 3. Permite la instalación cuando el teléfono pregunte y acepta el acceso al Bluetooth.
 
-La app sigue el idioma de tu sistema. Para cambiarlo, ve a **Ajustes** y elige en **Idioma**.
+La app sigue el idioma de tu sistema. Para cambiarlo, ve a **Ajustes**, abre **Aplicación** y elige en **Idioma**.
 
 Usa una app a la vez en cada dispositivo: cierra Galaxy Wearable u otra app de los audífonos antes de abrir Meus Buds.
 
@@ -115,7 +115,7 @@ Usa una app a la vez en cada dispositivo: cierra Galaxy Wearable u otra app de l
 
 - Hecha para los **Galaxy Buds4 Pro**. Otros modelos no se han probado.
 - La app **no actualiza el software de los audífonos**.
-- A partir de la versión 0.1.4, la aplicación busca versiones nuevas de sí misma en GitHub. Es la única conexión a internet que hace, y puedes desactivarla en **Ajustes**, en la opción **Actualizar automáticamente**.
+- A partir de la versión 0.1.4, la aplicación busca versiones nuevas de sí misma en GitHub. Es la única conexión a internet que hace, y puedes desactivarla en **Ajustes**, dentro de **Acerca de**, en la opción **Actualizar automáticamente**.
 - En Android, el lugar de los audífonos y tus lugares guardados se quedan solo en el dispositivo. La ubicación es opcional y empieza desactivada.
 - Úsala en la computadora, el teléfono y la tablet, en todos los que quieras. Si el sonido no viene solo, toca **Traer aquí**.
 - Es un proyecto personal, gratuito y sin vínculo con Samsung. Galaxy Buds es una marca de Samsung.

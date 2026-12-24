@@ -10,7 +10,7 @@ const frases = IDIOMA === 'pt' ? {} : await fetch(new URL(`../idiomas/${IDIOMA}.
 export const tr = (frase, ...partes) => partes.reduce((s, p, i) => s.replaceAll(`{${i}}`, p), frases[frase] ?? frase);
 export async function trocaIdioma(id) {
   await guardaLingua(id);
-  sessionStorage.setItem('volta', 'ajustes');
+  sessionStorage.setItem('volta', 'ajustes/aplicativo');
   location.reload();
 }
 

@@ -1,4 +1,4 @@
-import { FORA_DAS_ACOES, LISTAS_PROPRIAS } from './plataforma.js';
+import { FORA_DAS_ACOES, LISTAS_PROPRIAS, WEB } from './plataforma.js';
 import { tr } from './idioma.js';
 
 export const MODOS = [[0, tr('Desligado')], [1, 'ANC'], [2, tr('Ambiente')], [3, tr('Adaptativo')]];
@@ -11,6 +11,7 @@ export const LISTAS = {
   modos: MODOS, eq: EQ, tempos: TEMPOS, pausas: PAUSAS,
   segurar_e: [...SEGURAR, [5, tr('Ação deste app')]],
   segurar_d: [...SEGURAR, [6, tr('Ação deste app')]],
+  cores: [['pessego', tr('Pêssego')], ['gelo', tr('Gelo')], ['rosa', tr('Rosa')], ['aco', tr('Aço')], ['windows', tr('Cor do Windows')]].filter(([k]) => !WEB || k !== 'windows'),
   temas: [['dark', tr('Escuro')], ['light', tr('Claro')], ['', tr('Sistema')]],
   cores_fone: [['auto', tr('Automática')], ['Black', tr('Preto')], ['White', tr('Branco')], ['Apricot', tr('Pêssego')]],
   avisos: [['cartao', tr('Cartão animado')], ['windows', tr('Notificação do Windows')]],
@@ -22,6 +23,7 @@ export const LISTAS = {
   bixby: [[7, tr('Português')], [2, tr('Inglês (EUA)')], [1, tr('Inglês (Reino Unido)')], [3, tr('Espanhol')], [4, tr('Francês')], [0, tr('Alemão')], [5, tr('Italiano')], [6, tr('Coreano')], [8, tr('Chinês')], [9, tr('Húngaro')]],
   ...LISTAS_PROPRIAS,
 };
+export const AMOSTRAS = { pessego: '#f4ad88', gelo: '#a5dbee', rosa: '#f7a8c2', aco: '#aeb5b8', windows: 'var(--cor-do-windows,#888)' };
 export const ACOES = [
   ['nada', tr('Nada')], ['ruido', tr('Alternar ruído')], ['modo:1', tr('Ligar ANC')], ['modo:2', tr('Ligar som ambiente')], ['conversa', tr('Detectar minha voz')],
   ['eq', tr('Próximo equalizador')], ['microfone', tr('Silenciar microfone')], ['ouvir', tr('Ouvir pelo microfone')], ['tocar', tr('Tocar ou pausar')], ['proxima', tr('Próxima faixa')],

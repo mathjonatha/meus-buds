@@ -3,12 +3,13 @@ import '../sistema/componentes/fone3d/fone3d.js';
 import '../nucleo/aparencia.js';
 import { $ } from '../nucleo/dom.js';
 
-$('#cores').innerHTML = ['fundo', 'alto', 'toque', 'fio', 'tinta', 'apagado', 'cor', 'sobre-cor', 'alerta', 'aco'].map(c => `<div><i style="background:var(--${c})"></i><code>--${c}</code></div>`).join('');
+$('#cores').innerHTML = ['fundo', 'alto', 'toque', 'fio', 'tinta', 'apagado', 'cor', 'sobre-cor', 'alerta'].map(c => `<div><i style="background:var(--${c})"></i><code>--${c}</code></div>`).join('');
 
 const PECAS = [
   ['Escolha principal', '<b4-segmento campo="modo" opcoes="modos" grande aria-label="Modo de ruído"></b4-segmento>'],
-  ['Escolha entre poucas opções', '<b4-segmento config="tema" opcoes="temas" titulo="Tema"></b4-segmento>'],
-  ['Pausar depois de um tempo', '<b4-pausa opcoes="pausas" aria-label="Pausar a música"></b4-pausa>'],
+  ['Escolha de uma opção', '<b4-menu config="tema" opcoes="temas" titulo="Tema"></b4-menu>'],
+  ['Escolha de cor', '<b4-menu amostra config="cor" opcoes="cores" titulo="Cor de destaque"></b4-menu>'],
+  ['Pausar depois de um tempo', '<b4-pausa opcoes="pausas" titulo="Pausar depois de"></b4-pausa>'],
   ['Nível', '<b4-nivel campo="nivel_anc" titulo="Intensidade do ANC"></b4-nivel>'],
   ['Nível com centro', '<b4-nivel campo="balanco" min="0" max="32" formato="lados" titulo="Balanço"></b4-nivel>'],
   ['Ligar e desligar', '<b4-chave campo="sirene" titulo="Detectar sirenes" descricao="Deixa passar alarmes e sirenes"></b4-chave>'],

@@ -19,8 +19,12 @@ class Nivel extends Vinculado {
   pinta() {
     const v = +this.entrada.value, p = (v - this.min) / (this.max - this.min) * 100, s = this.entrada.style;
     const meio = (this.min + this.max) / 2, lados = this.formato === 'lados';
-    s.setProperty('--inicio', lados ? `calc(6px + (100% - 12px) * ${Math.min(50, p) / 100})` : '0px');
+    const volta = lados && p < 50;
+    s.setProperty('--inicio', lados ? Math.min(50, p) : 0);
+    s.setProperty('--borda', lados ? '7px' : '0px');
     s.setProperty('--p', lados ? Math.max(50, p) : p);
+    s.setProperty('--nasce', volta ? 'var(--cor)' : 'var(--fraca)');
+    s.setProperty('--chega', volta ? 'var(--fraca)' : 'var(--cor)');
     this.saida.textContent = lados ? (v === meio ? tr('Centro') : v < meio ? tr('{0} E', meio - v) : tr('{0} D', v - meio))
       : this.formato === 'de' ? tr('{0} de {1}', v - this.min + 1, this.max - this.min + 1) : v + this.formato;
     this.entrada.setAttribute('aria-valuetext', this.saida.textContent);

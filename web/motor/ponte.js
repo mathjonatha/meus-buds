@@ -1,3 +1,4 @@
+import { tr } from '../nucleo/idioma.js';
 import { permite, situacaoDosAvisos } from './avisos.js';
 import { config } from './config.js';
 import { historico } from './historico.js';
@@ -19,7 +20,7 @@ addEventListener('hashchange', () => { if (location.hash.startsWith('#curva=')) 
 async function configura({ partes }) {
   if (partes.avisos_do_navegador && situacaoDosAvisos() !== 'granted' && !await permite()) {
     motor.configura({});
-    return erro('avisos_do_navegador', 'Permita as notificações deste site no navegador para receber os avisos.');
+    return erro('avisos_do_navegador', tr('Permita as notificações deste site no navegador para receber os avisos.'));
   }
   motor.configura(partes);
 }

@@ -4,24 +4,17 @@ import android.app.Activity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts.StartIntentSenderForResult
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
 import br.meusbuds.lugar.LigacoesSalvas
 import br.meusbuds.lugar.LugaresSalvos
 import br.meusbuds.nucleo.Ligacoes
 import br.meusbuds.nucleo.NotificacaoFixa
-import br.meusbuds.pecas.Secao
-import br.meusbuds.pecas.Segmento
+import br.meusbuds.pecas.Escolha
 import br.meusbuds.servico.Associacao
-import br.meusbuds.visual.Letra
-import br.meusbuds.visual.LocalCores
 import br.meusbuds.visual.tr
 
 private val OPCOES get() = listOf(NotificacaoFixa.Completa to tr("Completa"), NotificacaoFixa.Discreta to tr("Discreta"), NotificacaoFixa.Nenhuma to tr("Nenhuma"))
@@ -54,9 +47,6 @@ fun EscolheNotificacao() {
         if (n != NotificacaoFixa.Nenhuma || Associacao.dosFones(ctx)) return guarda(n)
         Associacao.pede(ctx, { resposta.launch(IntentSenderRequest.Builder(it).build()) }, ::falhou)
     }
-    Secao(tr("Notificação fixa")) {
-        Segmento(OPCOES, escolha, Modifier.padding(vertical = 8.dp), muda = ::escolhe)
-        Text(explica(escolha), color = LocalCores.current.apagado, style = Letra.nota)
-        if (escolha == NotificacaoFixa.Nenhuma && porLugar) Text(tr("Os perfis por lugar podem demorar mais para trocar"), color = LocalCores.current.apagado, style = Letra.nota)
-    }
+    val demora = tr("Os perfis por lugar podem demorar mais para trocar").takeIf { escolha == NotificacaoFixa.Nenhuma && porLugar }
+    Escolha(tr("Notificação fixa"), OPCOES, escolha, descricao = listOfNotNull(explica(escolha), demora).joinToString(". "), muda = ::escolhe)
 }

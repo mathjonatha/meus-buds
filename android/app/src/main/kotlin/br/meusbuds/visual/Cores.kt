@@ -5,7 +5,6 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import br.meusbuds.config.Destaque
 
@@ -21,9 +20,7 @@ data class Cores(
     val alerta: Color,
     val cor: Color,
     val sobreCor: Color,
-) {
-    val aco = Brush.horizontalGradient(0f to Color(0xFF6F7578), .45f to Color(0xFFC3C8CA), 1f to Color(0xFF8A9093))
-}
+)
 
 private val ESCURO = Cores(
     true, Color(0xFF141617), Color(0xFF1F2224), Color(0xFF2B2F31), Color(0xFF2C3032),

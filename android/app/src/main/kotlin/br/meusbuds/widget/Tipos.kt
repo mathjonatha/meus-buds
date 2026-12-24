@@ -1,5 +1,10 @@
 package br.meusbuds.widget
 
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import br.meusbuds.nucleo.Medida
 import br.meusbuds.nucleo.TipoDeWidget
 import br.meusbuds.visual.tr
 
@@ -41,3 +46,18 @@ val TipoDeWidget.frase
         TipoDeWidget.Musica -> tr("Controle a música e o equalizador")
         TipoDeWidget.Botao -> tr("Um toque para o que você escolher")
     }
+
+val TipoDeWidget.vitrine
+    get() = when (this) {
+        TipoDeWidget.Completo -> Medida(300, 118)
+        TipoDeWidget.Bateria, TipoDeWidget.Ruido -> Medida(160, 64)
+        TipoDeWidget.Perfis -> Medida(200, 118)
+        TipoDeWidget.Musica -> Medida(300, 64)
+        TipoDeWidget.Botao -> Medida(72, 72)
+    }
+
+fun Context.naTelaInicial(t: TipoDeWidget): Set<Int> =
+    AppWidgetManager.getInstance(this).getAppWidgetIds(ComponentName(this, t.receptor)).toSet()
+
+fun Context.vaiParaATelaInicial() =
+    startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

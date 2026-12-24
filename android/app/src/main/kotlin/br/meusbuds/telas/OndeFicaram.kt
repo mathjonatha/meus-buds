@@ -29,7 +29,6 @@ import br.meusbuds.nucleo.onde
 import br.meusbuds.pecas.Botao
 import br.meusbuds.pecas.Linha
 import br.meusbuds.pecas.Quando
-import br.meusbuds.pecas.Secao
 import br.meusbuds.permissao.liberadoAgora
 import br.meusbuds.visual.APARELHO
 import br.meusbuds.visual.Letra
@@ -46,17 +45,15 @@ fun OndeFicaram() {
     val c = LocalCores.current
     val config = preferencias()
     val lugar = lugarGuardado()
-    Secao(tr("Onde os fones ficaram")) {
-        ChaveComPermissao(Etapa.Lugar, tr("Guardar o último lugar"), tr("Anota onde os fones estavam ao desconectar. Fica só neste {0}", APARELHO), { it.guardarLugar }) { copy(guardarLugar = it) }
-        Quando(config.guardarLugar) {
-            if (liberadoAgora().falta(Etapa.Lugar)) FaltaPermitirOLugar()
-            LocalizacaoDesligada()
-            if (lugar == null) {
-                Text(tr("Nenhum lugar anotado ainda"), Modifier.padding(top = 12.dp), c.apagado, style = Letra.nota)
-            } else {
-                VistosPorUltimo(lugar)
-                TextButton({ UltimoLugar.esquece(ctx) }, contentPadding = PaddingValues(0.dp)) { Text(tr("Esquecer este lugar"), color = c.cor) }
-            }
+    ChaveComPermissao(Etapa.Lugar, tr("Guardar o último lugar"), tr("Anota onde os fones estavam ao desconectar. Fica só neste {0}", APARELHO), { it.guardarLugar }) { copy(guardarLugar = it) }
+    Quando(config.guardarLugar) {
+        if (liberadoAgora().falta(Etapa.Lugar)) FaltaPermitirOLugar()
+        LocalizacaoDesligada()
+        if (lugar == null) {
+            Text(tr("Nenhum lugar anotado ainda"), Modifier.padding(top = 12.dp), c.apagado, style = Letra.nota)
+        } else {
+            VistosPorUltimo(lugar)
+            TextButton({ UltimoLugar.esquece(ctx) }, contentPadding = PaddingValues(0.dp)) { Text(tr("Esquecer este lugar"), color = c.cor) }
         }
     }
 }

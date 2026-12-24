@@ -23,12 +23,12 @@ import br.meusbuds.pecas.Linha
 import br.meusbuds.pecas.Secao
 import br.meusbuds.visual.LocalCores
 import br.meusbuds.visual.tr
+import kotlin.math.abs
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
-import kotlin.math.abs
 
 @Composable
 fun Cabeca() {
@@ -43,31 +43,30 @@ fun Cabeca() {
         fone.sensor(true)
         try { faz() } finally { fone.sensor(false); ocupado = false }
     }
-    Secao(tr("Gestos de cabeça")) {
-        ChaveLocal(tr("Usar sim e não"), tr("Liga o sensor de movimento, que gasta um pouco mais de bateria"), { it.gestosCabeca }) { copy(gestosCabeca = it) }
-        EscolhaAcao(tr("Ao dizer sim"), { it.gestoSim }) { copy(gestoSim = it) }
-        EscolhaAcao(tr("Ao dizer não"), { it.gestoNao }) { copy(gestoNao = it) }
-        Text(texto, Modifier.padding(top = 12.dp), LocalCores.current.apagado)
-        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), Arrangement.spacedBy(10.dp)) {
-            Botao(tr("Testar gestos"), ativo = ligado && !ocupado) {
-                roteiro {
-                    texto = tr("Faça sim ou não com a cabeça…")
-                    val g = withTimeoutOrNull(10_000) { fone.avisos.filterIsInstance<Aviso.Cabeca>().first().gesto }
-                    texto = when (g) {
-                        Gesto.Sim -> tr("Reconheci um sim")
-                        Gesto.Nao -> tr("Reconheci um não")
-                        null -> tr("Nenhum gesto reconhecido. Tente mais amplo.")
-                    }
+    ChaveLocal(tr("Usar sim e não"), tr("Liga o sensor de movimento, que gasta um pouco mais de bateria"), { it.gestosCabeca }) { copy(gestosCabeca = it) }
+    EscolhaAcao(tr("Ao dizer sim"), { it.gestoSim }) { copy(gestoSim = it) }
+    EscolhaAcao(tr("Ao dizer não"), { it.gestoNao }) { copy(gestoNao = it) }
+    Text(texto, Modifier.padding(top = 12.dp), LocalCores.current.apagado)
+    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), Arrangement.spacedBy(10.dp)) {
+        Botao(tr("Testar gestos"), ativo = ligado && !ocupado) {
+            roteiro {
+                texto = tr("Faça sim ou não com a cabeça…")
+                val g = withTimeoutOrNull(10_000) { fone.avisos.filterIsInstance<Aviso.Cabeca>().first().gesto }
+                texto = when (g) {
+                    Gesto.Sim -> tr("Reconheci um sim")
+                    Gesto.Nao -> tr("Reconheci um não")
+                    null -> tr("Nenhum gesto reconhecido. Tente mais amplo.")
                 }
             }
-            Botao(tr("Ensinar"), ativo = ligado && !ocupado) { roteiro { ensina(fone) { texto = it } } }
         }
-        if (config.eixoSim != null) {
-            Linha(tr("Usando os movimentos que você ensinou")) {
-                TextButton({ fone.preferencias.muda { copy(eixoSim = null, eixoNao = null) } }) { Text(tr("Esquecer"), color = LocalCores.current.cor) }
-            }
+        Botao(tr("Ensinar"), ativo = ligado && !ocupado) { roteiro { ensina(fone) { texto = it } } }
+    }
+    if (config.eixoSim != null) {
+        Linha(tr("Usando os movimentos que você ensinou")) {
+            TextButton({ fone.preferencias.muda { copy(eixoSim = null, eixoNao = null) } }) { Text(tr("Esquecer"), color = LocalCores.current.cor) }
         }
     }
+    Secao(tr("Voz")) { ComandosDeVoz() }
 }
 
 private suspend fun ensina(fone: Fone, diz: (String) -> Unit) {

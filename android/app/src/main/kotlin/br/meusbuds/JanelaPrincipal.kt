@@ -11,7 +11,7 @@ import br.meusbuds.atualiza.Atualizador
 import br.meusbuds.atualiza.Procura
 import br.meusbuds.permissao.PrimeiroUso
 import br.meusbuds.permissao.comecaComOsFones
-import br.meusbuds.telas.AbaPedida
+import br.meusbuds.telas.PaginaPedida
 import br.meusbuds.telas.Apresentacao
 import br.meusbuds.telas.Casa
 import br.meusbuds.telas.CurvaRecebida
@@ -27,7 +27,7 @@ class JanelaPrincipal : ComponentActivity() {
         setContent { Estilo { Porta() } }
         if (savedInstanceState == null) {
             CurvaRecebida.abre(intent.dataString)
-            AbaPedida.abre(intent.getStringExtra(ABA))
+            PaginaPedida.abre(intent.getStringExtra(PAGINA))
         }
         Atualizador.aoAbrir(this)
         Procura.agenda(this)
@@ -37,7 +37,7 @@ class JanelaPrincipal : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         CurvaRecebida.abre(intent.dataString)
-        AbaPedida.abre(intent.getStringExtra(ABA))
+        PaginaPedida.abre(intent.getStringExtra(PAGINA))
     }
 
     override fun onStart() {
@@ -57,7 +57,7 @@ class JanelaPrincipal : ComponentActivity() {
     }
 
     companion object {
-        const val ABA = "aba"
+        const val PAGINA = "pagina"
         var naTela = false
             private set
     }

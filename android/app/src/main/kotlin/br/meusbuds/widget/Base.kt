@@ -1,6 +1,7 @@
 package br.meusbuds.widget
 
 import android.content.Context
+import android.widget.RemoteViews
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -11,7 +12,9 @@ import androidx.glance.LocalSize
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.PreviewSizeMode
 import androidx.glance.appwidget.SizeMode
+import androidx.glance.appwidget.compose
 import androidx.glance.appwidget.provideContent
+import androidx.glance.state.GlanceStateDefinition
 import br.meusbuds.fone
 import br.meusbuds.nucleo.Medida
 import br.meusbuds.nucleo.Retrato
@@ -40,6 +43,16 @@ abstract class WidgetDoFone(tipo: TipoDeWidget, amostra: Medida) : GlanceAppWidg
     override suspend fun providePreview(context: Context, widgetCategory: Int) {
         val r = context.widgets.exemplo()
         provideContent { Mostra(context, r) { Amostra(it) } }
+    }
+
+    suspend fun previa(context: Context, medida: Medida): RemoteViews {
+        val r = context.widgets.exemplo()
+        val copia = object : GlanceAppWidget() {
+            override val sizeMode: SizeMode = SizeMode.Exact
+            override val stateDefinition: GlanceStateDefinition<*>? = null
+            override suspend fun provideGlance(context: Context, id: GlanceId) = provideContent { Mostra(context, r) { Amostra(it) } }
+        }
+        return copia.compose(context, size = medida.emDp())
     }
 
     @Composable

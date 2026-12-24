@@ -30,6 +30,7 @@ class Rota extends Vinculado {
     const m = v.fone.multiponto, onde = ondeEsta(v), aqui = onde === AQUI, faz = m?.em_chamada ? tr('Em chamada') : m?.tocando ? tr('Tocando agora') : tr('Com o áudio');
     this.este.classList.toggle('aqui', aqui);
     this.firstChild.style.setProperty('--onde', aqui ? 1 : 0);
+    this.firstChild.classList.toggle('apagada', onde === NENHUM);
     this.outro.querySelector('b').textContent = nomeDoOutro(v);
     this.outro.classList.toggle('aqui', onde === OUTRO);
     this.este.lastChild.textContent = aqui ? faz : v.fone.sincronizado ? tr('Conectado') : tr('Desconectado');

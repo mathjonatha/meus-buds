@@ -9,11 +9,10 @@
   --alerta:light-dark(#b3261e,#ff8a75);
   --cor:light-dark(#b4552a,#f4ad88);
   --sobre-cor:light-dark(#ffffff,#2a1408);
-  --aco:linear-gradient(90deg,#6f7578,#c3c8ca 45%,#8a9093);
   --r-p:8px;--r-m:12px;--r-g:14px;
   --fonte:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
   --fonte-titulo:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;
-  --t-nota:13px;--t-texto:15px;--t-valor:17px;--t-titulo:20px;--t-numero:52px;
+  --t-nota:13px;--t-texto:15px;--t-valor:17px;--t-titulo:20px;--t-pagina:26px;--t-numero:52px;
   --mola:cubic-bezier(.3,1.35,.5,1);
   --sai:cubic-bezier(.2,.8,.2,1);
   --rapido:.15s;--normal:.3s;--lento:.5s;
