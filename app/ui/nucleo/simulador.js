@@ -67,6 +67,9 @@ const FUNCOES = {
   desfazer_tudo: () => emite('aviso', { texto: 'Configuração original enviada ao fone.' }),
   restaurar_fabrica: ({ texto }) => emite(texto === 'RESTAURAR' ? 'aviso' : 'falhou', { chave: 'fabrica', texto: 'Simulação: nada foi enviado.' }),
   janela: () => {},
+  comeca: () => ({ atualiza: new URLSearchParams(location.search).has('atualiza'), versao: '0.0.0' }),
+  instalar: async () => { for (const n of [6, 21, 44, 67, 88, 100]) { emite('progresso', n); await new Promise(r => setTimeout(r, 420)); } return !new URLSearchParams(location.search).has('falha'); },
+  abrir: () => emite('abriu'),
   exportar_preferencias: () => true,
   escolher_preferencias: () => {
     lido = arquivo;
@@ -81,7 +84,7 @@ const FUNCOES = {
   },
   descartar_preferencias: () => { lido = null; },
 };
-export const chama = async (nome, d) => structuredClone(FUNCOES[nome]?.(d));
+export const chama = async (nome, d) => structuredClone(await FUNCOES[nome]?.(d));
 
 window.buds = {
   fone: p => { Object.assign(visao.fone, p); muda(); },

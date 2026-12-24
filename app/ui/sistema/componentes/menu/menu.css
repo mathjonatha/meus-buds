@@ -13,8 +13,8 @@ option{background:var(--alto);color:var(--tinta)}
   @starting-style{select:open::picker(select){opacity:0;transform:translateY(-8px) scale(.97)}}
   option{display:flex;align-items:center;gap:12px;min-height:36px;padding:0 12px;border-radius:var(--r-p);font-weight:400;outline:none;background:none}
   option:hover,option:focus{background:var(--toque)}
-  option:checked{font-weight:600}
-  option::checkmark{content:"";order:2;width:6px;height:11px;margin:-3px 3px 0 auto;border:solid var(--cor);border-width:0 2px 2px 0;transform:rotate(45deg)}
+  option:checked{font-weight:600;color:var(--cor)}
+  option::checkmark{display:none}
 }
 @supports (position-area:block-end){
   ::picker(select){position-area:block-end span-inline-start;position-try-fallbacks:flip-block}

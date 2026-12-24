@@ -16,6 +16,7 @@ use tauri::{Manager, RunEvent};
 
 pub const ID: &str = "MeusBuds.App";
 pub const NOME: &str = "Meus Buds";
+const ESPERA_O_INSTALADOR: std::time::Duration = std::time::Duration::from_secs(20);
 pub const VERSAO: &str = env!("CARGO_PKG_VERSION");
 
 pub struct Central {
@@ -86,6 +87,10 @@ fn main() {
             let saida = saida::Tauri(h.clone());
             std::thread::Builder::new().name("motor".into()).spawn(move || Motor::novo(Box::new(saida), tx, config).roda(rx))?;
             integracao::atualizacao::restaura(&h);
+            std::thread::spawn(|| {
+                std::thread::sleep(ESPERA_O_INSTALADOR);
+                b4_windows::sistema::limpa_rascunhos();
+            });
             let args: Vec<_> = std::env::args().skip(1).collect();
             integracao::linha_de_comando::executa(&h, &args, false);
             Ok(())

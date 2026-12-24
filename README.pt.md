@@ -99,7 +99,7 @@ Quer só conhecer? A página tem uma demonstração que funciona sem os fones.
 **No Windows 11**
 1. Conecte os fones pelo Bluetooth do Windows, uma vez.
 2. [Baixe o instalador](../../releases/latest/download/MeusBuds-instalador.exe) e abra.
-3. O Windows pode mostrar um aviso, porque o app não vem da loja. Clique em **Mais informações** e em **Executar assim mesmo**.
+3. O Windows pode mostrar um aviso, porque o app não vem da loja. Clique em **Mais informações** e em **Executar assim mesmo**. Depois escolha o idioma e clique em **Instalar**.
 4. O app fica perto do relógio. Clique no ícone para abrir o painel rápido.
 
 **No Android 12 ou mais novo**

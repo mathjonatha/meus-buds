@@ -1,6 +1,7 @@
 /instalador/
 /app/target/
 /app/src-tauri/gen/
+/app/instalador/gen/
 /android/.gradle/
 /android/.kotlin/
 /android/**/build/

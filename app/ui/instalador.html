@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark" data-cor="pessego">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meus Buds</title>
+<link rel="stylesheet" href="sistema/sistema.css">
+<link rel="stylesheet" href="telas/instalador.css">
+</head>
+<body>
+<main data-fase="inicio" data-tauri-drag-region>
+  <b4-campo></b4-campo>
+  <select aria-label="Idioma"></select>
+  <button class="icone fecha" aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="m6.500 6.500 11 11M17.500 6.500l-11 11"/></svg></button>
+  <b4-fone3d cena="livre"></b4-fone3d>
+  <h1>Meus Buds</h1>
+  <p class="apagado" role="status"></p>
+  <div class="troca">
+    <button class="botao cheio"></button>
+    <div class="barra-luz" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+  </div>
+</main>
+<script type="module" src="telas/instalador.js"></script>
+</body>
+</html>

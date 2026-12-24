@@ -13,7 +13,7 @@ O visual vem do próprio Buds4 Pro: grafite, metal escovado e a forma da haste. 
 1. **Cor só em `tokens.css`.** Nenhum outro arquivo CSS ou tela define cor. Exceções: as amostras de cor em Ajustes e os materiais do modelo 3D.
 2. **Destaque é para o que está ativo ou para a ação principal.** Nunca para enfeite. Um botão `cheio` por grupo.
 3. **Toda barra é uma linha de luz.** Bateria e nível usam o mesmo desenho: linha fina, cor que nasce apagada e um ponto brilhante no valor. Sem puxador vertical nem metal, nos três apps.
-4. **Todo ajuste mostra se o fone confirmou.** Quem estende `Vinculado` ganha isso pronto.
+4. **Todo ajuste mostra se o fone confirmou, em um lugar só:** ao lado do nome do fone, no topo da janela. Nada de "✓" ao lado da opção, nem em listas ou outras telas. Enquanto envia, o título da opção fica mais claro; se falhar, a linha treme e volta.
 5. **Nada é escrito no fone ao abrir uma tela.** Só quando o usuário muda algo.
 6. **Ação perigosa** (`perigo`) pede confirmação e explica a consequência antes.
 7. Funciona com teclado, em tema claro e escuro, e com "reduzir animações" ligado.
@@ -70,7 +70,7 @@ Toda frase passa por `tr("…")`, com o português como origem. As traduções f
 |---|---|
 | Trocar de tela | Desliza para o lado da aba escolhida |
 | Trocar tema ou cor | As cores passam uma para a outra em 0,32 s |
-| Ajuste que depende de outro | Abre e fecha em altura (`quando`, `Quando`) |
+| Ajuste que depende de outro | Abre e fecha em altura (`quando`, `Quando`). Só depois de meio segundo com a página aberta (`assentada`): ao abrir, nada cresce |
 | Níveis de cada modo | Um some enquanto o outro aparece, no mesmo lugar (classe `pilha`, `AnimatedContent`) |
 | Botão, chave e puxador | Cedem ao toque |
 | Áudio entre aparelhos | A luz corre pelo fio até quem ficou com o som |
@@ -130,7 +130,7 @@ Exemplo completo, sem nenhum JavaScript:
 
 **Classes simples:** `botao`, `botao cheio`, `botao perigo`, `elo`, `icone`, `linha` + `rotulo`, `topo`, `duas`, `nota`, `valor`, `apagado`.
 
-**Onde a lista abre.** Sempre junto do valor tocado, alinhada à mesma borda direita, com o item atual na cor de destaque ou com o sinal de certo. Se não couber embaixo, abre para cima. Nunca do lado contrário ao toque. Windows e web: `::picker(select)` em `menu.css`; Android: `Escolha` em `pecas/Linha.kt`.
+**Onde a lista abre.** Sempre junto do valor tocado, alinhada à mesma borda direita, com o item atual na cor de destaque. Se não couber embaixo, abre para cima. Nunca do lado contrário ao toque. Windows e web: `::picker(select)` em `menu.css`; Android: `Escolha` em `pecas/Linha.kt`.
 
 **Menus:** todo `<select>` já nasce estilizado por `menu/menu.css`, inclusive a lista aberta. Nunca crie um menu com `div`.
 
@@ -208,12 +208,31 @@ A explicação da opção escolhida vai na descrição da própria `Escolha`, nu
 
 | Peça | O que tem |
 |---|---|
+| **Instalador** (`instalador.html`, `app/instalador`) | Instala e atualiza na mesma janela. 440 × 520, sem moldura, só o X. Ver 4d |
 | **Painel da bandeja** (`painel.html`) | Fones, onde está o som, três baterias, modo e nível, perfil, equalizador, música, microfone, "Trazer para cá" e "Abrir app". 412 × 520 |
 | **Cartão** (`cartao.html`, `popup/`) | Conectado, por perto, bateria acabando, estojo com pouca carga, carga completa, sem resposta, postura, atualização pronta e app atualizado. Um cartão mostra só os níveis que trouxe |
 | **Cápsula do modo** (`letreiro.rs`, `popup/JanelaLetreiro`) | Modo que entrou, com as barras. No Android, mostra também "Perfil {nome}" |
 | **Notificação do Android** (`QuadroDaNotificacao`) | Fones que giram a cada 5 s, ondas do modo atual, três baterias, os quatro modos e "Trazer para cá" quando o som está fora. Segue o tema do sistema |
 | **Widgets** (`widget/`) | Seis: Completo, Bateria, Modo de ruído, Perfis, Música e som, e Botão (uma ação ou perfil à escolha). Seguem o tema do app e mudam de conteúdo com o tamanho (`nucleo/Widgets.kt`), sem esticar. Toque de 48 dp |
 | **Notificação discreta** | Uma linha: modo e bateria, sem som |
+
+## 4d. Instalar e atualizar (Windows)
+
+Fundo com as ondas, estojo e fones em 3D, nome, uma linha de situação e **um** controle embaixo. Nada de etapas nem perguntas.
+
+| Fase | Texto | Controle |
+|---|---|---|
+| Início | Versão | Botão **Instalar**; idioma no canto superior esquerdo |
+| Instalando | Instalando… | O botão encolhe e vira a linha de luz, com o ponto no progresso |
+| Pronto | Tudo pronto | Botão **Abrir** |
+| Atualizando | Atualizando para a {0} | Só a linha de luz; começa sozinho e abre o app no fim |
+| Falhou | Não foi possível instalar. (em `--alerta`) | Botão **Tentar de novo** |
+
+- **Movimento:** o mesmo do cartão. Estojo fechado girando, a tampa abre em 0,52 s, os fones saem girando. Mais um giro ao começar e ao terminar.
+- **Idioma:** o do Windows; se não for português nem espanhol, inglês. O escolhido vale na hora e passa para o app.
+- **Aparência:** na atualização, segue o tema, a cor e o idioma que a pessoa já usa no app.
+- **Progresso de verdade:** conta os bytes gravados na pasta do app. A barra dura no mínimo 2,2 s, para o movimento não ser cortado.
+- **Cara de app:** sem botão direito, seleção de texto nem atalhos do navegador. Arrasta por qualquer parte livre.
 
 ## 5. Organização
 

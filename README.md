@@ -99,7 +99,7 @@ Just curious? The page has a demo that works without the earbuds.
 **On Windows 11**
 1. Connect the earbuds through Windows Bluetooth, once.
 2. [Download the installer](../../releases/latest/download/MeusBuds-instalador.exe) and open it.
-3. Windows may show a warning, because the app does not come from the store. Click **More info** and then **Run anyway**.
+3. Windows may show a warning, because the app does not come from the store. Click **More info** and then **Run anyway**. Then choose the language and click **Install**.
 4. The app stays next to the clock. Click the icon to open the quick panel.
 
 **On Android 12 or newer**

@@ -11,11 +11,14 @@ export function abaDePaginas(titulo, grupos, paginas) {
     classe: 'paginas', html,
     liga(el, pedida) {
       const area = $('.conteudo', el), botoes = $$('[data-secao]', el);
-      let atual = null, solta = null;
+      let atual = null, solta = null, calma;
       const poe = k => {
         if (k === atual) return;
         solta?.();
         atual = k;
+        el.classList.remove('assentada');
+        clearTimeout(calma);
+        calma = setTimeout(() => el.classList.add('assentada'), 500);
         area.innerHTML = `<header><button type="button" class="icone volta" aria-label="${tr('Voltar')}"><svg viewBox="0 0 24 24"><path d="m14.500 6-6 6 6 6"/></svg></button><h1 class="pagina">${paginas[k].titulo}</h1></header><div class="miolo">${paginas[k].html}</div>`;
         area.scrollTop = 0;
         solta = paginas[k].liga?.(area) ?? null;
@@ -28,7 +31,7 @@ export function abaDePaginas(titulo, grupos, paginas) {
       poe(botoes[0].dataset.secao);
       if (pedida) abre(pedida);
       const resume = ouve(v => botoes.forEach(b => { $('small', b).textContent = paginas[b.dataset.secao].resumo(v); }));
-      return { abre, fecha, solta() { resume(); solta?.(); } };
+      return { abre, fecha, solta() { clearTimeout(calma); resume(); solta?.(); } };
     },
   };
 }

@@ -19,8 +19,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -105,7 +107,7 @@ private fun Escolhas(perfis: List<String>, atual: NoBotao?, escolhe: (NoBotao) -
 @Composable
 private fun Opcao(texto: String, escolha: NoBotao, atual: NoBotao?, escolhe: (NoBotao) -> Unit) {
     val c = LocalCores.current
-    Linha(texto, modifier = Modifier.selectable(escolha == atual, role = Role.RadioButton) { escolhe(escolha) }) {
-        if (escolha == atual) Text("✓", color = c.cor)
+    CompositionLocalProvider(LocalContentColor provides if (escolha == atual) c.cor else c.tinta) {
+        Linha(texto, modifier = Modifier.selectable(escolha == atual, role = Role.RadioButton) { escolhe(escolha) }) {}
     }
 }

@@ -1,9 +1,9 @@
 [workspace]
 resolver = "2"
-members = ["extensao", "nucleo/idioma", "nucleo/protocolo", "nucleo/web", "nucleo/windows", "src-tauri"]
+members = ["extensao", "instalador", "nucleo/idioma", "nucleo/protocolo", "nucleo/web", "nucleo/windows", "src-tauri"]
 
 [workspace.package]
-version = "0.1.6"
+version = "0.1.7"
 edition = "2021"
 license = "GPL-3.0-or-later"
 

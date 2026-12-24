@@ -99,7 +99,7 @@ Avisos al conectar, panel rápido, notificación con los modos y un aviso discre
 **En Windows 11**
 1. Conecta los audífonos por el Bluetooth de Windows, una vez.
 2. [Descarga el instalador](../../releases/latest/download/MeusBuds-instalador.exe) y ábrelo.
-3. Windows puede mostrar un aviso, porque la app no viene de la tienda. Haz clic en **Más información** y en **Ejecutar de todas formas**.
+3. Windows puede mostrar un aviso, porque la app no viene de la tienda. Haz clic en **Más información** y en **Ejecutar de todas formas**. Después elige el idioma y haz clic en **Instalar**.
 4. La app queda junto al reloj. Haz clic en el icono para abrir el panel rápido.
 
 **En Android 12 o más nuevo**

@@ -1,0 +1,9 @@
+{
+  "identifier": "instalador",
+  "description": "O mínimo para a janela do instalador",
+  "windows": ["instalador"],
+  "permissions": [
+    "core:event:default",
+    "core:window:allow-start-dragging"
+  ]
+}

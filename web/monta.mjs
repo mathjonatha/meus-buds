@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const WEB = fileURLToPath(new URL('.', import.meta.url)), UI = resolve(WEB, '../app/ui'), APP = resolve(WEB, '../app');
 const SAIDA = resolve(process.argv[2] ?? join(WEB, 'pronto')), ALVO = 'wasm32-unknown-unknown';
-const FORA = ['catalogo.html', 'comparar.html', 'painel.html', 'cartao.html', 'index.html', 'nucleo/cara_de_app.js', 'telas/catalogo.js', 'telas/painel.js', 'telas/painel.css', 'telas/cartao.js', 'telas/cartao.css'];
+const FORA = ['catalogo.html', 'comparar.html', 'painel.html', 'cartao.html', 'instalador.html', 'telas/instalador.js', 'telas/instalador.css', 'index.html', 'nucleo/cara_de_app.js', 'telas/catalogo.js', 'telas/painel.js', 'telas/painel.css', 'telas/cartao.js', 'telas/cartao.css'];
 const nome = (raiz, a) => relative(raiz, a).split(sep).join('/');
 
 rmSync(SAIDA, { recursive: true, force: true }); mkdirSync(SAIDA, { recursive: true });

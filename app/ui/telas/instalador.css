@@ -1,0 +1,21 @@
+main{position:relative;height:100%;display:grid;grid-template-rows:1fr auto auto 92px;justify-items:center;text-align:center;overflow:hidden}
+main>*{position:relative}
+main>b4-campo{position:absolute!important;inset:0 0 auto;height:330px;mask:linear-gradient(#000 62%,#0000)}
+main>select{position:absolute;left:14px;top:9px;z-index:2;margin:0;color:var(--apagado);font-weight:400}
+main>select:hover,main>select:open{color:var(--tinta)}
+main>select::picker(select){position-area:block-end span-inline-end;min-width:150px}
+.fecha{position:absolute!important;right:8px;top:8px;z-index:2;color:var(--apagado)}
+.fecha:hover{background:var(--fechar);color:var(--sobre-fechar)}
+main>b4-fone3d{width:100%;height:100%;min-height:0;padding-top:34px;pointer-events:none}
+main h1{pointer-events:none;font-size:var(--t-pagina)}
+main p{padding:0 40px;text-wrap:balance;min-height:1.45em;margin-top:4px;transition:color var(--normal)}
+main[data-fase=erro] p{color:var(--alerta)}
+.troca{display:grid;place-items:center;width:240px;margin-top:4px}
+.troca>*{grid-area:1/1;transition:opacity var(--normal) var(--sai),transform var(--lento) var(--sai),width var(--lento) var(--sai)}
+.troca .botao{width:100%;min-height:44px;border-radius:var(--r-g)}
+.barra-luz{--p:0;pointer-events:none;width:100%;height:4px;border-radius:2px;background:var(--toque);opacity:0;transform:scaleX(.6)}
+.barra-luz::before{content:"";position:absolute;inset:0 auto 0 0;width:calc(var(--p)*1%);border-radius:inherit;background:linear-gradient(90deg,color-mix(in oklab,var(--cor) 10%,var(--toque)),var(--cor));transition:width .5s var(--sai)}
+.barra-luz{position:relative}
+.barra-luz i{position:absolute;left:calc(var(--p)*1%);top:50%;width:14px;height:14px;margin:-7px;border-radius:50%;background:var(--cor);box-shadow:0 0 14px 3px color-mix(in srgb,var(--cor) 55%,transparent);transition:left .5s var(--sai)}
+[data-fase=instala] .botao,[data-fase=atualiza] .botao,[data-fase=volta] .botao{opacity:0;transform:scaleY(.12);pointer-events:none}
+[data-fase=instala] .barra-luz,[data-fase=atualiza] .barra-luz,[data-fase=volta] .barra-luz{opacity:1;transform:none}

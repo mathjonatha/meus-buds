@@ -52,7 +52,6 @@ b4-segmento,b4-nivel,b4-chave,b4-menu,b4-bateria,b4-equalizador,b4-campo,b4-fone
 input[type=text]{height:42px;width:100%;padding:0 12px;border:1px solid var(--fio);border-radius:9px;background:var(--fundo);user-select:text}
 
 [data-envio=enviando] .rotulo{opacity:.65}
-[data-envio=confirmado] .rotulo::after,[data-envio=enviado] .rotulo::after{content:"✓";margin-left:8px;color:var(--cor);animation:surge var(--normal) var(--mola)}
 [data-envio=falhou]{animation:treme .36s}
 .indisponivel{opacity:.45;pointer-events:none}
 
@@ -71,7 +70,6 @@ dialog[open]{animation:abre var(--normal) var(--sai)}
 dialog .fim{display:flex;gap:8px;justify-content:flex-end;margin-top:22px}
 dialog p{margin:10px 0}
 
-@keyframes surge{from{opacity:0;transform:scale(.4)}}
 @keyframes treme{25%{transform:translateX(-5px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}
 @keyframes abre{from{opacity:0;transform:translateY(20px) scale(.97)}}
 
