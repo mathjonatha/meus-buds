@@ -231,7 +231,7 @@ Fundo com as ondas, estojo e fones em 3D, nome, uma linha de situação e **um**
 - **Movimento:** o mesmo do cartão. Estojo fechado girando, a tampa abre em 0,52 s, os fones saem girando. Mais um giro ao começar e ao terminar.
 - **Idioma:** o do Windows; se não for português nem espanhol, inglês. O escolhido vale na hora e passa para o app.
 - **Aparência:** na atualização, segue o tema, a cor e o idioma que a pessoa já usa no app.
-- **Progresso de verdade:** conta os bytes gravados na pasta do app. A barra dura no mínimo 2,2 s, para o movimento não ser cortado.
+- **Progresso de verdade:** conta os bytes gravados na pasta do app. Na primeira instalação, a barra dura no mínimo 2,2 s, para o movimento não ser cortado. Na atualização, nada espera pela animação: o app volta assim que os arquivos estão prontos.
 - **Cara de app:** sem botão direito, seleção de texto nem atalhos do navegador. Arrasta por qualquer parte livre.
 
 ## 5. Organização

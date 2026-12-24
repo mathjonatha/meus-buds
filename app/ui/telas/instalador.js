@@ -39,13 +39,13 @@ async function chega(direto) {
   await espera(420); arruma(FORA); tresD.gira();
 }
 async function instala(atualiza) {
-  progresso(0); fase(atualiza ? 'atualiza' : 'instala');
+  progresso(atualiza ? pedido.porcento ?? 0 : 0); fase(atualiza ? 'atualiza' : 'instala');
   if (!atualiza) tresD.gira();
-  const [ok] = await Promise.all([chama('instalar'), espera(MINIMO)]);
+  const [ok] = await Promise.all([chama('instalar'), espera(atualiza ? 900 : MINIMO)]);
   if (!ok) { fase('erro'); botao.onclick = () => instala(atualiza); return; }
   progresso(100); await espera(520);
   fase(atualiza ? 'volta' : 'pronto'); tresD.gira();
-  if (atualiza) { await espera(1100); chama('abrir'); } else botao.onclick = () => chama('abrir');
+  if (atualiza) { await espera(1400); chama('abrir'); } else botao.onclick = () => chama('abrir');
 }
 
 lingua.innerHTML = opcoesHtml(IDIOMAS);
@@ -59,6 +59,6 @@ versao = pedido.versao;
 const voltou = sessionStorage.getItem('volta') !== null;
 sessionStorage.removeItem('volta');
 if (!pedido.atualiza) fase('inicio');
-const chegada = chega(voltou);
+chega(voltou);
 janela('pronta');
-if (pedido.atualiza) { fase('atualiza'); await Promise.race([chegada, espera(1500)]); instala(true); }
+if (pedido.atualiza) instala(true);

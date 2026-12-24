@@ -1,12 +1,8 @@
-use crate::{aparencia, carga, Estado};
+use crate::obra::Fase;
+use crate::{carga, registro, Estado};
 use serde_json::{json, Value};
 use std::sync::atomic::Ordering::SeqCst;
 use tauri::{AppHandle, Emitter, Manager, RunEvent, State, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
-
-pub const PARADO: u8 = 0;
-const INSTALANDO: u8 = 1;
-const PRONTO: u8 = 2;
-const FALHOU: u8 = 3;
 
 #[tauri::command]
 fn visao(e: State<Estado>) -> Value {
@@ -33,34 +29,30 @@ fn cor_do_windows(escuro: bool) -> Option<String> {
 
 #[tauri::command]
 fn comeca(e: State<Estado>) -> Value {
-    json!({ "atualiza": e.pedido.atualiza, "versao": env!("CARGO_PKG_VERSION") })
+    json!({ "atualiza": e.pedido.atualiza, "versao": env!("CARGO_PKG_VERSION"), "porcento": e.obra.porcento() })
+}
+
+fn trabalha(app: &AppHandle) {
+    let e = app.state::<Estado>();
+    let idioma = || e.idioma_escolhido.load(SeqCst).then(b4_idioma::atual);
+    e.obra.faz(e.pedido.atualiza, &e.pedido.volta, idioma, |n| drop(app.emit("progresso", n)));
 }
 
 #[tauri::command(async)]
 fn instalar(app: AppHandle, w: WebviewWindow, e: State<Estado>) -> bool {
-    if e.fase.swap(INSTALANDO, SeqCst) == INSTALANDO {
-        return false;
-    }
-    let mut antes = u8::MAX;
-    let r = carga::instala(e.pedido.atualiza, |n| {
-        if n != antes {
-            antes = n;
-            let _ = app.emit("progresso", n);
-        }
-    });
-    if r.is_ok() && e.idioma_escolhido.load(SeqCst) {
-        let _ = aparencia::guarda_idioma(b4_idioma::atual());
-    }
-    e.fase.store(if r.is_ok() { PRONTO } else { FALHOU }, SeqCst);
+    trabalha(&app);
+    let certo = e.obra.espera();
     if !w.is_visible().unwrap_or(true) {
         termina(&app, &e);
     }
-    r.is_ok()
+    certo
 }
 
 #[tauri::command]
 fn abrir(app: AppHandle, e: State<Estado>) {
-    carga::abre_o_app(&e.pedido.volta);
+    if !e.pedido.atualiza {
+        carga::abre_o_app(&e.pedido.volta);
+    }
     app.exit(0);
 }
 
@@ -68,26 +60,27 @@ fn abrir(app: AppHandle, e: State<Estado>) {
 fn janela(app: AppHandle, w: WebviewWindow, e: State<Estado>, acao: &str) {
     match acao {
         "pronta" => {
+            registro::anota("a janela apareceu");
             let _ = w.show();
             if !e.pedido.discreto() {
                 let _ = w.set_focus();
             }
         }
-        "fechar" if e.fase.load(SeqCst) == INSTALANDO => drop(w.hide()),
+        "fechar" if e.obra.fase() == Fase::Andando => drop(w.hide()),
         "fechar" => termina(&app, &e),
         _ => {}
     }
 }
 
 fn termina(app: &AppHandle, e: &Estado) {
-    if e.pedido.atualiza {
+    if e.pedido.atualiza && e.obra.fase() != Fase::Pronta {
         carga::abre_o_app(&e.pedido.volta);
     }
     app.exit(0);
 }
 
 pub fn roda(estado: Estado) -> tauri::Result<()> {
-    let foca = !estado.pedido.discreto();
+    let (foca, atualiza) = (!estado.pedido.discreto(), estado.pedido.atualiza);
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
             if let Some(w) = app.get_webview_window("instalador") {
@@ -98,6 +91,10 @@ pub fn roda(estado: Estado) -> tauri::Result<()> {
         .manage(estado)
         .invoke_handler(tauri::generate_handler![visao, idioma, configurar, cor_do_windows, comeca, instalar, abrir, janela])
         .setup(move |app| {
+            if atualiza {
+                let h = app.handle().clone();
+                std::thread::spawn(move || trabalha(&h));
+            }
             WebviewWindowBuilder::new(app, "instalador", WebviewUrl::App("instalador.html".into()))
                 .title("Meus Buds")
                 .inner_size(440.0, 520.0)
@@ -114,7 +111,7 @@ pub fn roda(estado: Estado) -> tauri::Result<()> {
         })
         .build(tauri::generate_context!())?;
     app.run(|app, ev| match ev {
-        RunEvent::ExitRequested { code: None, api, .. } if app.state::<Estado>().fase.load(SeqCst) == INSTALANDO => api.prevent_exit(),
+        RunEvent::ExitRequested { code: None, api, .. } if app.state::<Estado>().obra.fase() == Fase::Andando => api.prevent_exit(),
         RunEvent::Exit => carga::limpa(),
         _ => {}
     });
