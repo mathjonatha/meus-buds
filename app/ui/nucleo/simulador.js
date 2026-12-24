@@ -69,6 +69,7 @@ const FUNCOES = {
   janela: () => {},
   comeca: () => ({ atualiza: new URLSearchParams(location.search).has('atualiza'), versao: '0.0.0' }),
   instalar: async () => { for (const n of [6, 21, 44, 67, 88, 100]) { emite('progresso', n); await new Promise(r => setTimeout(r, 420)); } return !new URLSearchParams(location.search).has('falha'); },
+  desinstalar: async () => { for (const n of [20, 55, 90]) { emite('progresso', n); await new Promise(r => setTimeout(r, 500)); } return !new URLSearchParams(location.search).has('falha'); },
   abrir: () => emite('abriu'),
   exportar_preferencias: () => true,
   escolher_preferencias: () => {

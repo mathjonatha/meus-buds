@@ -216,7 +216,7 @@ A explicação da opção escolhida vai na descrição da própria `Escolha`, nu
 | **Widgets** (`widget/`) | Seis: Completo, Bateria, Modo de ruído, Perfis, Música e som, e Botão (uma ação ou perfil à escolha). Seguem o tema do app e mudam de conteúdo com o tamanho (`nucleo/Widgets.kt`), sem esticar. Toque de 48 dp |
 | **Notificação discreta** | Uma linha: modo e bateria, sem som |
 
-## 4d. Instalar e atualizar (Windows)
+## 4d. Instalar, atualizar e desinstalar (Windows)
 
 Fundo com as ondas, estojo e fones em 3D, nome, uma linha de situação e **um** controle embaixo. Nada de etapas nem perguntas.
 
@@ -226,12 +226,16 @@ Fundo com as ondas, estojo e fones em 3D, nome, uma linha de situação e **um**
 | Instalando | Instalando… | O botão encolhe e vira a linha de luz, com o ponto no progresso |
 | Pronto | Tudo pronto | Botão **Abrir** |
 | Atualizando | Atualizando para a {0} | Só a linha de luz; começa sozinho e abre o app no fim |
+| Desinstalar | Os fones continuam pareados com o computador. | Chave "Apagar também as minhas preferências", desligada, e botão **Desinstalar** em `--alerta` |
+| Desinstalando | Desinstalando… | A linha de luz; os fones voltam ao estojo e a tampa fecha |
+| Desinstalado | Desinstalado. Até a próxima! | Botão **Fechar** |
 | Falhou | Não foi possível instalar. (em `--alerta`) | Botão **Tentar de novo** |
 
 - **Movimento:** o mesmo do cartão. Estojo fechado girando, a tampa abre em 0,52 s, os fones saem girando. Mais um giro ao começar e ao terminar.
 - **Idioma:** o do Windows; se não for português nem espanhol, inglês. O escolhido vale na hora e passa para o app.
 - **Aparência:** na atualização, segue o tema, a cor e o idioma que a pessoa já usa no app.
 - **Progresso de verdade:** conta os bytes gravados na pasta do app. Na primeira instalação, a barra dura no mínimo 2,2 s, para o movimento não ser cortado. Na atualização, nada espera pela animação: o app volta assim que os arquivos estão prontos.
+- **Código:** `telas/janela_de_instalar.js` tem o que as duas telas dividem (movimento, barra e fases).
 - **Cara de app:** sem botão direito, seleção de texto nem atalhos do navegador. Arrasta por qualquer parte livre.
 
 ## 5. Organização

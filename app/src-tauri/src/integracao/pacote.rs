@@ -2,6 +2,8 @@ use serde::Serialize;
 use std::path::PathBuf;
 use tauri::{AppHandle, Manager};
 
+pub const PACOTE: &str = "MeusBuds.Integracao";
+
 fn arquivo(app: &AppHandle) -> Option<PathBuf> {
     let p = app.path().resource_dir().ok()?.join("integracao.msix");
     p.is_file().then_some(p)
@@ -25,7 +27,7 @@ fn compara(instalada: Option<[u16; 3]>, deste_app: &str) -> Situacao {
 }
 
 pub fn situacao() -> Situacao {
-    compara(b4_windows::sistema::versao_do_pacote("MeusBuds.Integracao"), crate::VERSAO)
+    compara(b4_windows::sistema::versao_do_pacote(PACOTE), crate::VERSAO)
 }
 
 pub fn instala(app: &AppHandle) -> bool {
@@ -34,7 +36,7 @@ pub fn instala(app: &AppHandle) -> bool {
         return false;
     };
     let caminho = p.display().to_string().trim_start_matches(r"\\?\").replace('\'', "''");
-    let ok = b4_windows::sistema::instala_pacote("MeusBuds.Integracao", &caminho) && situacao() == Situacao::EmDia;
+    let ok = b4_windows::sistema::instala_pacote(PACOTE, &caminho) && situacao() == Situacao::EmDia;
     crate::diario::escreve(if ok { "pacote de integração instalado" } else { "pacote de integração não instalado" });
     ok
 }

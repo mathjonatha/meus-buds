@@ -27,6 +27,17 @@ pub fn versao_do_pacote(nome: &str) -> Option<[u16; 3]> {
     Some([v.Major, v.Minor, v.Build])
 }
 
+pub fn remove_pacote(nome: &str) -> windows::core::Result<()> {
+    let g = PackageManager::new()?;
+    for p in g.FindPackagesByUserSecurityId(&HSTRING::new())? {
+        let id = p.Id()?;
+        if id.Name()? == nome {
+            g.RemovePackageAsync(&id.FullName()?)?.get()?.ExtendedErrorCode()?.ok()?;
+        }
+    }
+    Ok(())
+}
+
 pub fn instala_pacote(nome: &str, caminho: &str) -> bool {
     let comando = format!(
         "$ErrorActionPreference='Stop'; try {{ Get-AppxPackage {nome} | Remove-AppxPackage; \

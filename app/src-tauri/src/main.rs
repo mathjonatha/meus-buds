@@ -3,6 +3,7 @@
 mod arquivos;
 mod comandos;
 mod config;
+mod desinstala;
 mod diario;
 mod integracao;
 mod janelas;
@@ -43,6 +44,9 @@ fn main() {
     std::panic::set_hook(Box::new(|p| diario::escreve(&format!("FALHA: {p}"))));
     let mut config = config::Config::carrega();
     config.aplica_idioma();
+    if std::env::args().any(|a| a == desinstala::PEDIDO) {
+        return desinstala::roda(&config);
+    }
     let (tx, rx) = channel();
     let central = Central { tx: Mutex::new(tx.clone()), visao: Mutex::default(), cartao: Mutex::default(), curva: Mutex::default(), importada: Mutex::default() };
 
@@ -95,13 +99,17 @@ fn main() {
             integracao::linha_de_comando::executa(&h, &args, false);
             Ok(())
         })
-        .build(tauri::generate_context!())
+        .build(contexto())
         .expect("não foi possível iniciar o app")
         .run(|_, e| {
             if let RunEvent::ExitRequested { api, code: None, .. } = e {
                 api.prevent_exit();
             }
         });
+}
+
+pub fn contexto() -> tauri::Context {
+    tauri::generate_context!()
 }
 
 pub fn encerra(app: &tauri::AppHandle) {

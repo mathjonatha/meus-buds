@@ -19,7 +19,7 @@ pub use cor::{cor_do_windows, windows_claro};
 pub use instalado::{limpa_rascunhos, pasta_do_app, rascunho_do_instalador};
 pub use lingua::lingua_do_windows;
 pub use link::registra_link;
-pub use pacote::{instala_pacote, modo_de_desenvolvedor, versao_do_pacote};
+pub use pacote::{instala_pacote, modo_de_desenvolvedor, remove_pacote, versao_do_pacote};
 pub use programas::{abre, em_primeiro_plano, exe_do_processo, programas_abertos, Programa};
 pub use relogio::mes_local;
 pub use sessao::{bloqueia_tela, nao_incomodar};

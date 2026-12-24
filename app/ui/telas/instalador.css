@@ -17,5 +17,9 @@ main[data-fase=erro] p{color:var(--alerta)}
 .barra-luz::before{content:"";position:absolute;inset:0 auto 0 0;width:calc(var(--p)*1%);border-radius:inherit;background:linear-gradient(90deg,color-mix(in oklab,var(--cor) 10%,var(--toque)),var(--cor));transition:width .5s var(--sai)}
 .barra-luz{position:relative}
 .barra-luz i{position:absolute;left:calc(var(--p)*1%);top:50%;width:14px;height:14px;margin:-7px;border-radius:50%;background:var(--cor);box-shadow:0 0 14px 3px color-mix(in srgb,var(--cor) 55%,transparent);transition:left .5s var(--sai)}
-[data-fase=instala] .botao,[data-fase=atualiza] .botao,[data-fase=volta] .botao{opacity:0;transform:scaleY(.12);pointer-events:none}
-[data-fase=instala] .barra-luz,[data-fase=atualiza] .barra-luz,[data-fase=volta] .barra-luz{opacity:1;transform:none}
+[data-fase=instala] .botao,[data-fase=desinstala] .botao,[data-fase=atualiza] .botao,[data-fase=volta] .botao{opacity:0;transform:scaleY(.12);pointer-events:none}
+[data-fase=instala] .barra-luz,[data-fase=desinstala] .barra-luz,[data-fase=atualiza] .barra-luz,[data-fase=volta] .barra-luz{opacity:1;transform:none}
+main:has(.opcao){grid-template-rows:1fr auto auto auto 92px}
+.opcao{display:flex;align-items:center;gap:14px;margin-top:14px;padding:4px 8px;font-size:var(--t-nota);color:var(--apagado);cursor:pointer;transition:opacity var(--normal),color var(--rapido)}
+.opcao:hover,.opcao:has(:checked){color:var(--tinta)}
+main:not([data-fase=inicio],[data-fase=erro]) .opcao{opacity:0;pointer-events:none}

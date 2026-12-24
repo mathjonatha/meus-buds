@@ -11,6 +11,8 @@
   ${EndIf}
   DeleteRegValue HKCU "Software\MeusBuds" "Inicio"
   WriteRegStr HKCU "Software\MeusBuds" "Instalado" "1"
+  WriteRegStr HKCU "${UNINSTKEY}" "UninstallString" '"$INSTDIR\meus-buds.exe" --desinstalar'
+  WriteRegStr HKCU "${UNINSTKEY}" "QuietUninstallString" '"$INSTDIR\uninstall.exe" /S'
 !macroend
 
 !macro NSIS_HOOK_PREUNINSTALL
@@ -25,8 +27,12 @@
 !macro NSIS_HOOK_POSTUNINSTALL
   ${If} $EXEDIR != $INSTDIR
   ${AndIf} $UpdateMode <> 1
-    nsExec::Exec 'powershell -NoProfile -Command "Get-AppxPackage MeusBuds.Integracao | Remove-AppxPackage"'
-    Pop $0
+    ClearErrors
+    ${GetOptions} $InstallerArgs "/SEMPACOTE" $0
+    ${If} ${Errors}
+      nsExec::Exec 'powershell -NoProfile -Command "Get-AppxPackage MeusBuds.Integracao | Remove-AppxPackage"'
+      Pop $0
+    ${EndIf}
     DeleteRegValue HKCU "${INICIO}" "Meus Buds"
     DeleteRegKey HKCU "Software\Classes\AppUserModelId\MeusBuds.App"
     DeleteRegKey HKCU "Software\Classes\meusbuds"

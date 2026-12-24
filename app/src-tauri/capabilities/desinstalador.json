@@ -1,0 +1,9 @@
+{
+  "identifier": "desinstalador",
+  "description": "O mínimo para a janela de desinstalar",
+  "windows": ["desinstalador"],
+  "permissions": [
+    "core:event:default",
+    "core:window:allow-start-dragging"
+  ]
+}

@@ -909,5 +909,11 @@
  "Permita as notificações deste site no navegador para receber os avisos.": "Allow this site's notifications in the browser to get the alerts.",
  "Atualizando para a {0}": "Updating to {0}",
  "Abrindo o Meus Buds…": "Opening Meus Buds…",
- "Não foi possível instalar.": "Could not install."
+ "Não foi possível instalar.": "Could not install.",
+ "Apagar também as minhas preferências": "Also delete my preferences",
+ "Desinstalando…": "Uninstalling…",
+ "Não foi possível desinstalar.": "Could not uninstall.",
+ "Desinstalado. Até a próxima!": "Uninstalled. See you next time!",
+ "Os fones continuam pareados com o computador.": "Your earbuds stay paired with the computer.",
+ "Desinstalar": "Uninstall"
 }
