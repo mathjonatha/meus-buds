@@ -61,7 +61,7 @@ class ServicoFone : LifecycleService() {
                 }
                 BluetoothDevice.ACTION_ACL_DISCONNECTED -> i.aparelho?.let(fone::desconectou)
                 BluetoothAdapter.ACTION_STATE_CHANGED ->
-                    if (i.getIntExtra(BluetoothAdapter.EXTRA_STATE, 0) != BluetoothAdapter.STATE_ON) fone.desconectou(null)
+                    if (i.getIntExtra(BluetoothAdapter.EXTRA_STATE, 0) == BluetoothAdapter.STATE_ON) Perto.confere(ctx) else fone.desconectou(null)
             }
         }
     }

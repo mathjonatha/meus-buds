@@ -107,7 +107,7 @@ Just curious? The page has a demo that works without the earbuds.
 2. [Download the app](../../releases/latest/download/MeusBuds-android.apk) and open it.
 3. Allow the installation when the phone asks and accept the Bluetooth access.
 
-The app follows the language of your system. To change it, go to **Settings**, open **App** and choose under **Language**.
+The app follows the language of your system. To change it, go to **Settings** and choose under **Language**, at the end of the screen.
 
 Use one app at a time on each device: close Galaxy Wearable or any other earbuds app before opening Meus Buds.
 

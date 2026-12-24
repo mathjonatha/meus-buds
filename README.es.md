@@ -107,7 +107,7 @@ Avisos al conectar, panel rápido, notificación con los modos y un aviso discre
 2. [Descarga la app](../../releases/latest/download/MeusBuds-android.apk) y ábrela.
 3. Permite la instalación cuando el teléfono pregunte y acepta el acceso al Bluetooth.
 
-La app sigue el idioma de tu sistema. Para cambiarlo, ve a **Ajustes**, abre **Aplicación** y elige en **Idioma**.
+La app sigue el idioma de tu sistema. Para cambiarlo, ve a **Ajustes** y elige en **Idioma**, al final de la pantalla.
 
 Usa una app a la vez en cada dispositivo: cierra Galaxy Wearable u otra app de los audífonos antes de abrir Meus Buds.
 

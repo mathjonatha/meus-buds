@@ -53,7 +53,6 @@ fun Aplicativo() {
     Escolha(tr("Tema"), TEMAS, config.tema) { fone.preferencias.muda { copy(tema = it) } }
     Escolha(tr("Cor de destaque"), DESTAQUES, config.destaque, amostra = { coresDe(ctx, it, escuro).cor }) { fone.preferencias.muda { copy(destaque = it) } }
     Escolha(tr("Cor do fone"), CORES, config.corDoFone) { fone.preferencias.muda { copy(corDoFone = it) } }
-    Idiomas()
     Secao(tr("Permissões")) { Permissoes() }
     Secao(tr("Exportar e importar")) { PreferenciasEmArquivo() }
 }
@@ -80,12 +79,6 @@ private fun SobreOApp() {
     )
     Projeto()
     Versao()
-}
-
-@Composable
-private fun Idiomas() {
-    val ctx = LocalContext.current
-    Escolha(tr("Idioma"), Idioma.OPCOES.map { it to it.nome }, Idioma.atual) { Idioma.troca(ctx, it) }
 }
 
 @Composable

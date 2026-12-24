@@ -19,6 +19,7 @@ import br.meusbuds.config.Acao
 import br.meusbuds.fone
 import br.meusbuds.fone.Situacao
 import br.meusbuds.fone.adaptador
+import br.meusbuds.fone.bluetoothLigado
 import br.meusbuds.fone.fonePareado
 import br.meusbuds.fone.podeUsarBluetooth
 import br.meusbuds.nucleo.Anuncio
@@ -77,9 +78,14 @@ class Perto : BroadcastReceiver() {
 
         fun permitido(ctx: Context) = ctx.checkSelfPermission(BLUETOOTH_SCAN) == PERMISSION_GRANTED
 
-        @SuppressLint("MissingPermission")
         fun confere(ctx: Context) {
-            val radio = ctx.adaptador?.bluetoothLeScanner?.takeIf { permitido(ctx) } ?: return
+            if (!permitido(ctx) || !ctx.bluetoothLigado) return
+            runCatching { escuta(ctx) }.onFailure { ctx.fone.diario.escreve("a escuta por perto falhou: ${it.message}") }
+        }
+
+        @SuppressLint("MissingPermission")
+        private fun escuta(ctx: Context) {
+            val radio = ctx.adaptador?.bluetoothLeScanner ?: return
             val aviso = PendingIntent.getBroadcast(ctx, 0, Intent(ctx, Perto::class.java), PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             radio.stopScan(aviso)
             if (!ctx.fone.preferencias.config.value.escutaPorPerto) return

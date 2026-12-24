@@ -3,6 +3,7 @@ package br.meusbuds.teste
 import android.graphics.Point
 import android.graphics.Rect
 import android.media.AudioManager
+import android.os.Build
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.StaleObjectException
@@ -25,6 +26,7 @@ import br.meusbuds.servico.Mudo
 import br.meusbuds.servico.PausaDaMusica
 import br.meusbuds.telas.Aba
 import br.meusbuds.telas.Edicao
+import br.meusbuds.visual.APARELHO
 import java.util.regex.Pattern
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -68,9 +70,14 @@ class TelasTeste {
     private val modo get() = fone.estado.value.ajustes.modo
 
     private fun acha(texto: String): UiObject2 {
-        val o = celular.wait(Until.findObject(By.pkg(ctx.packageName).text(texto)), 12_000)
+        val procura = Until.findObject(By.pkg(ctx.packageName).text(texto))
+        val o = celular.wait(procura, 6000) ?: releATela().let { celular.wait(procura, 6000) }
         assertNotNull("não apareceu: $texto", o)
         return o
+    }
+
+    private fun releATela() {
+        if (Build.VERSION.SDK_INT >= 34) instrumentos.uiAutomation.clearCache()
     }
 
     private fun toca(texto: String) {
@@ -135,7 +142,7 @@ class TelasTeste {
             a.paginas.forEach { p ->
                 vai(a.nome, p.nome)
                 celular.pressBack()
-                assertTrue("não voltou de ${p.nome}", celular.wait(Until.gone(By.desc("Voltar")), 5000))
+                assertTrue("não voltou de ${p.nome}", celular.wait(Until.gone(By.pkg(ctx.packageName).desc("Voltar")), 5000))
             }
         }
     }
@@ -184,7 +191,7 @@ class TelasTeste {
 
     @Test fun cenasMudamOInicio() {
         toca("Um no estojo"); acha("Carregando")
-        desceAte("Este celular")
+        desceAte("Este $APARELHO")
     }
 
     @Test fun perfilDeReuniaoEntraNaChamadaEVolta() {
@@ -279,7 +286,7 @@ class TelasTeste {
 
     @Test fun lugaresSalvosTemANotaEOBotao() {
         vai("Som", "Perfis e lugares")
-        desceAte("Um perfil pode entrar sozinho em cada lugar. Tudo fica só neste celular")
+        desceAte("Um perfil pode entrar sozinho em cada lugar. Tudo fica só neste $APARELHO")
         desceAte("Salvar este lugar")
     }
 

@@ -58,7 +58,7 @@ Ao trocar, o modo novo se espalha a partir dos fones em 1,25 s. Atrás dos núme
 
 **No navegador.** Mesmas telas e componentes do Windows. Some o que o navegador não faz, em vez de aparecer desligado. Sem fone, o primeiro botão é sempre o próximo passo possível. A janela flutuante mostra só bateria e modos.
 
-**Idiomas.** Português, inglês e espanhol. O app segue o idioma do sistema até a pessoa escolher; depois vale a escolha. Sistema em outro idioma abre em inglês. Nos três, Idioma fica em Ajustes > Aplicativo, e o projeto e a versão ficam no fim de Ajustes > Sobre.
+**Idiomas.** Português, inglês e espanhol. O app segue o idioma do sistema até a pessoa escolher; depois vale a escolha. Sistema em outro idioma abre em inglês. Nos três, Idioma fica sozinho no fim da lista de Ajustes, fora dos grupos, para ser achado por quem abriu o app na língua errada; e o projeto e a versão ficam no fim de Ajustes > Sobre.
 
 Toda frase passa por `tr("…")`, com o português como origem. As traduções ficam só em `app/ui/idiomas/en.json` e `es.json`, usadas pelos três apps. Valores entram por `{0}`, `{1}`. **Frase nova, alterada ou apagada: revisar os dois dicionários na mesma mudança.** Nas telas estreitas, conferir se o texto cabe nos três idiomas.
 
@@ -165,7 +165,8 @@ Dentro de `.duas`, `b4-nivel` e `b4-ciclo` se arrumam em duas linhas quando a co
 | Som | Ouvir | Equalizador · Ruído e som ambiente · Chamadas e vídeos · Ouvir pelo microfone |
 | | Automação | Troca entre aparelhos (com ajustes deste celular) · Perfis e lugares (com onde os fones ficaram) · Pausar a música (por tempo e ao tirar os fones) |
 | Ajustes | Controles | Toques na haste (com a demonstração em 3D e apertar e segurar) · Cabeça e voz |
-| | Geral | Avisos e widgets · Aplicativo (aparência, idioma, permissões, exportar e importar) · Testes e restauração · Sobre |
+| | Geral | Avisos e widgets · Aplicativo (aparência, permissões, exportar e importar) · Testes e restauração · Sobre |
+| | *(sem grupo, no fim)* | Idioma, com a escolha na própria linha |
 
 - **Avisos e widgets reúne tudo o que o app mostra fora dele:** notificação fixa, cartão, fone por perto, avisos de modo, microfone, postura e bateria, e a linha que abre os widgets.
 - **Galeria dos widgets** (`telas/SecaoDosWidgets.kt`): um cartão por widget, com o desenho de verdade no tamanho e nas cores escolhidas, nome, o que faz, quantos já estão na tela inicial e o botão. A prévia não responde ao toque.

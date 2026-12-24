@@ -4,9 +4,9 @@ import { tr } from '../nucleo/idioma.js';
 
 export const junta = (...partes) => partes.filter(Boolean).join(' · ');
 
-export function abaDePaginas(titulo, grupos, paginas) {
+export function abaDePaginas(titulo, grupos, paginas, fim) {
   const entrada = k => `<button type="button" data-secao="${k}"><span>${paginas[k].titulo}<small></small></span></button>`;
-  const html = `<aside><h1 class="pagina">${titulo}</h1>${grupos.map(([nome, lista]) => `<section><h2>${nome}</h2>${lista.map(entrada).join('')}</section>`).join('')}</aside><div class="conteudo"></div>`;
+  const html = `<aside><h1 class="pagina">${titulo}</h1>${grupos.map(([nome, lista]) => `<section><h2>${nome}</h2>${lista.map(entrada).join('')}</section>`).join('')}${fim?.html ?? ''}</aside><div class="conteudo"></div>`;
   return {
     classe: 'paginas', html,
     liga(el, pedida) {
@@ -28,6 +28,7 @@ export function abaDePaginas(titulo, grupos, paginas) {
       const abre = k => { if (paginas[k]) { poe(k); el.classList.add('aberta'); } };
       const fecha = () => { if (el.classList.contains('aberta')) { el.classList.remove('aberta'); $(`[data-secao=${atual}]`, el).focus({ focusVisible: false }); } };
       botoes.forEach(b => { b.onclick = () => abre(b.dataset.secao); });
+      fim?.liga(el);
       poe(botoes[0].dataset.secao);
       if (pedida) abre(pedida);
       const resume = ouve(v => botoes.forEach(b => { $('small', b).textContent = paginas[b.dataset.secao].resumo(v); }));

@@ -107,7 +107,7 @@ Quer só conhecer? A página tem uma demonstração que funciona sem os fones.
 2. [Baixe o app](../../releases/latest/download/MeusBuds-android.apk) e abra.
 3. Permita a instalação quando o celular perguntar e aceite o acesso ao Bluetooth.
 
-O app segue o idioma do seu sistema. Para trocar, vá em **Ajustes**, abra **Aplicativo** e escolha em **Idioma**.
+O app segue o idioma do seu sistema. Para trocar, vá em **Ajustes** e escolha em **Idioma**, no fim da tela.
 
 Use um app por vez em cada aparelho: feche o Galaxy Wearable ou outro app dos fones antes de abrir o Meus Buds.
 

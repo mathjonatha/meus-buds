@@ -68,5 +68,5 @@ private fun resumoDosPerfis(config: Config): String {
 private fun resumoDoAplicativo(): String {
     val l = liberadoAgora()
     val faltam = ETAPAS_DO_COMECO.filter { l.falta(it) }
-    return if (faltam.isEmpty()) tr("Aparência, idioma, permissões e cópia") else tr("Falta permitir: {0}", faltam.joinToString { nomeDaEtapa(it) })
+    return if (faltam.isEmpty()) tr("Aparência, permissões e cópia") else tr("Falta permitir: {0}", faltam.joinToString { nomeDaEtapa(it) })
 }

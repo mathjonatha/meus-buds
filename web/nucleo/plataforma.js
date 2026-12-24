@@ -14,7 +14,7 @@ const DEMO = ['demonstracao', tr('Conhecer sem os fones')];
 export const AUSENTE_PROPRIO = {
   nao_pareado: [tr('Conecte seus fones'), tr('Pareie os Buds4 Pro no Bluetooth do computador, uma vez. Depois escolha os fones na lista do navegador.'), [['conectar', tr('Escolher os fones')], DEMO]],
   desconectado: [tr('Fones desconectados'), tr('Tire-os do estojo perto do computador. A conexão volta sozinha quando o sistema os reconhecer.'), [['conectar', tr('Conectar agora')], DEMO]],
-  ocupado: [tr('Outro programa está usando os fones'), tr('Feche o Meus Buds do Windows, o app da Samsung ou outro programa dos fones neste computador.'), [['tentar', tr('Tentar de novo')], DEMO]],
+  ocupado: [tr('Outro programa está usando os fones'), tr('Feche-o e tente novamente. Se o app Meus Buds para computador estiver instalado, pode ser ele.'), [['tentar', tr('Tentar de novo')], DEMO]],
   sem_suporte: [tr('Este navegador não conversa com os fones'), tr('Abra no Chrome ou no Edge em um computador. No celular e no Windows, os aplicativos têm tudo isso e mais.'), [DEMO, [`abrir:${BAIXAR}MeusBuds-instalador.exe`, tr('Baixar para Windows')], [`abrir:${BAIXAR}MeusBuds-android.apk`, tr('Baixar para Android')]]],
   outra_aba: [tr('O Meus Buds já está aberto'), tr('Só uma aba por vez conversa com os fones. Feche a outra e esta assume sozinha.'), []],
 };

@@ -33,7 +33,7 @@ const AUSENTE = {
   sem_bluetooth: [tr('O Bluetooth está desligado'), tr('Ligue para encontrar seus fones.'), [['ligar_bluetooth', tr('Ligar Bluetooth')]]],
   nao_pareado: [tr('Pareie os fones primeiro'), tr('Com os fones no estojo aberto, segure o botão de trás por 3 segundos e adicione nas configurações do Windows.'), [['abrir:ms-settings:bluetooth', tr('Abrir configurações')], ['tentar', tr('Procurar de novo')]]],
   desconectado: [tr('Fones desconectados'), tr('Tire-os do estojo perto do computador.'), [['conectar', tr('Conectar agora')]]],
-  ocupado: [tr('Outro programa está usando os fones'), tr('Feche o GalaxyBudsClient ou o app da Samsung. O app tenta de novo sozinho.'), [['tentar', tr('Tentar agora')]]],
+  ocupado: [tr('Outro programa está usando os fones'), tr('Feche-o e tente novamente. Pode ser a versão web do Meus Buds, aberta no navegador.'), [['tentar', tr('Tentar agora')]]],
   ...AUSENTE_PROPRIO,
 };
 
