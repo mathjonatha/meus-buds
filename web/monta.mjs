@@ -22,8 +22,12 @@ for (const a of ['motor/versao.js', 'nucleo/simulador.js']) writeFileSync(join(S
 
 const todos = p => readdirSync(p).flatMap(a => statSync(join(p, a)).isDirectory() ? todos(join(p, a)) : [join(p, a)]);
 const lista = todos(SAIDA).filter(a => !/trabalhador\.js$|\.md$|LICENSE$/.test(a)).sort(), soma = createHash('sha256');
-for (const a of lista) soma.update(nome(SAIDA, a)).update(readFileSync(a));
+const guardados = lista.map(a => {
+  const conteudo = readFileSync(a), n = nome(SAIDA, a), marca = createHash('sha256').update(conteudo).digest('hex').slice(0, 12);
+  soma.update(n).update(conteudo);
+  return `${n === 'index.html' ? './' : n}?v=${marca}`;
+});
 const t = join(SAIDA, 'trabalhador.js');
-writeFileSync(t, readFileSync(t, 'utf8').replace('__VERSAO__', 'meus-buds-' + soma.digest('hex').slice(0, 12)).replace('__ARQUIVOS__', JSON.stringify(['./', ...lista.map(a => nome(SAIDA, a)).filter(a => a !== 'index.html')])));
+writeFileSync(t, readFileSync(t, 'utf8').replace('__VERSAO__', 'meus-buds-pagina-' + soma.digest('hex').slice(0, 12)).replace('__ARQUIVOS__', JSON.stringify(guardados)));
 writeFileSync(join(SAIDA, '.nojekyll'), '');
 console.log(lista.length, 'arquivos,', Math.round(lista.reduce((n, a) => n + statSync(a).size, 0) / 1024), 'KB em', SAIDA);

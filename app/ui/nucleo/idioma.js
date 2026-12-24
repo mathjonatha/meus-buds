@@ -5,7 +5,8 @@ const pedida = await lingua().catch(() => null);
 const existe = id => IDIOMAS.some(([x]) => x === id);
 export const IDIOMA = [pedida, ...navigator.languages.map(l => l.split('-')[0])].find(existe) ?? 'en';
 export const REGIAO = IDIOMAS.find(([id]) => id === IDIOMA)[2];
-const frases = IDIOMA === 'pt' ? {} : await fetch(new URL(`../idiomas/${IDIOMA}.json`, import.meta.url)).then(r => r.json()).catch(() => ({}));
+const traz = () => fetch(new URL(`../idiomas/${IDIOMA}.json`, import.meta.url)).then(r => r.json());
+const frases = IDIOMA === 'pt' ? {} : await traz().catch(traz).catch(() => ({}));
 
 export const tr = (frase, ...partes) => partes.reduce((s, p, i) => s.replaceAll(`{${i}}`, p), frases[frase] ?? frase);
 export async function trocaIdioma(id) {

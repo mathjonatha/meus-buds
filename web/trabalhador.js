@@ -1,18 +1,30 @@
 const VERSAO = '__VERSAO__', ARQUIVOS = __ARQUIVOS__;
+const INICIO = new URL('./', location.href).pathname, ANTIGA = /^meus-buds-[0-9a-f]{12}$/;
+const nossas = async () => (await caches.keys()).filter(k => k.startsWith('meus-buds-') && k !== VERSAO);
+
+async function guarda() {
+  const nova = await caches.open(VERSAO), velhas = await Promise.all((await nossas()).map(k => caches.open(k)));
+  await Promise.all(ARQUIVOS.map(async a => {
+    for (const v of velhas) { const r = await v.match(a); if (r) return nova.put(a, r); }
+    return nova.add(new Request(a, { cache: 'reload' }));
+  }));
+}
 
 addEventListener('install', e => {
   skipWaiting();
-  e.waitUntil(caches.open(VERSAO).then(c => c.addAll(ARQUIVOS.map(a => new Request(a, { cache: 'reload' })))));
+  e.waitUntil(guarda());
 });
 addEventListener('activate', e => e.waitUntil((async () => {
-  for (const k of await caches.keys()) if (k.startsWith('meus-buds-') && k !== VERSAO) await caches.delete(k);
+  const velhas = await nossas();
+  for (const k of velhas) await caches.delete(k);
   await clients.claim();
+  if (velhas.some(k => ANTIGA.test(k))) for (const c of await clients.matchAll({ type: 'window' })) c.navigate(c.url).catch(() => {});
 })()));
 addEventListener('fetch', e => {
-  const { request: p } = e;
-  if (p.method !== 'GET' || new URL(p.url).origin !== location.origin) return;
-  if (p.mode === 'navigate') { e.respondWith(fetch(p).catch(() => caches.match('./', { ignoreSearch: true }))); return; }
-  e.respondWith(caches.open(VERSAO).then(c => c.match(p, { ignoreSearch: true })).then(r => r ?? fetch(p)));
+  const { request: p } = e, { origin, pathname } = new URL(p.url);
+  if (p.method !== 'GET' || origin !== location.origin) return;
+  const alvo = p.mode === 'navigate' && [INICIO, INICIO + 'index.html'].includes(pathname) ? INICIO : p;
+  e.respondWith(caches.open(VERSAO).then(c => c.match(alvo, { ignoreSearch: true })).then(r => r ?? fetch(p)));
 });
 addEventListener('notificationclick', e => {
   e.notification.close();
