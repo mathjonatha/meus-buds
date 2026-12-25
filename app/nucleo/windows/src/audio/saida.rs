@@ -5,6 +5,8 @@ use windows::Win32::System::Com::CLSCTX_ALL;
 
 pub struct SaidaDoFone(IAudioMeterInformation);
 
+unsafe impl Send for SaidaDoFone {}
+
 pub(super) fn endpoint(endereco: u64) -> Option<IMMDevice> {
     unsafe {
         let l = aparelhos().ok()?.EnumAudioEndpoints(eRender, DEVICE_STATE_ACTIVE).ok()?;

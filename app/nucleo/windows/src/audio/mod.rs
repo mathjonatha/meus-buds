@@ -2,6 +2,7 @@ mod ambiente;
 mod capturas;
 mod conexao;
 mod escuta;
+mod fonte;
 mod microfone;
 mod saida;
 mod volume;

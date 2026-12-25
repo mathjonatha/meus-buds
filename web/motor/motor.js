@@ -165,9 +165,9 @@ function aplicaDaqui() {
     if (v !== null && !perfis.segura(chave, v) && cabe && valor(chave) !== v) ajusta(chave, v);
   }
 }
-export function configura(partes, importada) {
+export function configura(partes, importada, passando) {
   const mic = config.escuta_microfone;
-  try { junta(partes); } catch (e) { return erro('config', e.message); }
+  try { junta(partes, passando); } catch (e) { return erro('config', e.message); }
   if (!importada && config.daqui_ligado && fone.sincronizado && fone.multiponto?.aqui !== false && Object.keys(partes).some(k => k.startsWith('daqui_'))) aplicaDaqui();
   ambiente.configurou(partes);
   if ('escuta_volume' in partes) ouvir.volume();

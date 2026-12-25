@@ -49,6 +49,11 @@ impl Midia {
         f().ok().filter(|t| !t.titulo.is_empty())
     }
 
+    pub fn toca(&self) -> bool {
+        let f = || self.0.GetCurrentSession()?.GetPlaybackInfo()?.PlaybackStatus();
+        f().is_ok_and(|s| s == Situacao::Playing)
+    }
+
     pub fn tecla(&self, t: Tecla) -> bool {
         let f = || -> Result<bool> {
             let s = self.0.GetCurrentSession()?;

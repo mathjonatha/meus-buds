@@ -1,6 +1,9 @@
 import { Vinculado } from '../vinculado.js';
+import { configura } from '../../../nucleo/loja.js';
 import { novoId, seguro } from '../../../nucleo/dom.js';
 import { tr } from '../../../nucleo/idioma.js';
+
+const RITMO = 60;
 
 class Nivel extends Vinculado {
   monta() {
@@ -10,7 +13,17 @@ class Nivel extends Vinculado {
     this.entrada = this.querySelector('input');
     this.saida = this.querySelector('output');
     if (this.formato === 'de') { this.entrada.classList.add('contado'); this.entrada.style.setProperty('--vaos', this.max - this.min); }
-    this.entrada.oninput = () => { this.pinta(); this.define(+this.entrada.value); };
+    this.entrada.oninput = () => { this.pinta(); if (this.campo) this.define(+this.entrada.value); else this.passa(); };
+    this.entrada.onchange = () => { if (!this.campo) this.para(); };
+  }
+  passa() {
+    if (this.vez) { this.falta = true; return; }
+    configura({ [this.getAttribute('config')]: +this.entrada.value }, true);
+    this.vez = setTimeout(() => { this.vez = null; if (this.falta) { this.falta = false; this.passa(); } }, RITMO);
+  }
+  para() {
+    clearTimeout(this.vez); this.vez = null; this.falta = false;
+    this.define(+this.entrada.value);
   }
   mostra(v) {
     if (!this.entrada.matches(':active')) this.entrada.value = v ?? this.min;

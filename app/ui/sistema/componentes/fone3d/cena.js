@@ -8,20 +8,25 @@ const g = Math.PI / 180;
 const LENTE = 9, LONGE = Math.tan(13 * g) / Math.tan(LENTE / 2 * g);
 const curva = k => 1 - (1 - k) ** 3;
 const mistura = (a, b, k) => a + (b - a) * k;
+const p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3(), alvo = new THREE.Quaternion(), eu = new THREE.Euler();
 
 export class Cena {
   constructor(tela) {
+    this.tela = tela;
     this.r = new THREE.WebGLRenderer({ canvas: tela, alpha: true, antialias: true, powerPreference: 'low-power' });
     this.r.toneMapping = THREE.ACESFilmicToneMapping;
     this.cena = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(LENTE, 1, .1, 100);
-    const pm = new THREE.PMREMGenerator(this.r);
-    this.cena.environment = pm.fromScene(new RoomEnvironment(), .04).texture;
-    pm.dispose();
+    this.ilumina();
     this.cena.environmentIntensity = .62;
     const luz = new THREE.DirectionalLight(0xffffff, 1.6); luz.position.set(-3, 6, 8);
     this.cena.add(luz, new THREE.HemisphereLight(0xffffff, 0x3c4043, 1.0));
-    this.giro = 0; this.olhar = { x: 0, y: 0 };
+    this.giro = 0; this.olhar = { x: 0, y: 0 }; this.olho = { x: 0, y: 0 }; this.unico = null; this.lateral = 0;
+  }
+  ilumina() {
+    const pm = new THREE.PMREMGenerator(this.r), sala = new RoomEnvironment();
+    this.cena.environment = pm.fromScene(sala, .04).texture;
+    sala.dispose(); pm.dispose();
   }
   async abre() {
     const m = await carrega();
@@ -47,13 +52,29 @@ export class Cena {
     this.veEstojo = this.veEstojoAlvo; this.abertura = this.aberturaAlvo; this.recuo = this.recuoAlvo;
   }
   deLado(lado) {
-    this.unico = lado; this.lateral = 0;
-    this.arruma({ e: true, d: true, estojo: false, aberto: false }); this.instala();
-    const f = this.fones.find(f => f.lado === lado);
-    this.gesto = new Gesto(f.no, lado);
+    this.unico = lado; this.lateral = 0; this.giro = 0;
+    if (lado) { this.montaLado(lado); this.arruma({ e: true, d: true, estojo: false, aberto: false }); this.instala(); }
+    this.mostraLado(Boolean(lado));
+  }
+  montaLado(lado) {
+    if (this.gesto) return;
+    this.gesto = new Gesto(this.fones.find(f => f.lado === lado).no, lado);
     this.gesto.fundo(this.escuro ?? true);
     const contorno = new THREE.DirectionalLight(0xffffff, 3.2), frente = new THREE.DirectionalLight(0xffffff, 1.8);
-    contorno.position.set(-6, 5, -3); frente.position.set(4, 2, 7); this.cena.add(contorno, frente);
+    contorno.position.set(-6, 5, -3); frente.position.set(4, 2, 7);
+    this.luzes = [contorno, frente]; this.cena.add(...this.luzes);
+  }
+  mostraLado(sim) {
+    this.luzes?.forEach(l => { l.visible = sim; });
+    this.gesto?.mostra(sim);
+  }
+  async aquece() {
+    if (this.unico) return;
+    this.montaLado('e');
+    this.mostraLado(true);
+    const pronto = this.r.compileAsync(this.cena, this.camera);
+    this.mostraLado(false);
+    await pronto;
   }
   gira(voltas = 1) { this.giro += voltas * 360; }
 
@@ -66,7 +87,9 @@ export class Cena {
 
   passo(dt, t) {
     const v = Math.min(1, dt * 4.2), perto = (a, b) => Math.abs(a - b) < .002 ? b : mistura(a, b, v);
-    const antes = [this.lateral, this.abertura, this.veEstojo, this.recuo, this.giro, ...this.fones.map(f => f.fora)].join();
+    const o = this.olho, w = Math.min(1, dt * 11), segue = (a, b) => Math.abs(a - b) < .002 ? b : mistura(a, b, w);
+    const antes = [o.x, o.y, this.lateral, this.abertura, this.veEstojo, this.recuo, this.giro, ...this.fones.map(f => f.fora)].join();
+    o.x = segue(o.x, this.olhar.x); o.y = segue(o.y, this.olhar.y);
     this.abertura = perto(this.abertura, this.aberturaAlvo);
     this.veEstojo = perto(this.veEstojo, this.veEstojoAlvo);
     this.recuo = perto(this.recuo, this.recuoAlvo);
@@ -80,17 +103,16 @@ export class Cena {
     e.scale.setScalar(Math.max(.001, k * mistura(.49, .41, this.recuo)));
     e.position.set(0, mistura(-.75, -1.55, this.recuo), mistura(0, -1.6, this.recuo));
     const semFones = this.fones.every(f => f.fora < .5);
-    e.rotation.set((38 + this.olhar.y * 6) * g, (semFones ? this.giro : 0) * g + this.olhar.x * .25 + Math.sin(t * .5) * .12, 0);
+    e.rotation.set((38 + o.y * 6) * g, (semFones ? this.giro : 0) * g + o.x * .25 + Math.sin(t * .5) * .12, 0);
     this.tampa.rotation.x = this.tampaFechada - this.abertura * 97 * g;
     e.updateMatrixWorld(true);
 
-    const p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3(), alvo = new THREE.Quaternion(), eu = new THREE.Euler();
     for (const f of this.fones) {
       if (f.foraAlvo ? this.abertura > .6 || this.veEstojoAlvo === 0 : true) f.fora = perto(f.fora, f.foraAlvo);
       f.casa.matrixWorld.decompose(p, q, s);
       const m = curva(f.fora), sobe = Math.sin(m * Math.PI) * .5, bal = Math.sin(t * 1.1 + f.s) * .05 * m;
       f.eixo.position.set(mistura(p.x, f.s * 1.18 * (1 - this.lateral), m), mistura(p.y, this.recuo * .5 + .02, m) + sobe + bal, mistura(p.z, 0, m));
-      eu.set((90 + this.olhar.y * 9) * g, 0, (this.giro + f.s * 4 + this.olhar.x * 16 - f.s * 82 * this.lateral) * -g, 'XZY');
+      eu.set((90 + o.y * 9) * g, 0, (this.giro + f.s * 4 + o.x * 16 - f.s * 82 * this.lateral) * -g, 'XZY');
       alvo.setFromEuler(eu);
       f.eixo.quaternion.slerpQuaternions(q, alvo, m);
       f.eixo.scale.setScalar(mistura(s.x, 1, m));
@@ -98,7 +120,6 @@ export class Cena {
     }
     this.camera.position.z = this.longe * (1 + .16 * k);
     this.r.render(this.cena, this.camera);
-    return gesticula || antes !== [this.lateral, this.abertura, this.veEstojo, this.recuo, this.giro, ...this.fones.map(f => f.fora)].join();
+    return gesticula || antes !== [o.x, o.y, this.lateral, this.abertura, this.veEstojo, this.recuo, this.giro, ...this.fones.map(f => f.fora)].join();
   }
-  fecha() { this.r.dispose(); this.r.forceContextLoss(); }
 }

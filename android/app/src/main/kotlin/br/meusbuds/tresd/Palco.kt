@@ -20,11 +20,12 @@ import com.google.android.filament.gltfio.AssetLoader
 import com.google.android.filament.gltfio.Gltfio
 import com.google.android.filament.gltfio.ResourceLoader
 import com.google.android.filament.gltfio.UbershaderProvider
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
 import kotlin.math.max
 
-class Palco(ctx: Context, tela: TextureView, private val arranjo: Arranjo, private val afasta: Double) {
+class Palco(ctx: Context) {
+    private var arranjo = Arranjo()
+    private var afasta = 1.0
+    private var tela: TextureView? = null
     private val engine = Engine.create()
     private val renderer = engine.createRenderer()
     private val cena = engine.createScene()
@@ -36,10 +37,11 @@ class Palco(ctx: Context, tela: TextureView, private val arranjo: Arranjo, priva
     private val cores = ColorGrading.Builder().toneMapper(ToneMapper.ACESLegacy()).build(engine)
 
     private val estudio = Estudio.monta(engine, .62f)
-    private val luzes = mutableListOf<Int>()
+    private val deFrente = listOf(luz(1.6f, 3f, -6f, -8f))
+    private val deLado = listOf(luz(3.2f, 6f, -5f, 3f), luz(1.8f, -4f, -2f, -7f))
     private val fabrica = UbershaderProvider(engine)
     private val carregador = AssetLoader(engine, fabrica, EntityManager.get())
-    private val modelo = carregador.createAsset(leModelo(ctx))!!
+    private val modelo = carregador.createAsset(Modelo.pega(ctx))!!
     private val esquerdo = modelo.getFirstEntityByName("BudL")
     private val direito = modelo.getFirstEntityByName("BudR")
     private val estojo = modelo.getFirstEntityByName("CaseRoot")
@@ -74,11 +76,7 @@ class Palco(ctx: Context, tela: TextureView, private val arranjo: Arranjo, priva
         modelo.releaseSourceData()
         cena.addEntities(modelo.entities)
         cena.indirectLight = estudio.first
-        luz(1.6f, 3f, -6f, -8f)
-        if (arranjo.deLado) {
-            luz(3.2f, 6f, -5f, 3f)
-            luz(1.8f, -4f, -2f, -7f)
-        }
+        deFrente.forEach(cena::addEntity)
         camera.setExposure(1f)
         vista.scene = cena
         vista.camera = camera
@@ -86,19 +84,26 @@ class Palco(ctx: Context, tela: TextureView, private val arranjo: Arranjo, priva
         vista.blendMode = View.BlendMode.TRANSLUCENT
         vista.multiSampleAntiAliasingOptions = vista.multiSampleAntiAliasingOptions.apply { enabled = true }
         renderer.clearOptions = Renderer.ClearOptions().apply { clear = true }
+    }
+
+    fun mostra(tela: TextureView, arranjo: Arranjo, afasta: Double) {
+        this.arranjo = arranjo
+        this.afasta = afasta
+        this.tela = tela
+        deLado.forEach { if (arranjo.deLado) cena.addEntity(it) else cena.remove(it) }
         superficie.attachTo(tela)
     }
 
-    private fun leModelo(ctx: Context): ByteBuffer = ctx.assets.open("buds4pro.glb").use {
-        val b = it.readBytes()
-        ByteBuffer.allocateDirect(b.size).order(ByteOrder.nativeOrder()).put(b).also { d -> d.rewind() }
+    fun guarda() {
+        superficie.detach()
+        tela?.surfaceTextureListener = null
+        tela = null
     }
 
-    private fun luz(forca: Float, x: Float, y: Float, z: Float) {
+    private fun luz(forca: Float, x: Float, y: Float, z: Float): Int {
         val e = EntityManager.get().create()
         LightManager.Builder(LightManager.Type.DIRECTIONAL).color(1f, 1f, 1f).intensity(forca).direction(x, y, z).build(engine, e)
-        cena.addEntity(e)
-        luzes += e
+        return e
     }
 
     fun pinta(cor: CorDoFone) {
@@ -146,12 +151,11 @@ class Palco(ctx: Context, tela: TextureView, private val arranjo: Arranjo, priva
     }
 
     fun fecha() {
-        superficie.detach()
         carregador.destroyAsset(modelo)
         carregador.destroy()
         fabrica.destroyMaterials()
         fabrica.destroy()
-        luzes.forEach(engine::destroyEntity)
+        (deFrente + deLado).forEach(engine::destroyEntity)
         engine.destroyIndirectLight(estudio.first)
         engine.destroyTexture(estudio.second)
         engine.destroyColorGrading(cores)

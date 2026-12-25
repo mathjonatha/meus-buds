@@ -17,12 +17,12 @@ function curva() {
 }
 addEventListener('hashchange', () => { if (location.hash.startsWith('#curva=')) emite('curva'); });
 
-async function configura({ partes }) {
+async function configura({ partes, passando }) {
   if (partes.avisos_do_navegador && situacaoDosAvisos() !== 'granted' && !await permite()) {
     motor.configura({});
     return erro('avisos_do_navegador', tr('Permita as notificações deste site no navegador para receber os avisos.'));
   }
-  motor.configura(partes);
+  motor.configura(partes, false, passando);
 }
 const FUNCOES = {
   visao: motor.visao,

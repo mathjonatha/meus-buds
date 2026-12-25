@@ -19,6 +19,7 @@ export function abaDePaginas(titulo, grupos, paginas, fim) {
         el.classList.remove('assentada');
         clearTimeout(calma);
         calma = setTimeout(() => el.classList.add('assentada'), 500);
+        area.replaceChildren();
         area.innerHTML = `<header><button type="button" class="icone volta" aria-label="${tr('Voltar')}"><svg viewBox="0 0 24 24"><path d="m14.500 6-6 6 6 6"/></svg></button><h1 class="pagina">${paginas[k].titulo}</h1></header><div class="miolo">${paginas[k].html}</div>`;
         area.scrollTop = 0;
         solta = paginas[k].liga?.(area) ?? null;
@@ -29,8 +30,7 @@ export function abaDePaginas(titulo, grupos, paginas, fim) {
       const fecha = () => { if (el.classList.contains('aberta')) { el.classList.remove('aberta'); $(`[data-secao=${atual}]`, el).focus({ focusVisible: false }); } };
       botoes.forEach(b => { b.onclick = () => abre(b.dataset.secao); });
       fim?.liga(el);
-      poe(botoes[0].dataset.secao);
-      if (pedida) abre(pedida);
+      if (paginas[pedida]) abre(pedida); else poe(botoes[0].dataset.secao);
       const resume = ouve(v => botoes.forEach(b => { $('small', b).textContent = paginas[b.dataset.secao].resumo(v); }));
       return { abre, fecha, solta() { clearTimeout(calma); resume(); solta?.(); } };
     },

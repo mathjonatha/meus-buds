@@ -26,8 +26,10 @@ class Atalho extends Vinculado {
     [this.tecla, this.tira, this.aviso] = ['.tecla', '.tira', 'small'].map(s => this.querySelector(s));
     this.tecla.onclick = () => grava(this.tecla, c => this.guarda(c));
     this.tira.onclick = () => this.guarda(null);
-    escuta('atalhos', d => { const r = d.recusados.includes(this.acao); this.classList.toggle('recusado', r); this.aviso.textContent = r ? tr('Outro programa já usa esta combinação') : ''; });
+    this.avisa = d => { const r = d.recusados.includes(this.acao); this.classList.toggle('recusado', r); this.aviso.textContent = r ? tr('Outro programa já usa esta combinação') : ''; };
   }
+  connectedCallback() { super.connectedCallback(); this.ouvindo = escuta('atalhos', this.avisa); }
+  disconnectedCallback() { super.disconnectedCallback(); this.ouvindo.then(f => f()); }
   guarda(c) {
     const a = { ...this.visao.config.atalhos };
     for (const k in a) if (a[k] === c) delete a[k];

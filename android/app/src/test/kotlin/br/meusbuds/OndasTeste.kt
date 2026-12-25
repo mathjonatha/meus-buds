@@ -29,4 +29,11 @@ class OndasTeste {
         assertEquals(0f, Ondas.cor(0, .5f, 0f, 1f), 0f)
         assertEquals(1f, Ondas.cor(2, .5f, 0f, 1f), 0f)
     }
+
+    @Test fun `uma linha usada de novo nao guarda nada do modo anterior`() {
+        val l = Ondas.Linha()
+        for (modo in listOf(1, 3, 2, 0, 3, 1)) for (d in listOf(.05f, .4f, .9f)) {
+            assertEquals(Ondas.forca(modo, d, .3f, 7.5f, .6f), l.prepara(modo, .3f, 7.5f, .6f).forca(d), 0f)
+        }
+    }
 }

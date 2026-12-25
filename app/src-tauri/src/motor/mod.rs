@@ -16,6 +16,7 @@ mod historico;
 mod ia;
 mod letreiro;
 mod memoria;
+mod olhar;
 mod original;
 mod pausa;
 mod perfis;
@@ -52,12 +53,14 @@ use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender};
 use std::time::{Duration, Instant};
 
 const LENTO: Duration = Duration::from_millis(700);
+const GRAVA_DEPOIS: Duration = Duration::from_secs(2);
 
 #[derive(Debug)]
 pub enum Pedido {
     Ajustar(String, Value),
     Agir(String),
     Configurar(Value),
+    Passando(Value),
     Importar(Lido),
     DesfazerTudo,
     RestaurarFabrica(String),
@@ -75,6 +78,7 @@ pub enum Evento {
     Atualizacao(Achado),
     Conteudo(String, Reconhecido),
     Ambiente(ambiente::Aviso),
+    Viu(Box<olhar::Visto>),
 }
 
 pub trait Saida: Send {
@@ -97,6 +101,8 @@ pub struct Motor {
     estado: Estado,
     original: Option<Ajustes>,
     midia: Option<Midia>,
+    olhar: olhar::Olhar,
+    por_gravar: Option<Instant>,
     conexao: conexao::Conexao,
     envio: envio::Envio,
     proximidade: proximidade::Proximidade,
@@ -137,6 +143,8 @@ impl Motor {
             estado: Estado::default(),
             original: original::carrega(),
             midia: None,
+            olhar: Default::default(),
+            por_gravar: None,
             conexao: Default::default(),
             envio: Default::default(),
             proximidade: Default::default(),
@@ -171,14 +179,18 @@ impl Motor {
     pub fn roda(mut self, rx: Receiver<Evento>) {
         b4_windows::inicia_com();
         self.midia = Midia::abre();
+        self.olhar.comeca(self.tx.clone());
         let mut segundo = Instant::now() - Duration::from_secs(1);
         loop {
             let espera = if self.envio.tem_fila() { 40 } else { 200 };
-            match rx.recv_timeout(Duration::from_millis(espera)) {
+            let chegou = rx.recv_timeout(Duration::from_millis(espera));
+            let agora = Instant::now();
+            match chegou {
                 Ok(e) => self.trata(e),
                 Err(RecvTimeoutError::Timeout) => {}
                 Err(RecvTimeoutError::Disconnected) => return,
             }
+            let pedido = agora.elapsed();
             let agora = Instant::now();
             self.tique_envio(agora);
             self.responde_esperas(agora);
@@ -186,11 +198,11 @@ impl Motor {
             self.tique_som_do_fone(agora);
             if agora - segundo >= Duration::from_secs(1) {
                 segundo = agora;
+                self.pede_olhar(agora);
                 self.tique_conexao(agora);
+                self.tique_gravar(agora);
                 self.tique_proximidade(agora);
-                self.tique_perfis(agora);
                 self.tique_cabeca(agora);
-                self.tique_som();
                 self.tique_chamado(agora);
                 self.tique_saude();
                 self.tique_historico();
@@ -207,14 +219,16 @@ impl Motor {
                 self.tique_pilha();
                 self.tique_memoria();
             }
-            let demora = agora.elapsed();
-            if demora >= LENTO {
-                crate::diario::escreve(&format!("motor lento: {} ms", demora.as_millis()));
-            }
+            let tiques = agora.elapsed();
             if std::mem::take(&mut self.mudou) {
                 self.confere_modo(agora);
                 let v = self.visao();
                 self.saida.visao(&v);
+            }
+            let tudo = pedido + agora.elapsed();
+            if tudo >= LENTO {
+                let ms = |d: Duration| d.as_millis();
+                crate::diario::escreve(&format!("motor lento: {} ms (pedido {}, tiques {}, tela {})", ms(tudo), ms(pedido), ms(tiques), ms(tudo - pedido - tiques)));
             }
         }
     }
@@ -231,6 +245,7 @@ impl Motor {
             Evento::Atualizacao(a) => self.achou_atualizacao(a),
             Evento::Conteudo(k, a) => self.reconheceu(k, a),
             Evento::Ambiente(a) => self.do_ambiente(a),
+            Evento::Viu(v) => self.viu(*v),
         }
     }
 
@@ -241,7 +256,17 @@ impl Motor {
                 self.ajusta(&k, &v);
             }
             Pedido::Agir(a) => self.age(&a),
-            Pedido::Configurar(v) => self.configura(v),
+            Pedido::Configurar(v) => {
+                let falta = self.por_gravar.take().map(|_| self.config.clone());
+                self.configura(v);
+                if falta.as_ref() == Some(&self.config) {
+                    self.config.salva();
+                }
+            }
+            Pedido::Passando(v) => {
+                self.por_gravar.get_or_insert_with(Instant::now);
+                self.configura(v);
+            }
             Pedido::Importar(l) => drop(self.adota(l.aplica(&self.config))),
             Pedido::DesfazerTudo => self.desfaz_tudo(),
             Pedido::RestaurarFabrica(t) => self.restaura_fabrica(&t),
@@ -260,13 +285,27 @@ impl Motor {
         }
     }
 
+    fn grava_agora(&mut self) {
+        if self.por_gravar.take().is_some() {
+            self.config.salva();
+        }
+    }
+
+    fn tique_gravar(&mut self, agora: Instant) {
+        if self.por_gravar.is_some_and(|t| agora - t >= GRAVA_DEPOIS) {
+            self.grava_agora();
+        }
+    }
+
     fn adota(&mut self, nova: Config) -> Config {
         let antes = std::mem::replace(&mut self.config, nova);
         if antes.proximidade && !self.config.proximidade {
             self.config.dono = None;
         }
         if antes != self.config {
-            self.config.salva();
+            if self.por_gravar.is_none() {
+                self.config.salva();
+            }
             self.saida.configurou(&antes, &self.config);
             self.ambiente_configurou(&antes);
             self.sintonia_configurou(&antes);

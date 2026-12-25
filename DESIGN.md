@@ -110,7 +110,7 @@ Todos são elementos HTML próprios com prefixo `b4-`. **A tela só declara; o c
 | `b4-perfis` | Lista e edição de perfis | – |
 | `b4-escuta` | Ouvir no fone o que um microfone do computador capta | – |
 | `b4-campo` | Linhas do fundo | – |
-| `b4-fone3d` | Fones e estojo em 3D | `cena` (`livre`, `gesto`). `gesto(n)` mostra um toque |
+| `b4-fone3d` | Fones e estojo em 3D | `cena` (`livre`, `gesto`). `gesto(n)` mostra um toque. A cena vem de `palco.js` e volta para lá: não criar `Cena` direto |
 | `b4-pausa` | Pausar a música depois de um tempo. Estende o `b4-menu`; não existe na web | `opcoes` |
 | `b4-versao` | Número da versão e atualização, no fim de Sobre, logo abaixo do GitHub. Na web, "Ver novidades" ou "Recarregar" | – |
 

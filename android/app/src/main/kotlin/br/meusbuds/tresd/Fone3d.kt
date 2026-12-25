@@ -26,6 +26,8 @@ class Controle3d(deLado: Boolean = false, internal val afasta: Double = 1.0) {
     internal var pedidos by mutableLongStateOf(0L)
     internal val dedo = MarcaDoDedo()
 
+    internal var tempo = 0f
+
     internal var quadro by mutableLongStateOf(0L)
 
     fun demonstra(m: Movimento) = acorda { dedo.faz(m) }
@@ -41,12 +43,13 @@ class Controle3d(deLado: Boolean = false, internal val afasta: Double = 1.0) {
 }
 
 private const val DESCANSO = 12_000L
+private const val EMBALO = 29_000_000L
 
 @Composable
 fun Fone3d(controle: Controle3d, cor: CorDoFone, modifier: Modifier = Modifier) {
     var palco by remember { mutableStateOf<Palco?>(null) }
     AndroidView(
-        factory = { ctx -> TextureView(ctx).also { palco = Palco(ctx, it, controle.arranjo, controle.afasta) } },
+        factory = { ctx -> TextureView(ctx).also { palco = Palcos.pega(ctx, it, controle.arranjo, controle.afasta) } },
         modifier = modifier
             .semantics { contentDescription = tr("Seus fones em 3D") }
             .pointerInput(controle) {
@@ -55,17 +58,20 @@ fun Fone3d(controle: Controle3d, cor: CorDoFone, modifier: Modifier = Modifier) 
                 }
             },
     )
-    DisposableEffect(Unit) { onDispose { palco?.fecha(); palco = null } }
+    DisposableEffect(Unit) { onDispose { palco?.let(Palcos::devolve); palco = null } }
     LaunchedEffect(palco, cor) { palco?.pinta(cor) }
     LaunchedEffect(palco, controle.pedidos, cor) {
         val p = palco ?: return@LaunchedEffect
         while (!p.pronto) delay(16)
         var antes = withFrameNanos { it }
         var parado = 0L
+        var mexe = true
         while (parado < DESCANSO) withFrameNanos { agora ->
+            if (!mexe && agora - antes < EMBALO) return@withFrameNanos
             val dt = min(.05f, (agora - antes) / 1e9f)
-            val girou = controle.arranjo.passo(dt, agora / 1_000_000 % 1_000_000 / 1000f)
-            val mexe = controle.dedo.passo(dt) || girou
+            controle.tempo += dt
+            val girou = controle.arranjo.passo(dt, controle.tempo)
+            mexe = controle.dedo.passo(dt) || girou
             parado = if (mexe) 0 else parado + (agora - antes) / 1_000_000
             antes = agora
             p.desenha(agora)

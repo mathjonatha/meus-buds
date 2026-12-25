@@ -24,14 +24,13 @@ function gera(c, id) {
   b.copyToChannel(e, 0); b.copyToChannel(d.map((x, i) => x * .94 + e[i] * .35), 1);
   return b;
 }
-export function emenda(c, b) {
-  const n = Math.min(Math.floor(EMENDA * b.sampleRate), Math.floor(b.length / 3)), fim = b.length - n, r = c.createBuffer(b.numberOfChannels, fim, b.sampleRate);
+export function emenda(b) {
+  const n = Math.min(Math.floor(EMENDA * b.sampleRate), Math.floor(b.length / 3)), fim = b.length - n;
   for (let k = 0; k < b.numberOfChannels; k++) {
-    const v = b.getChannelData(k), s = v.slice(0, fim);
-    for (let i = 0; i < n; i++) { const a = (i + .5) / n * Math.PI / 2; s[i] = v[i] * Math.sin(a) + v[fim + i] * Math.cos(a); }
-    r.copyToChannel(s, k);
+    const v = b.getChannelData(k);
+    for (let i = 0; i < n; i++) { const a = (i + .5) / n * Math.PI / 2; v[fim + i] = v[i] * Math.sin(a) + v[fim + i] * Math.cos(a); }
   }
-  return r;
+  return { som: b, volta: n / b.sampleRate };
 }
 async function arquivo(id) {
   const url = new URL(`../sons/${id}.m4a`, import.meta.url), caixa = await globalThis.caches?.open(CAIXA).catch(() => null);
@@ -72,7 +71,7 @@ export class Ambiente {
     this.poe({ carregando: quer.some(id => !this.prontos.has(id)) });
     await Promise.all(quer.map(async id => {
       if (this.prontos.has(id)) return;
-      try { this.prontos.set(id, emenda(this.c, this.gerados.has(id) ? gera(this.c, id) : await this.c.decodeAudioData(await arquivo(id)))); } catch { if (vez === this.vez) this.falhou(); }
+      try { this.prontos.set(id, emenda(this.gerados.has(id) ? gera(this.c, id) : await this.c.decodeAudioData(await arquivo(id)))); } catch { if (vez === this.vez) this.falhou(); }
     }));
     if (vez !== this.vez || !this.situacao.ligado) return;
     const tem = quer.filter(id => this.prontos.has(id));
@@ -87,7 +86,8 @@ export class Ambiente {
     let x = this.tocando.get(id);
     if (!x) {
       x = { fonte: this.c.createBufferSource(), ganho: this.c.createGain() };
-      x.fonte.buffer = this.prontos.get(id); x.fonte.loop = true; x.ganho.gain.value = 0;
+      const { som, volta } = this.prontos.get(id);
+      x.fonte.buffer = som; x.fonte.loop = true; x.fonte.loopStart = volta; x.fonte.loopEnd = som.duration; x.ganho.gain.value = 0;
       x.fonte.connect(x.ganho).connect(this.volume); x.fonte.start();
       this.tocando.set(id, x);
     }

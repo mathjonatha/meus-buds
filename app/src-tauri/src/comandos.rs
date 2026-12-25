@@ -40,8 +40,8 @@ pub fn agir(c: C, acao: String) {
 }
 
 #[tauri::command]
-pub fn configurar(c: C, partes: Value) {
-    c.pede(Pedido::Configurar(partes));
+pub fn configurar(c: C, partes: Value, passando: Option<bool>) {
+    c.pede(if passando == Some(true) { Pedido::Passando(partes) } else { Pedido::Configurar(partes) });
 }
 
 #[tauri::command]

@@ -1,7 +1,8 @@
 use super::Motor;
 use crate::diario;
 use b4_protocolo::{Canal, Comando, Multiponto};
-use b4_windows::{audio::SaidaDoFone, midia::Tecla};
+use b4_windows::audio::SaidaDoFone;
+use b4_windows::midia::{Midia, Tecla};
 use std::time::{Duration, Instant};
 
 const INTENCAO: Duration = Duration::from_secs(1);
@@ -38,7 +39,6 @@ impl Demanda {
 pub struct Troca {
     demanda: Demanda,
     saida: Option<SaidaDoFone>,
-    procurar_em: Option<Instant>,
     trazer_ao_abrir: bool,
     chamado: Chamado,
     retomar: Option<Retomada>,
@@ -104,15 +104,21 @@ impl Motor {
         self.troca.chamado.gasta();
     }
 
+    pub(super) fn falta_a_saida(&self) -> bool {
+        self.conexao.ligado && self.troca.saida.is_none()
+    }
+
+    pub(super) fn chegou_saida(&mut self, endereco: u64, s: Option<SaidaDoFone>) {
+        if s.is_some() && self.conexao.ligado && self.conexao.endereco == Some(endereco) {
+            self.troca.saida = s;
+        }
+    }
+
     pub(super) fn tique_troca(&mut self, agora: Instant) {
         if !self.conexao.ligado {
             return;
         }
         let t = &mut self.troca;
-        if t.saida.is_none() && t.procurar_em.is_none_or(|p| agora > p) {
-            t.procurar_em = Some(agora + Duration::from_secs(3));
-            t.saida = self.conexao.endereco.and_then(SaidaDoFone::acha);
-        }
         let som = match t.saida.as_ref().map(SaidaDoFone::tem_som) {
             Some(Some(s)) => s,
             Some(None) => {
@@ -121,8 +127,8 @@ impl Motor {
             }
             None => false,
         };
-        let midia = self.midia.as_ref();
-        let comecou = t.demanda.passo(som, || midia.and_then(|m| m.atual()).is_some_and(|t| t.tocando), agora);
+        let midia = self.midia.as_ref().filter(|_| self.som.tocando.is_some());
+        let comecou = t.demanda.passo(som, || midia.is_some_and(Midia::toca), agora);
         if t.trazer_ao_abrir && (self.conexao.aberta(Canal::Troca) || self.conexao.aberta(Canal::Ajustes)) {
             self.troca.trazer_ao_abrir = false;
             self.pede_audio();
@@ -148,7 +154,7 @@ impl Motor {
             return;
         }
         self.troca.retomar = None;
-        if let Some(m) = self.midia.as_ref().filter(|m| m.atual().is_some_and(|t| !t.tocando)) {
+        if let Some(m) = self.midia.as_ref().filter(|m| self.som.tocando.is_some() && !m.toca()) {
             diario::escreve("o fone pausou a música na troca: retomando");
             m.tecla(Tecla::Tocar);
         }

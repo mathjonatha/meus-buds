@@ -1,5 +1,6 @@
 import '../sistema/sistema.js';
 import '../sistema/componentes/fone3d/fone3d.js';
+import { aquece } from '../sistema/componentes/fone3d/palco.js';
 import '../nucleo/aparencia.js';
 import { recado } from '../sistema/componentes/recado/recado.js';
 import { $, $$, calmo } from '../nucleo/dom.js';
@@ -14,23 +15,30 @@ import { tr } from '../nucleo/idioma.js';
 
 const TELAS = { inicio, som, ajustes }, ORDEM = Object.keys(TELAS);
 const area = $('#telas');
-let onde = null, tela = null;
+let onde = null, tela = null, indo = null, pedida;
 
 function troca(nome, pagina) {
   tela?.solta();
-  area.innerHTML = `<div class="tela ${TELAS[nome].classe ?? 'rola'}">${TELAS[nome].html}</div>`;
+  area.replaceChildren();
+  area.innerHTML = `<div class="tela ${TELAS[nome].classe ?? 'rola'}" data-tela="${nome}">${TELAS[nome].html}</div>`;
   const ligada = TELAS[nome].liga(area.firstChild, pagina);
   tela = typeof ligada === 'function' ? { solta: ligada } : ligada;
   onde = nome;
   const nova = area.firstChild;
   setTimeout(() => nova.classList.add('assentada'), 500);
+}
+function marca(nome) {
   $$('[data-ir]', $('.barra')).forEach(b => b.dataset.ir === nome ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
 }
 function vai(lugar) {
   const [nome, pagina] = lugar.split('/');
-  if (nome === onde) return pagina ? tela.abre?.(pagina) : tela.fecha?.();
+  if (nome === indo && nome === onde) return pagina ? tela.abre?.(pagina) : tela.fecha?.();
+  pedida = pagina;
+  if (nome === indo) return;
+  indo = nome; marca(nome);
+  const muda = () => { if (nome === indo && nome !== onde) troca(nome, pedida); };
   document.documentElement.style.setProperty('--lado', ORDEM.indexOf(nome) < ORDEM.indexOf(onde) ? -1 : 1);
-  if (onde && document.startViewTransition && !calmo.matches) document.startViewTransition(() => troca(nome, pagina)); else troca(nome, pagina);
+  if (onde && document.startViewTransition && !calmo.matches) document.startViewTransition(muda).ready.catch(() => {}); else muda();
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-ir],[data-janela]');
@@ -58,6 +66,7 @@ escuta('ir', t => { if (t === 'som') curvaPorLink(); });
 escuta('curva', curvaPorLink);
 const volta = sessionStorage.getItem('volta');
 sessionStorage.removeItem('volta');
-troca(...([volta, window.telaInicial].find(x => TELAS[x?.split('/')[0]]) ?? 'inicio').split('/'));
+vai([volta, window.telaInicial].find(x => TELAS[x?.split('/')[0]]) ?? 'inicio');
 setTimeout(() => janela('pronta'));
 curvaPorLink();
+setTimeout(() => (window.requestIdleCallback ?? setTimeout)(() => aquece().catch(() => {})), 2500);

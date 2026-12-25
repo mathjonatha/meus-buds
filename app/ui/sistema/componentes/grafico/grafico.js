@@ -4,16 +4,17 @@ import { REGIAO, tr } from '../../../nucleo/idioma.js';
 const BURACO = 45 * 60;
 class Grafico extends HTMLElement {
   async connectedCallback() {
+    this.ouvindo = escuta('historico', l => { this.lista = l; this.desenha(); });
     if (this.svg) return this.desenha();
     this.innerHTML = `<svg role="img"></svg><div class="legenda"><span><i class="le"></i>${tr('Esquerdo')}</span><span><i></i>${tr('Direito')}</span><span><i class="lc"></i>${tr('Estojo')}</span></div>`;
     this.svg = this.querySelector('svg');
     new ResizeObserver(() => this.desenha()).observe(this.svg);
-    escuta('historico', l => { this.lista = l; this.desenha(); });
     this.lista = await chama('historico');
     this.desenha();
   }
+  disconnectedCallback() { this.ouvindo.then(f => f()); }
   desenha() {
-    const w = this.svg.clientWidth, h = 170;
+    const w = this.svg?.clientWidth, h = 170;
     if (!w || !this.lista) return;
     const fim = Date.now() / 1000, ini = fim - 3600 * +(this.getAttribute('horas') ?? 24), L = 38, B = 24;
     const x = t => L + (t - ini) / (fim - ini) * (w - L - 4), y = n => 8 + (100 - n) / 100 * (h - B - 8);

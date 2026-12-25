@@ -1,39 +1,36 @@
+use super::fonte::{self, Comeco, Corrente};
 use super::{aparelhos, saida};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering::Relaxed};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
-use windows::core::{Result, HSTRING};
+use windows::core::Result;
 use windows::Win32::Media::Audio::*;
-use windows::Win32::Media::MediaFoundation::*;
 use windows::Win32::System::Com::CLSCTX_ALL;
 
-const TAXA: usize = 48_000;
-const CANAIS: usize = 2;
-const EMENDA: usize = TAXA * 5 / 2;
+pub(super) const TAXA: usize = 48_000;
+pub(super) const CANAIS: usize = 2;
+pub(super) const EMENDA: usize = TAXA * 5 / 2;
 const ENTRADA: f32 = 1.0 / (TAXA as f32 * 2.0);
 const FOLGA: i64 = 400 * 10_000;
 
 pub struct Som {
     pub id: String,
-    laco: Vec<i16>,
+    corpo: Corpo,
+}
+
+enum Corpo {
+    Laco(Vec<i16>),
+    Arquivo(PathBuf, Vec<i16>),
 }
 
 fn emenda(mut v: Vec<i16>) -> Vec<i16> {
     let quadros = v.len() / CANAIS;
-    let n = EMENDA.min(quadros / 3);
-    if n == 0 {
-        return v;
-    }
-    let fim = (quadros - n) * CANAIS;
-    for i in 0..n {
-        let k = (i as f32 + 0.5) / n as f32 * std::f32::consts::FRAC_PI_2;
-        for c in 0..CANAIS {
-            let (a, b) = (f32::from(v[i * CANAIS + c]), f32::from(v[fim + i * CANAIS + c]));
-            v[i * CANAIS + c] = (a * k.sin() + b * k.cos()).clamp(-32_767.0, 32_767.0) as i16;
-        }
-    }
-    v.truncate(fim);
+    let n = EMENDA.min(quadros / 3) * CANAIS;
+    let corte = quadros * CANAIS - n;
+    let mut volta = v.split_off(corte);
+    fonte::junta(&mut volta, &v[..n]);
+    v[..n].copy_from_slice(&volta[..n]);
     v
 }
 
@@ -96,49 +93,44 @@ impl Som {
     pub fn gerado(id: &str) -> Option<Self> {
         let (e, d) = (ruido(id, 0x9E37_79B9)?, ruido(id, 0x7F4A_7C15)?);
         let v = e.iter().zip(&d).flat_map(|(a, b)| [*a, a * 0.35 + b * 0.94]).map(|x| (x * 32_767.0).clamp(-32_767.0, 32_767.0) as i16).collect();
-        Some(Self { id: id.into(), laco: emenda(v) })
+        Some(Self { id: id.into(), corpo: Corpo::Laco(emenda(v)) })
     }
 
     pub fn do_arquivo(id: &str, arquivo: &Path) -> Option<Self> {
-        let v = decodifica(arquivo).ok().filter(|v| v.len() > TAXA * CANAIS)?;
-        Some(Self { id: id.into(), laco: emenda(v) })
-    }
-}
-
-fn decodifica(arquivo: &Path) -> Result<Vec<i16>> {
-    let mut v = Vec::new();
-    unsafe {
-        MFStartup(MF_VERSION, MFSTARTUP_LITE)?;
-        let le = MFCreateSourceReaderFromURL(&HSTRING::from(arquivo), None)?;
-        let t = MFCreateMediaType()?;
-        t.SetGUID(&MF_MT_MAJOR_TYPE, &MFMediaType_Audio)?;
-        t.SetGUID(&MF_MT_SUBTYPE, &MFAudioFormat_PCM)?;
-        t.SetUINT32(&MF_MT_AUDIO_BITS_PER_SAMPLE, 16)?;
-        t.SetUINT32(&MF_MT_AUDIO_SAMPLES_PER_SECOND, TAXA as u32)?;
-        t.SetUINT32(&MF_MT_AUDIO_NUM_CHANNELS, CANAIS as u32)?;
-        let faixa = MF_SOURCE_READER_FIRST_AUDIO_STREAM.0 as u32;
-        le.SetCurrentMediaType(faixa, None, &t)?;
-        loop {
-            let (mut sinais, mut amostra) = (0, None);
-            le.ReadSample(faixa, 0, None, Some(&mut sinais), None, Some(&mut amostra))?;
-            if let Some(a) = amostra {
-                let b = a.ConvertToContiguousBuffer()?;
-                let (mut p, mut n) = (std::ptr::null_mut(), 0);
-                b.Lock(&mut p, None, Some(&mut n))?;
-                v.extend(std::slice::from_raw_parts(p, n as usize).chunks_exact(2).map(|x| i16::from_le_bytes([x[0], x[1]])));
-                b.Unlock()?;
-            }
-            if sinais & MF_SOURCE_READERF_ENDOFSTREAM.0 as u32 != 0 {
-                return Ok(v);
-            }
-        }
+        let corpo = match fonte::comeco(arquivo).ok()? {
+            Comeco::Longo(cabeca) => Corpo::Arquivo(arquivo.into(), cabeca),
+            Comeco::Inteiro(v) if v.len() > TAXA * CANAIS => Corpo::Laco(emenda(v)),
+            Comeco::Inteiro(_) => return None,
+        };
+        Some(Self { id: id.into(), corpo })
     }
 }
 
 struct Camada {
     som: Arc<Som>,
+    corrente: Option<Corrente>,
     pos: usize,
     ganho: f32,
+}
+
+impl Camada {
+    fn nova(som: Arc<Som>) -> Self {
+        let corrente = match &som.corpo {
+            Corpo::Arquivo(a, cabeca) => Some(Corrente::nova(a.clone(), cabeca.clone())),
+            Corpo::Laco(_) => None,
+        };
+        Self { som, corrente, pos: 0, ganho: 0.0 }
+    }
+
+    fn quadro(&mut self) -> Option<[i16; CANAIS]> {
+        if let Some(c) = &mut self.corrente {
+            return c.quadro();
+        }
+        let Corpo::Laco(l) = &self.som.corpo else { return None };
+        let q = [l[self.pos], l[self.pos + 1]];
+        self.pos = (self.pos + CANAIS) % l.len();
+        Some(q)
+    }
 }
 
 #[derive(Default)]
@@ -152,7 +144,7 @@ impl Mesa {
     fn mistura(&mut self, destino: &mut [f32], sons: &[Arc<Som>], volume: f32, desce: Option<f32>) -> bool {
         for s in sons {
             if !self.camadas.iter().any(|c| Arc::ptr_eq(&c.som, s)) {
-                self.camadas.push(Camada { som: s.clone(), pos: 0, ganho: 0.0 });
+                self.camadas.push(Camada::nova(s.clone()));
             }
         }
         destino.fill(0.0);
@@ -160,10 +152,14 @@ impl Mesa {
         for c in &mut self.camadas {
             let alvo = if sons.iter().any(|s| Arc::ptr_eq(s, &c.som)) { parte } else { 0.0 };
             for q in destino.chunks_exact_mut(CANAIS) {
-                c.ganho += (alvo - c.ganho).clamp(-ENTRADA, ENTRADA);
-                q[0] += f32::from(c.som.laco[c.pos]) / 32_768.0 * c.ganho;
-                q[1] += f32::from(c.som.laco[c.pos + 1]) / 32_768.0 * c.ganho;
-                c.pos = (c.pos + CANAIS) % c.som.laco.len();
+                let veio = c.quadro();
+                if veio.is_some() || alvo < c.ganho {
+                    c.ganho += (alvo - c.ganho).clamp(-ENTRADA, ENTRADA);
+                }
+                if let Some([e, d]) = veio {
+                    q[0] += f32::from(e) / 32_768.0 * c.ganho;
+                    q[1] += f32::from(d) / 32_768.0 * c.ganho;
+                }
             }
         }
         self.camadas.retain(|c| c.ganho > 0.0 || sons.iter().any(|s| Arc::ptr_eq(s, &c.som)));
@@ -286,7 +282,7 @@ mod testes {
         assert_eq!(l.len() / CANAIS, TAXA * 10 - EMENDA);
         let volta = (i32::from(l[0]) - i32::from(l[l.len() - 2])).abs();
         assert!(volta <= antes + 40, "{volta} contra {antes}");
-        let r = Som::gerado("branco").unwrap().laco;
+        let Corpo::Laco(r) = Som::gerado("branco").unwrap().corpo else { panic!() };
         let forca = |p: &[i16]| (p.iter().map(|x| f64::from(*x).powi(2)).sum::<f64>() / p.len() as f64).sqrt();
         let (meio, comeco) = (forca(&r[r.len() / 2..r.len() / 2 + TAXA]), forca(&r[TAXA..TAXA * 2]));
         assert!((meio / comeco - 1.0).abs() < 0.08, "{meio} {comeco}");
@@ -294,7 +290,7 @@ mod testes {
 
     #[test]
     fn entra_e_sai_aos_poucos_e_troca_sem_buraco() {
-        let (a, b) = (Arc::new(Som { id: "a".into(), laco: vec![16_000; TAXA] }), Arc::new(Som { id: "b".into(), laco: vec![16_000; TAXA] }));
+        let (a, b) = (Arc::new(Som { id: "a".into(), corpo: Corpo::Laco(vec![16_000; TAXA]) }), Arc::new(Som { id: "b".into(), corpo: Corpo::Laco(vec![16_000; TAXA]) }));
         let mut m = Mesa { geral: 1.0, ..Default::default() };
         let mut d = vec![0f32; TAXA * CANAIS];
         m.mistura(&mut d, &[a.clone()], 1.0, None);
@@ -325,7 +321,8 @@ mod testes {
                     crate::inicia_com();
                     for a in parte {
                         let s = Som::do_arquivo("x", a).unwrap_or_else(|| panic!("{}", a.display()));
-                        assert!(s.laco.len() > TAXA * CANAIS * 5 && s.laco.iter().any(|x| x.abs() > 300), "{}", a.display());
+                        let (Corpo::Laco(v) | Corpo::Arquivo(_, v)) = &s.corpo;
+                        assert!(v.len() >= EMENDA * CANAIS && v.iter().any(|x| x.abs() > 100), "{}", a.display());
                     }
                 });
             }

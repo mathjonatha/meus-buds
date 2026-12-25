@@ -16,8 +16,9 @@ export class Gesto {
   constructor(no, lado) {
     this.marca = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, toneMapped: false });
     this.sulco = new THREE.MeshStandardMaterial({ color: 0x0b0c0d, roughness: .9, transparent: true, opacity: .5, depthWrite: false });
+    this.grupos = [];
     this.discos = LATERAIS[lado].map((x, i) => {
-      const s = i ? 1 : -1, g = new THREE.Group();
+      const s = i ? 1 : -1, g = new THREE.Group(); this.grupos.push(g);
       g.position.set(x, 0, 0); g.rotation.y = s * Math.PI / 2; no.add(g);
       const rebaixo = new THREE.Mesh(placa(.98, .25, .12), this.sulco); rebaixo.position.set(-s * .78, MEIO_Y, .004); g.add(rebaixo);
       const d = new THREE.Mesh(new THREE.CircleGeometry(.2, 40), this.marca); d.position.set(-s * APERTAR_Z, MEIO_Y, .012); g.add(d);
@@ -27,6 +28,7 @@ export class Gesto {
   }
   cor(c) { this.marca.color.set(c); }
   fundo(escuro) { this.sulco.opacity = escuro ? .5 : .13; }
+  mostra(sim) { this.grupos.forEach(g => { g.visible = sim; }); this.t = null; this.marca.opacity = 0; }
   faz(n) { this.tipo = n; this.t = 0; }
 
   passo(dt) {

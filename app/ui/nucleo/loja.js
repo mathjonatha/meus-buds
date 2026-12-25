@@ -18,7 +18,7 @@ export function ouveEnvio(f) {
 }
 
 export const ajusta = (chave, valor) => chama('ajustar', { chave, valor });
-export const configura = partes => chama('configurar', { partes });
+export const configura = (partes, passando = false) => chama('configurar', { partes, passando });
 
 function recebe(v) {
   if (!v) return;

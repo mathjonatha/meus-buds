@@ -1,7 +1,7 @@
 use b4_idioma::tr;
 use super::Motor;
 use crate::ia::janela::{self, EmUso};
-use b4_windows::sistema;
+use b4_windows::sistema::Frente;
 use b4_protocolo::Comando;
 use b4_windows::audio::{self, EstadoDoMicrofone};
 use b4_windows::midia::Tocando;
@@ -14,6 +14,7 @@ pub struct Som {
     pub buscando: bool,
     pub em_uso: EmUso,
     pub eq_reaplicado: Option<Instant>,
+    microfone_em: Option<Instant>,
 }
 
 fn trocou(antes: Option<&EstadoDoMicrofone>, agora: Option<&EstadoDoMicrofone>) -> Option<bool> {
@@ -22,20 +23,16 @@ fn trocou(antes: Option<&EstadoDoMicrofone>, agora: Option<&EstadoDoMicrofone>) 
 }
 
 impl Motor {
-    pub(super) fn tique_som(&mut self) {
-        let t = self.midia.as_ref().and_then(|m| m.atual());
+    pub(super) fn viu_som(&mut self, t: Option<Tocando>, frente: Option<&Frente>, jogo: bool) {
         if t != self.som.tocando {
             self.som.tocando = t;
             self.mudou = true;
         }
-        let olha = self.config.auto_conteudo && self.config.auto_janela;
-        let f = olha.then(sistema::janela_da_frente).flatten();
-        if f.as_ref().is_none_or(|f| f.exe != "meus-buds.exe") {
-            let em_uso = f.map(|f| janela::le(&f, sistema::jogo_em_tela_cheia())).unwrap_or_default();
+        if frente.is_none_or(|f| f.exe != "meus-buds.exe") {
+            let em_uso = frente.map(|f| janela::le(f, jogo)).unwrap_or_default();
             self.mudou |= em_uso != self.som.em_uso;
             self.som.em_uso = em_uso;
         }
-        self.confere_microfone();
         if self.som.buscando && self.algum_no_ouvido() {
             self.para_busca();
             self.erro("busca", tr("Um fone voltou ao ouvido. O som foi interrompido."));
@@ -43,7 +40,14 @@ impl Motor {
     }
 
     pub(super) fn confere_microfone(&mut self) {
-        let agora = audio::microfone();
+        self.viu_microfone(audio::microfone(), Instant::now());
+        self.som.microfone_em = Some(Instant::now());
+    }
+
+    pub(super) fn viu_microfone(&mut self, agora: Option<EstadoDoMicrofone>, desde: Instant) {
+        if self.som.microfone_em.is_some_and(|t| desde < t) {
+            return;
+        }
         if agora == self.som.microfone {
             return;
         }

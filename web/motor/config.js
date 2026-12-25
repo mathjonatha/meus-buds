@@ -22,7 +22,7 @@ const entre = (n, a, b) => Math.max(a, Math.min(b, n));
 
 export const config = { ...PADRAO, ...le('config') };
 
-export function junta(partes) {
+export function junta(partes, passando) {
   for (const k of Object.keys(partes)) if (!(k in PADRAO)) throw new Error(`preferência desconhecida: ${k}`);
   Object.assign(config, partes);
   config.alerta_bateria = entre(config.alerta_bateria, 5, 50);
@@ -32,5 +32,5 @@ export function junta(partes) {
   config.ambiente_perfis = config.ambiente_perfis.map(p => ({ nome: p.nome.trim().slice(0, 30), sons: certos(p.sons) })).filter((p, i, l) => p.nome && p.sons.length && l.findIndex(x => x.nome === p.nome) === i).slice(0, 40);
   config.ambiente_minutos = entre(config.ambiente_minutos, 0, 720);
   config.ambiente_volume = entre(config.ambiente_volume, 0, 100);
-  grava('config', config);
+  if (!passando) grava('config', config);
 }

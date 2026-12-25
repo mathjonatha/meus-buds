@@ -1,5 +1,6 @@
 package br.meusbuds.pecas
 
+import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.sin
 
@@ -14,19 +15,41 @@ internal object Ondas {
 
     private fun faixa(h: Float, t: Float) = sino(h - .5f - .3f * sin(t * .55f), .13f)
 
-    fun forca(modo: Int, d: Float, h: Float, t: Float, n: Float): Float = when (modo) {
-        1 -> {
-            val r = .40f + .10f * n
-            val treme = sino(d - r, .055f) * (.35f + .3f * sin(t * 5 + h * 9))
-            mistura(.34f * (1 - n * .97f), 1f, suave(r - .10f, r + .16f, d)) + treme * (.4f + .6f * n)
+    class Linha {
+        private var modo = 0
+        private var raio = 0f
+        private var dentro = 0f
+        private var treme = 0f
+        private var fase = 0f
+
+        fun prepara(modo: Int, h: Float, t: Float, n: Float) = apply {
+            this.modo = modo
+            when (modo) {
+                1 -> {
+                    raio = .40f + .10f * n
+                    dentro = .34f * (1 - n * .97f)
+                    treme = (.35f + .3f * sin(t * 5 + h * 9)) * (.4f + .6f * n)
+                }
+                2 -> {
+                    dentro = .45f + 1.05f * n
+                    fase = t * 2.6f
+                }
+                3 -> {
+                    raio = .38f + .08f * sin(t * .8f)
+                    dentro = mistura(.10f, 1.25f, faixa(h, t))
+                }
+            }
         }
-        2 -> .5f + (1 - d) * (.45f + 1.05f * n) * (.72f + .28f * sin(d * 7 + t * 2.6f))
-        3 -> {
-            val r = .38f + .08f * sin(t * .8f)
-            mistura(mistura(.10f, 1.25f, faixa(h, t)), .85f, suave(r - .10f, r + .22f, d))
+
+        fun forca(d: Float): Float = when (modo) {
+            1 -> mistura(dentro, 1f, suave(raio - .10f, raio + .16f, d)) + if (abs(d - raio) < .22f) sino(d - raio, .055f) * treme else 0f
+            2 -> .5f + (1 - d) * dentro * (.72f + .28f * sin(d * 7 + fase))
+            3 -> mistura(dentro, .85f, suave(raio - .10f, raio + .22f, d))
+            else -> .66f
         }
-        else -> .66f
     }
+
+    fun forca(modo: Int, d: Float, h: Float, t: Float, n: Float) = Linha().prepara(modo, h, t, n).forca(d)
 
     fun cor(modo: Int, h: Float, t: Float, n: Float) = when (modo) {
         1 -> .25f + .25f * n
@@ -35,5 +58,6 @@ internal object Ondas {
         else -> 0f
     }
 
-    fun ritmo(modo: Int) = floatArrayOf(1f, .8f, 1.7f, 1.15f)[modo]
+    private val ritmos = floatArrayOf(1f, .8f, 1.7f, 1.15f)
+    fun ritmo(modo: Int) = ritmos[modo]
 }

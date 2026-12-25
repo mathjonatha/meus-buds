@@ -15,6 +15,7 @@ import br.meusbuds.telas.PaginaPedida
 import br.meusbuds.telas.Apresentacao
 import br.meusbuds.telas.Casa
 import br.meusbuds.telas.CurvaRecebida
+import br.meusbuds.tresd.Palcos
 import br.meusbuds.visual.Estilo
 import br.meusbuds.visual.Idioma
 
@@ -24,6 +25,7 @@ class JanelaPrincipal : ComponentActivity() {
         super.onCreate(savedInstanceState)
         Idioma.le(this)
         PrimeiroUso.le(this)
+        Palcos.adianta(this)
         setContent { Estilo { Porta() } }
         if (savedInstanceState == null) {
             CurvaRecebida.abre(intent.dataString)
@@ -47,6 +49,7 @@ class JanelaPrincipal : ComponentActivity() {
 
     override fun onStop() {
         naTela = false
+        Palcos.solta()
         super.onStop()
     }
 

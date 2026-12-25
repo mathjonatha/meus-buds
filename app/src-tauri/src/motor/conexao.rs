@@ -1,3 +1,4 @@
+use super::olhar::Achado;
 use super::{Evento, Motor};
 use crate::diario;
 use b4_protocolo::{Canal, Comando, Leitor};
@@ -106,27 +107,31 @@ const ESPERAS: [u64; 6] = [1, 2, 4, 8, 15, 30];
 
 impl Motor {
     pub(super) fn tique_conexao(&mut self, agora: Instant) {
-        if self.conexao.endereco.is_none() || !self.conexao.ligado {
-            if self.conexao.procurar_em.is_none_or(|t| agora >= t) {
-                self.conexao.procurar_em = Some(agora + Duration::from_secs(5));
-                self.procura();
-            }
+        let Some(end) = self.conexao.endereco.filter(|_| self.conexao.ligado) else { return };
+        self.abre_canais(end, agora);
+        if self.conexao.ligado_desde.is_some_and(|t| agora - t > Duration::from_secs(8)) {
+            self.guarda_original();
         }
-        let Some(end) = self.conexao.endereco else { return };
-        let ligado = bt::conectado(end);
-        if ligado != self.conexao.ligado {
-            self.conexao.ligado = ligado;
-            if ligado {
-                self.ligou(agora);
-            } else {
-                self.desligou();
-            }
+    }
+
+    pub(super) fn hora_de_procurar(&mut self, agora: Instant) -> bool {
+        let falta = self.conexao.endereco.is_none() || !self.conexao.ligado;
+        if !falta || self.conexao.procurar_em.is_some_and(|t| agora < t) {
+            return false;
         }
+        self.conexao.procurar_em = Some(agora + Duration::from_secs(5));
+        true
+    }
+
+    pub(super) fn viu_ligado(&mut self, end: u64, ligado: bool, agora: Instant) {
+        if self.conexao.endereco != Some(end) || ligado == self.conexao.ligado {
+            return;
+        }
+        self.conexao.ligado = ligado;
         if ligado {
-            self.abre_canais(end, agora);
-            if self.conexao.ligado_desde.is_some_and(|t| agora - t > Duration::from_secs(8)) {
-                self.guarda_original();
-            }
+            self.ligou(agora);
+        } else {
+            self.desligou();
         }
     }
 
@@ -135,8 +140,8 @@ impl Motor {
         self.abre_se_preciso(Canal::Ajustes, end, agora);
     }
 
-    fn procura(&mut self) {
-        let nova = match bt::procura_fone(self.config.endereco) {
+    pub(super) fn achou_fone(&mut self, a: Achado) {
+        let nova = match a.fone {
             Some(f) => {
                 self.conexao.nome = f.nome;
                 if self.conexao.endereco != Some(f.endereco) {
@@ -144,9 +149,9 @@ impl Motor {
                     self.config.endereco = Some(f.endereco);
                     self.config.salva();
                 }
-                if bt::bluetooth_ligado() == Some(false) { Situacao::SemBluetooth } else { Situacao::Desconectado }
+                if a.radio == Some(false) { Situacao::SemBluetooth } else { Situacao::Desconectado }
             }
-            None if bt::bluetooth_ligado() == Some(true) => Situacao::NaoPareado,
+            None if a.radio == Some(true) => Situacao::NaoPareado,
             None => Situacao::SemBluetooth,
         };
         if !self.conexao.ligado {
