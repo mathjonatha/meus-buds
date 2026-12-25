@@ -8,6 +8,8 @@ import { CUIDADOS } from './cuidados.js';
 import { abaDePaginas } from './paginas.js';
 import { SOBRE } from './sobre.js';
 
+const ACESSO = WEB ? {} : { acesso: (await import('./acesso.js')).ACESSO };
+
 const LINGUA = {
   html: `<label class="linha idioma"><span class="rotulo">${tr('Idioma')}</span><select>${IDIOMAS.map(([id, nome]) => `<option value="${id}" lang="${id}">${nome}</option>`).join('')}</select></label>`,
   liga(el) {
@@ -19,5 +21,5 @@ const LINGUA = {
 
 export const { classe, html, liga } = abaDePaginas(tr('Ajustes'), [
   [tr('Controles'), ['haste', 'cabeca', 'atalhos']],
-  [tr('Geral'), ['avisos', ...WEB ? ['navegador'] : [], 'aplicativo', 'cuidados', 'sobre']],
-], { haste: HASTE, cabeca: CABECA_E_VOZ, atalhos: TECLADO, avisos: AVISOS, aplicativo: APLICATIVO, cuidados: CUIDADOS, sobre: SOBRE, ...PAGINAS_PROPRIAS }, LINGUA);
+  [tr('Geral'), ['avisos', ...WEB ? ['navegador'] : [], 'aplicativo', ...Object.keys(ACESSO), 'cuidados', 'sobre']],
+], { haste: HASTE, cabeca: CABECA_E_VOZ, atalhos: TECLADO, avisos: AVISOS, aplicativo: APLICATIVO, ...ACESSO, cuidados: CUIDADOS, sobre: SOBRE, ...PAGINAS_PROPRIAS }, LINGUA);

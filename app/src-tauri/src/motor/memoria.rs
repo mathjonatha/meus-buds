@@ -141,6 +141,7 @@ impl Memoria {
             l.sort_by_key(|(n, _)| ordem.iter().position(|x| x == n).unwrap_or(usize::MAX));
             partes.insert(lista.clone(), monta(&agora[lista], l));
         }
+        partes.retain(|k, _| agora.contains_key(k));
         atual.junta(Value::Object(partes)).unwrap_or_else(|_| atual.clone())
     }
 
@@ -236,7 +237,7 @@ impl Motor {
         let a = &self.estado.ajustes;
         let agora = json!(a.eq_bandas);
         let da_camada = self.memoria.pilha.vale(Camada::Automatico, "eq_bandas", &agora);
-        let da_ia = self.config.ia_ativa && (da_camada || self.memoria.curva.as_ref() == Some(&agora));
+        let da_ia = self.config.ia_ativa && !da_camada && self.memoria.curva.as_ref() == Some(&agora);
         if a.eq != 7 {
             return None;
         }
@@ -318,7 +319,6 @@ impl Motor {
                 self.memoria.sem_estilo = None;
             }
             self.memoria.salva();
-            self.refaz_haste();
             self.mudou = true;
             return;
         }
@@ -380,6 +380,13 @@ mod testes {
         assert!(m.vazia());
         let n = mexe(&mut m, &c, json!({"auto_hora": true, "auto_tabela": {"rock": [1, 1, 1, 1, 1, 1, 1, 1, 1]}}));
         assert_eq!(m.config_de_antes(&n), c);
+    }
+
+    #[test]
+    fn preferencia_que_saiu_do_app_nao_impede_a_volta_das_outras() {
+        let c = Config::default();
+        let m = Memoria { config: [("tema", json!("light")), ("ia_voz", json!("maria"))].map(|(k, v)| (k.into(), v)).into(), ..Default::default() };
+        assert_eq!(m.config_de_antes(&c).tema, "light");
     }
 
     #[test]

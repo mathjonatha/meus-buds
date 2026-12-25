@@ -169,7 +169,7 @@ Dentro de `.duas`, `b4-nivel` e `b4-ciclo` se arrumam em duas linhas quando a co
 
 ## 4b-2. Organização das opções (Android, Windows e web)
 
-**No Windows há uma quarta aba, Inteligência** (seção 4b-4). No Android e na web, são três.
+**São três abas nos três apps.** No Windows, Ajustes tem também Acesso por IA (seção 4b-4).
 
 **Regra:** o menu tem três abas. Som e Ajustes são listas curtas, de até sete linhas em dois grupos. Tocar em uma linha abre uma página com todas as funções daquele assunto. Só os widgets têm um terceiro nível, porque são uma galeria.
 
@@ -203,7 +203,7 @@ Dentro de `.duas`, `b4-nivel` e `b4-ciclo` se arrumam em duas linhas quando a co
 - Tocar em um som já o ouve. Até cinco juntos.
 - Nomes e temas em `nucleo/sons.js`; arquivos em `web/sons`, com os créditos em `CREDITS.md`; lista e perfis prontos em `ui/sons`. Um teste confere tudo.
 
-**Dono da curva no equalizador** (`DONOS`, em `textos.js`): a opção "Meu" aparece como "IA" com o modo com IA ligado, "Automático" quando quem mudou foi o Som inteligente sozinho ou "Imitação" quando a curva é a de outro fone. Mexeu à mão, volta a "Meu".
+**Dono da curva no equalizador** (`DONOS`, em `textos.js`): a opção "Meu" aparece como "IA" quando a curva veio pelo Acesso por IA, "Automático" quando quem mudou foi o Som inteligente ou "Imitação" quando a curva é a de outro fone. Mexeu à mão, volta a "Meu".
 
 **Som inteligente** (`telas/automatico.js` no Windows, `telas/SomInteligente.kt` no Android): página de Som que funciona sem IA. Com ela, Som tem oito linhas, uma a mais que o limite das outras abas. Tem também **Imitar outro fone**, que é escolha da pessoa e não depende de IA. Lista em `ui/sons/estilos.json`, igual nos dois apps.
 
@@ -217,23 +217,13 @@ Dentro de `.duas`, `b4-nivel` e `b4-ciclo` se arrumam em duas linhas quando a co
 - **Aviso:** o cartão de bateria, com o texto trocado por "Economia ligada. Desligado: …". Só lista o que estava ligado de verdade. A cápsula de modo não aparece junto.
 - **Nenhuma promessa de minutos** na tela sem medição.
 
-## 4b-4. Aba Inteligência (só no Windows)
+## 4b-4. Acesso por IA (só no Windows)
 
-Tudo o que usa IA fica nela, em `telas/inteligencia.js`. A web não recebe o arquivo (`web/monta.mjs`).
+Página de Ajustes, em Geral (`telas/acesso.js`). A web não recebe o arquivo (`web/monta.mjs`). A aba Inteligência, que havia na 0.1.11, saiu a pedido do usuário em 25/12.
 
-- **Nasce desligada.** Enquanto está assim, a aba mostra só o convite (classe `convite`): título, o que dá para fazer e um botão `cheio`. O texto não cita marcas de IA; elas só aparecem na lista do que foi encontrado e no nome de funções próprias, como os avisos do Claude Code.
-- **Ativar pede permissão** em um `dialog` comum, com uma chave por permissão e a explicação do que sai do computador. Cancelar não muda nada.
-- **Ligada**, usa `abaDePaginas`, como Som e Ajustes, com quatro páginas em dois grupos: Conexão · Conversa e avisos; Gravador · Som com IA.
-- Ligar ou desligar redesenha a aba pelo evento `refaz`, tratado em `telas/janela.js`.
-- **O que sai do computador é dito na descrição da opção**, com o destino: catálogo da Apple, IA escolhida ou Microsoft.
-- **Quem abre o microfone é sempre a pessoa.** A IA nunca começa uma gravação ou conversa.
-
-| Peça nova | Para quê |
-|---|---|
-| `convite` | Apresentar uma função desligada, com um botão |
-| `linha entrada` | Linha que abre e fecha um item da lista (`aria-expanded`) |
-| `gravacao`, `troca`, `pergunta` | Conteúdo aberto de uma gravação, pergunta com resposta e campo de perguntar |
-| `progress` dentro de `linha` | Volume da gravação. Linha fina na cor de destaque, como as outras barras |
+- **Uma chave só**, desligada de fábrica. A descrição diz o que a IA pode, o que não pode e que tudo volta ao desligar.
+- Com ela ligada aparecem: os programas encontrados, com Conectar; o prompt pronto; e desfazer o que a IA mudou.
+- **Marcas de IA** só aparecem na lista do que foi encontrado e em "Abrir no Claude Code".
 
 ## 4b-3. Qual controle usar (Android, Windows e web)
 

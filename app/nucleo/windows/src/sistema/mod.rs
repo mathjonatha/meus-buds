@@ -23,6 +23,6 @@ pub use lingua::lingua_do_windows;
 pub use link::registra_link;
 pub use pacote::{instala_pacote, modo_de_desenvolvedor, remove_pacote, versao_do_pacote};
 pub use programas::{abre, em_primeiro_plano, exe_do_processo, janela_da_frente, programas_abertos, Frente, Programa};
-pub use relogio::{carimbo_local, dia_local, hora_local, mes_local};
+pub use relogio::{dia_local, hora_local, mes_local};
 pub use sessao::{bloqueia_tela, jogo_em_tela_cheia, nao_incomodar};
 pub use teclado::envia_combinacao;

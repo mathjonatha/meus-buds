@@ -3,7 +3,7 @@ use serde_json::{json, Map, Value};
 use std::path::Path;
 
 const LIMITE: u64 = 256 * 1024;
-const FORA: [&str; 15] = ["ia_ativa", "ia_mcp", "ia_perguntar", "ia_ler_gravacoes", "ia_avisos", "ia_haste", "ia_gravar_mic", "ia_cerebro", "endereco", "porta_troca", "dono", "escuta_microfone", "idioma", "iniciar_com_windows", "eq_salvos"];
+const FORA: [&str; 8] = ["ia_ativa", "endereco", "porta_troca", "dono", "escuta_microfone", "idioma", "iniciar_com_windows", "eq_salvos"];
 const CURVAS: usize = 50;
 const NOME: usize = 24;
 

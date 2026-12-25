@@ -1,7 +1,6 @@
 use windows::core::{Result, HSTRING};
 use windows::Foundation::Uri;
-use windows::Storage::Streams::UnicodeEncoding;
-use windows::Web::Http::{HttpClient, HttpStringContent};
+use windows::Web::Http::HttpClient;
 
 fn cliente() -> Result<HttpClient> {
     let c = HttpClient::new()?;
@@ -26,18 +25,6 @@ pub fn parte(texto: &str) -> String {
 pub fn busca(endereco: &str) -> Option<String> {
     let f = || -> Result<String> { Ok(cliente()?.GetStringAsync(&uri(endereco)?)?.get()?.to_string()) };
     f().ok()
-}
-
-pub fn envia_json(endereco: &str, corpo: &str) -> Option<String> {
-    let f = || -> Result<Option<String>> {
-        let c = HttpStringContent::CreateFromStringWithEncodingAndMediaType(&HSTRING::from(corpo), UnicodeEncoding::Utf8, &HSTRING::from("application/json"))?;
-        let r = cliente()?.PostAsync(&uri(endereco)?, &c)?.get()?;
-        if !r.IsSuccessStatusCode()? {
-            return Ok(None);
-        }
-        Ok(Some(r.Content()?.ReadAsStringAsync()?.get()?.to_string()))
-    };
-    f().ok().flatten()
 }
 
 #[cfg(test)]

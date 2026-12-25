@@ -1,12 +1,12 @@
 pub use super::protocolo::Acesso;
 use super::protocolo::{falha, responde};
 use super::{texto, Ordem};
-use crate::motor::{AvisoDeFora, Evento, Pedido, Visao};
+use crate::motor::{Pedido, Visao};
 use crate::{diario, Central};
 use b4_windows::cano::{self, Ponta};
 use b4_windows::sistema::abre_fora_do_pacote;
 use serde_json::{json, Value};
-use std::io::{BufRead, Read, Write};
+use std::io::{BufRead, Write};
 use std::sync::mpsc::channel;
 use std::time::Duration;
 use tauri::{AppHandle, Manager};
@@ -56,23 +56,13 @@ fn caminho() -> String {
 }
 
 pub fn serve(app: &AppHandle) {
-    let (h, a) = (app.clone(), std::sync::Arc::new(DoApp(app.clone())));
-    let pronto = atende(caminho(), a, move |v| h.state::<Central>().evento(Evento::DeFora(v)));
-    if !pronto {
+    if !atende(caminho(), std::sync::Arc::new(DoApp(app.clone()))) {
         diario::escreve("IA: o canal local já estava em uso");
     }
 }
 
-fn atende(caminho: String, a: std::sync::Arc<dyn Acesso>, avisa: impl Fn(AvisoDeFora) + Send + Sync + Clone + 'static) -> bool {
-    cano::atende(caminho, move |linha| {
-        if let Some(v) = serde_json::from_str::<Value>(linha).ok().and_then(|v| v.get("avisar").cloned()) {
-            if let Ok(v) = serde_json::from_value(v) {
-                avisa(v);
-            }
-            return String::new();
-        }
-        responde(linha, a.as_ref())
-    })
+fn atende(caminho: String, a: std::sync::Arc<dyn Acesso>) -> bool {
+    cano::atende(caminho, move |linha| responde(linha, a.as_ref()))
 }
 
 fn tenta(ponta: &mut Option<Ponta>, linha: &str) -> std::io::Result<String> {
@@ -108,17 +98,6 @@ pub fn roda() {
     }
 }
 
-pub fn avisa() {
-    let mut entrada = String::new();
-    let _ = std::io::stdin().take(256 * 1024).read_to_string(&mut entrada);
-    let v: Value = serde_json::from_str(&entrada).unwrap_or_default();
-    let pasta = v["cwd"].as_str().and_then(|p| p.rsplit(['\\', '/']).find(|p| !p.is_empty())).unwrap_or_default();
-    let aviso = json!({ "avisar": { "evento": v["hook_event_name"], "sessao": v["session_id"], "pasta": pasta, "tipo": v["notification_type"] } });
-    if let Ok(mut p) = Ponta::liga(&caminho(), Duration::from_millis(200)) {
-        let _ = p.pede(&aviso.to_string());
-    }
-}
-
 #[cfg(test)]
 pub mod testes {
     use super::*;
@@ -131,7 +110,7 @@ pub mod testes {
         assert!(d("tools/call").is_none() && dispensa_o_app("lixo").is_none());
     }
 
-    pub fn atende_em(nome: &str, a: std::sync::Arc<dyn Acesso>, avisa: impl Fn(AvisoDeFora) + Send + Sync + Clone + 'static) -> bool {
-        atende(cano::endereco(nome), a, avisa)
+    pub fn atende_em(nome: &str, a: std::sync::Arc<dyn Acesso>) -> bool {
+        atende(cano::endereco(nome), a)
     }
 }

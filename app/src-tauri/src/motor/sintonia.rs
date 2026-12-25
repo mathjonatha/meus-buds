@@ -10,7 +10,6 @@ const FIRMEZA: Duration = Duration::from_secs(2);
 const PAUSADO: Duration = Duration::from_secs(60);
 const NOITE: [i8; 9] = [-3, -2, -1, 0, 0, 0, 0, -1, -2];
 const BAIXINHO: [i8; 9] = [3, 2, 1, 0, 0, 0, 0, 1, 2];
-const CALMA: [i8; 9] = [-1, 0, 0, 0, -1, -1, -2, -2, -2];
 const RESERVA: &str = "reserva";
 const ABAIXO: u8 = 25;
 const ACIMA: u8 = 32;
@@ -92,10 +91,6 @@ impl Motor {
         if self.perfis.ativo.is_some() || !aqui {
             return None;
         }
-        if self.foco.marcado.is_some() {
-            let modo: Option<(&str, Value)> = self.estado.aceita_modo(1).then(|| ("modo", json!(1)));
-            return Some(da_curva("foco".into(), CALMA, modo.as_slice()));
-        }
         let c = self.categoria_agora().filter(|c| !self.config.auto_so_musica || !matches!(*c, "filme" | "jogo" | VOZ));
         let reserva = if self.config.auto_conteudo && c.is_none() { self.reserva() } else { None };
         let noite = self.config.auto_hora && de_noite(sistema::hora_local(), self.config.auto_hora_inicio, self.config.auto_hora_fim);
@@ -127,7 +122,7 @@ impl Motor {
             self.sintonia.tocou = Some(agora);
         }
         let c = &self.config;
-        let ligado = c.auto_conteudo || c.auto_hora || c.auto_volume || self.foco.marcado.is_some();
+        let ligado = c.auto_conteudo || c.auto_hora || c.auto_volume;
         let posta = self.memoria.pilha.tem(Camada::Automatico);
         if !ligado && !posta {
             return;

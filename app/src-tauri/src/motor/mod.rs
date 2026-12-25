@@ -12,8 +12,6 @@ mod envio;
 mod escuta;
 mod estojo;
 mod fila;
-mod foco;
-mod gravador;
 mod historico;
 mod ia;
 mod letreiro;
@@ -39,13 +37,12 @@ pub use atualizacao::Achado;
 pub use cartoes::Cartao;
 pub use economia::{itens_certos as economia_certa, itens_padrao as economia_padrao};
 pub use historico::Amostra;
-pub use ia::AvisoDeFora;
 pub use saude::resultado as saude;
 pub use uso::le as uso;
 pub use visao::Visao;
 
 use crate::config::{Config, Lido};
-use crate::ia::{conteudo::Achado as Reconhecido, conversa::Passo, Ordem, Sugestao};
+use crate::ia::{conteudo::Achado as Reconhecido, Ordem};
 use b4_protocolo::{Ajustes, Canal, Estado};
 use b4_windows::bluetooth::{Anuncio, Chegada, Ligacao};
 use b4_windows::midia::Midia;
@@ -77,10 +74,6 @@ pub enum Evento {
     EscutaAcabou(u32, b4_windows::audio::Fim),
     Atualizacao(Achado),
     Conteudo(String, Reconhecido),
-    Conversa(u32, Passo),
-    DeFora(AvisoDeFora),
-    Sugestoes(Option<Vec<Sugestao>>),
-    Gravador(gravador::Aviso),
     Ambiente(ambiente::Aviso),
 }
 
@@ -127,9 +120,7 @@ pub struct Motor {
     vigia: economia::Vigia,
     sintonia: sintonia::Sintonia,
     conteudo: conteudo::Conteudo,
-    foco: foco::Foco,
     ambiente: ambiente::Estado,
-    gravador: gravador::Estado,
     uso: uso::Uso,
     ultimo_erro: RefCell<Option<String>>,
     inicio: Instant,
@@ -137,7 +128,8 @@ pub struct Motor {
 }
 
 impl Motor {
-    pub fn novo(saida: Box<dyn Saida>, tx: Sender<Evento>, config: Config) -> Self {
+    pub fn novo(saida: Box<dyn Saida>, tx: Sender<Evento>, mut config: Config) -> Self {
+        let haste = std::mem::take(&mut config.ia_haste);
         Self {
             saida,
             tx,
@@ -163,14 +155,12 @@ impl Motor {
             pausa: Default::default(),
             daqui: Default::default(),
             atualizacao: atualizacao::Controle::novo(),
-            ia: Default::default(),
+            ia: ia::Ia::nova(&haste),
             memoria: memoria::Memoria::carrega(),
             vigia: Default::default(),
             sintonia: Default::default(),
             conteudo: Default::default(),
-            foco: Default::default(),
             ambiente: Default::default(),
-            gravador: Default::default(),
             uso: Default::default(),
             ultimo_erro: Default::default(),
             inicio: Instant::now(),
@@ -210,11 +200,9 @@ impl Motor {
                 self.tique_atualizacao(agora);
                 self.tique_conteudo(agora);
                 self.tique_sintonia(agora);
-                self.tique_foco(agora);
                 self.tique_ambiente(agora);
                 self.tique_uso();
                 self.tique_ia();
-                self.tique_gravador();
                 self.tique_economia(agora);
                 self.tique_pilha();
                 self.tique_memoria();
@@ -242,11 +230,7 @@ impl Motor {
             Evento::EscutaAcabou(v, f) => self.escuta_acabou(v, f),
             Evento::Atualizacao(a) => self.achou_atualizacao(a),
             Evento::Conteudo(k, a) => self.reconheceu(k, a),
-            Evento::Conversa(v, p) => self.conversa_andou(v, p),
-            Evento::DeFora(a) => self.de_fora(a),
             Evento::Ambiente(a) => self.do_ambiente(a),
-            Evento::Gravador(a) => self.do_gravador(a),
-            Evento::Sugestoes(l) => self.chegaram_sugestoes(l),
         }
     }
 

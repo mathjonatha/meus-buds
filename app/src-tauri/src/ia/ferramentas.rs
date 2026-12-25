@@ -1,6 +1,5 @@
 use super::protocolo::Acesso;
-use super::gravacao;
-use super::{acao_livre, categoria, preferencia_livre, texto, Ordem, Sugestao, CATALOGO, CATEGORIAS, ESTILOS};
+use super::{acao_livre, categoria, preferencia_livre, texto, Ordem, CATALOGO, CATEGORIAS, ESTILOS};
 use crate::motor::{self, Visao};
 use crate::{arquivos, diario};
 use b4_windows::sistema::programas_abertos;
@@ -17,7 +16,7 @@ pub fn chama(nome: &str, p: &Value, a: &dyn Acesso) -> Option<Resposta> {
     }
     let v = match a.visao() {
         None => return Some(Err(texto("sem_app").into())),
-        Some(v) if !v.config.ia_ativa || !v.config.ia_mcp => return Some(Err(texto("desligada").into())),
+        Some(v) if !v.config.ia_ativa => return Some(Err(texto("desligada").into())),
         Some(v) => v,
     };
     let o = |k: &str| p[k].as_object().cloned().unwrap_or_default();
@@ -41,15 +40,10 @@ pub fn chama(nome: &str, p: &Value, a: &dyn Acesso) -> Option<Resposta> {
             x if ESTILOS.iter().any(|e| e.id == x) => a.ordena(Ordem::Agir(format!("estilo:{x}"))),
             x => Err(format!("{x}: {}", texto("chave_desconhecida"))),
         },
-        "gravacoes" if !v.config.ia_ler_gravacoes => Err(texto("sem_gravacoes").into()),
-        "gravacoes" => gravacoes(&s("ler")),
         "o_que_toca" => Ok(json!({ "em_uso": v.ia.em_uso, "tocando": v.tocando, "reconhecido": v.ia.conteudo, "som_do_momento": v.ia.som })),
         "classificar" => a.ordena(Ordem::Classificar { categoria: s("categoria"), genero: s("genero").chars().take(30).collect() }),
         "mudar_som_da_categoria" => som_da_categoria(&v, p, &s("categoria")).and_then(|x| a.ordena(Ordem::Configurar(x))),
         "dados_de_uso" => Ok(uso(p["dias"].as_u64().unwrap_or(14) as usize)),
-        "modo_foco" => a.ordena(Ordem::Agir(format!("foco:{}", p["minutos"].as_u64().unwrap_or(0)))),
-        "falar" => a.ordena(Ordem::Falar(s("texto").chars().take(300).collect())),
-        "sugerir" => sugestao(&v, p).and_then(|x| a.ordena(Ordem::Sugerir(x))),
         "programas_abertos" => Ok(programas_abertos().into_iter().map(|p| p.exe).collect()),
         "diagnostico" => Ok(json!(diario::ultimas(p["linhas"].as_u64().unwrap_or(80).min(300) as usize))),
         "desfazer_mudancas_da_ia" => a.ordena(Ordem::Desfazer),
@@ -57,20 +51,11 @@ pub fn chama(nome: &str, p: &Value, a: &dyn Acesso) -> Option<Resposta> {
     })
 }
 
-fn gravacoes(ler: &str) -> Resposta {
-    if ler.is_empty() {
-        let l = gravacao::todas().into_iter().map(|g| json!({ "id": g.id, "nome": g.nome, "segundos": g.segundos, "transcrita": g.transcrita, "resumo": g.resumo }));
-        return Ok(l.collect());
-    }
-    let g = gravacao::abre(ler).ok_or_else(|| format!("{ler}: {}", texto("chave_desconhecida")))?;
-    Ok(json!({ "id": g.id, "nome": g.nome, "transcricao": gravacao::texto(&g), "resumo": g.resumo }))
-}
-
 fn um(chave: &str, v: Value) -> Map<String, Value> {
     Map::from_iter([(chave.to_string(), v)])
 }
 
-pub fn estado(v: &Visao) -> Value {
+fn estado(v: &Visao) -> Value {
     let f = &v.fone;
     json!({
         "situacao": v.situacao, "conectado": f.sincronizado, "nome": v.nome, "versao_do_app": v.versao,
@@ -197,17 +182,7 @@ fn som_da_categoria(v: &Visao, p: &Value, id: &str) -> Result<Map<String, Value>
     Ok(um("auto_tabela", json!(t)))
 }
 
-pub fn sugestao(v: &Visao, p: &Value) -> Result<Sugestao, String> {
-    let s: Sugestao = serde_json::from_value(p.clone()).map_err(|e| e.to_string())?;
-    let junta = v.config.junta(Value::Object(s.preferencias.clone()));
-    s.preferencias.iter().try_for_each(|(k, v)| preferencia_livre(k, v))?;
-    junta?;
-    conhecidos(&s.ajustes)?;
-    let texto: String = s.texto.chars().filter(|c| !c.is_control()).take(200).collect();
-    (!texto.trim().is_empty()).then_some(Sugestao { texto, ..s }).ok_or_else(|| "texto".into())
-}
-
-pub fn uso(dias: usize) -> Value {
+fn uso(dias: usize) -> Value {
     let l = motor::uso();
     let pula = l.len().saturating_sub(dias.clamp(1, 60));
     let bateria: Vec<Value> = arquivos::le("bateria.json").unwrap_or_default();
@@ -218,10 +193,6 @@ pub fn uso(dias: usize) -> Value {
         "bateria_7_dias": { "campos": "t = segundos Unix, e = esquerdo, d = direito, c = estojo", "leituras": bateria[resto..] },
         "saude_da_bateria": motor::saude(),
     })
-}
-
-pub fn para_sugerir(v: &Visao) -> String {
-    json!({ "estado": estado(v), "opcoes": opcoes(v, "tudo"), "uso": uso(14) }).to_string()
 }
 
 #[cfg(test)]
@@ -300,7 +271,6 @@ mod testes {
             ("mudar_preferencias", json!({"preferencias": {"ia_ativa": false}})), ("mudar_preferencias", json!({"preferencias": {"segurar_e": "teclas:Win+R"}})),
             ("salvar_perfil", json!({"nome": "x", "ajustes": {"inventado": 1}})), ("apagar_perfil", json!({"nome": "nao existe"})),
             ("salvar_curva", json!({"nome": "x", "bandas": [11, 0, 0, 0, 0, 0, 0, 0, 0]})), ("estilos", json!({"usar": "zzz"})),
-            ("sugerir", json!({"texto": "x", "preferencias": {"dono": 1}})), ("sugerir", json!({"texto": " "})),
         ];
         for (n, p) in casos {
             assert_eq!(usa(&a, n, p.clone())["isError"], true, "{n} {p}");

@@ -45,7 +45,7 @@ fn main() {
     std::panic::set_hook(Box::new(|p| diario::escreve(&format!("FALHA: {p}"))));
     match std::env::args().nth(1).as_deref() {
         Some(ia::ponte::PEDIDO) => return ia::ponte::roda(),
-        Some(ia::ponte::AVISAR) => return ia::ponte::avisa(),
+        Some(ia::ponte::AVISAR) => return,
         _ => {}
     }
     let mut config = config::Config::carrega();
@@ -92,12 +92,7 @@ fn main() {
             comandos::ia_programas,
             comandos::ia_ligar,
             comandos::ia_prompt,
-            comandos::ia_voz,
             comandos::ia_catalogo,
-            comandos::ia_gravacoes,
-            comandos::ia_entradas,
-            comandos::ia_abrir_gravacao,
-            comandos::ia_nomear,
         ])
         .setup(move |app| {
             let h = app.handle().clone();
@@ -110,6 +105,8 @@ fn main() {
             std::thread::spawn(|| {
                 std::thread::sleep(ESPERA_O_INSTALADOR);
                 b4_windows::sistema::limpa_rascunhos();
+                ia::gancho::tira_o_antigo();
+                let _ = std::fs::remove_dir_all(arquivos::pasta_local().join("transcricao"));
             });
             let args: Vec<_> = std::env::args().skip(1).collect();
             integracao::linha_de_comando::executa(&h, &args, false);

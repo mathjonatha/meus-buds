@@ -87,25 +87,12 @@ impl Motor {
                     self.adia_economia();
                 }
             }
-            "foco" => self.poe_foco(arg),
-            "conversar" => self.conversa(false),
-            "traduzir" => self.conversa(true),
             "estilo" => self.imita(arg),
             "classificar" => {
                 if let Err(e) = self.classifica(arg, "", "voce") {
                     self.erro("classificar", &e);
                 }
             }
-            "gravar" => self.grava(),
-            "transcrever" => self.pede_transcricao(arg),
-            "resumir" => self.resume_gravacao(arg),
-            "perguntar" => self.pergunta_a_gravacao(arg),
-            "ouvir_resumo" => self.ouve_resumo(arg),
-            "apagar_gravacao" => self.apaga_gravacao(arg),
-            "baixar_transcricao" => self.baixa_transcricao(),
-            "tirar_transcricao" => self.tira_transcricao(),
-            "sugerir" => self.pede_sugestoes(),
-            "sugestao" => self.decide_sugestao(arg),
             "desfazer_ia" => self.desfaz_a_ia(),
             "bloquear" => drop(sistema::bloqueia_tela()),
             "abrir" => {

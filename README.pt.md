@@ -85,7 +85,7 @@ Avisos ao conectar, painel rápido, notificação com os modos e um aviso discre
 | Lembrete de postura | ✓ | ✓ | ✓ |
 | Atalhos de teclado e botões na barra de tarefas | ✓ | | |
 | Comandos na Paleta do PowerToys | ✓ | | |
-| Aba Inteligência, desligada até você ativar: controlar o fone pelo seu assistente de IA, conversar com ele, traduzir, gravar e transcrever | ✓ | | |
+| Acesso por IA, desligado até você ativar: a IA que você já usa lê e muda o app pelo MCP | ✓ | | |
 | Notificação com bateria e modos, que pode ser discreta ou desligada | | ✓ | |
 | Seis widgets e bloco rápido | | ✓ | |
 | Perfis que mudam vários ajustes de uma vez, sozinhos em casa, no trabalho ou na rua | | ✓ | |
@@ -121,7 +121,7 @@ Use um app por vez em cada aparelho: feche o Galaxy Wearable ou outro app dos fo
 - Feito para o **Galaxy Buds4 Pro**. Outros modelos não foram testados.
 - O app **não atualiza o software dos fones**.
 - O app procura versões novas dele mesmo no GitHub. Dá para desligar em **Ajustes**, abrindo **Sobre**, na opção **Atualizar sozinho**.
-- Tudo o mais que usa a internet começa desligado. O **Som inteligente** envia título e artista do que está tocando ao catálogo de músicas da Apple. A aba **Inteligência**, no Windows, usa o programa de IA que você conectar, com a sua conta, e diz em cada opção o que sai do computador.
+- Tudo o mais que usa a internet começa desligado. O **Som inteligente** envia título e artista do que está tocando ao catálogo de músicas da Apple. O **Acesso por IA**, no Windows, deixa a IA que você conectar ler e mudar o app, com a sua conta. Ao desligar, tudo o que ela mudou volta a ser como era.
 - No Android, o Som inteligente pede o acesso às notificações, o único jeito de o sistema deixar um app ver o que está tocando. O app não recebe nem lê as suas notificações.
 - No Android, o lugar dos fones e os lugares salvos ficam só no aparelho. A localização é opcional e começa desligada.
 - Use no computador, no celular e no tablet, em quantos quiser. Se o som não vier sozinho, toque em **Trazer para cá**.

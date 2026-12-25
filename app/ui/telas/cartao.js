@@ -26,7 +26,6 @@ const TIPOS = {
   nao_respondeu: () => ({ titulo: tr('Os fones não responderam'), texto: tr('Abra o estojo perto do computador e tente de novo.'), acoes: [['conectar', tr('Tentar de novo')], ['', tr('Fechar')]], dura: 10_000, cena: 'convite' }),
   atualizacao: c => ({ titulo: tr('Versão {0} pronta', c.versao), texto: tr('O app fecha por alguns segundos e volta sozinho.'), acoes: [['atualizar', tr('Atualizar agora')], ['', tr('Depois')]], dura: 16_000, curto: true }),
   atualizado: c => ({ titulo: tr('Meus Buds atualizado'), texto: tr('Agora na versão {0}.', c.versao), acoes: [[novidadesDe(c.versao), tr('Ver novidades')], ['', tr('Fechar')]], dura: 8000, curto: true }),
-  ia: c => ({ titulo: c.titulo, texto: c.texto, dura: 9000, curto: true }),
   postura: () => ({ titulo: tr('Hora de endireitar o pescoço'), texto: tr('Sua cabeça está inclinada há alguns minutos.'), acoes: [['centralizar', tr('Estou reto agora')], ['', tr('Certo')]], dura: 12_000, curto: true }),
 };
 

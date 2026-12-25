@@ -27,8 +27,6 @@ features = [
   "Media",
   "Media_Control",
   "Media_Core",
-  "Media_SpeechRecognition",
-  "Media_SpeechSynthesis",
   "Storage_Streams",
   "UI_Notifications",
   "UI_ViewManagement",

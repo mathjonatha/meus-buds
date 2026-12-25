@@ -59,11 +59,10 @@ impl Motor {
             return;
         }
         self.conteudo.pediu = true;
-        let ia = Some(self.config.ia_cerebro.clone()).filter(|c| self.config.ia_ativa && self.config.ia_perguntar && !c.is_empty());
         let (tx, site) = (self.tx.clone(), self.som.em_uso.site);
         std::thread::spawn(move || {
             b4_windows::inicia_com();
-            let a = descobre(&t, site, ia.as_deref());
+            let a = descobre(&t, site);
             let _ = tx.send(Evento::Conteudo(k, a));
         });
     }

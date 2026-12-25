@@ -85,7 +85,7 @@ Alerts when connected, a quick panel, a notification with the modes and a subtle
 | Posture reminder | ✓ | ✓ | ✓ |
 | Keyboard shortcuts and taskbar buttons | ✓ | | |
 | Commands in the PowerToys Palette | ✓ | | |
-| Intelligence tab, off until you turn it on: control the earbuds from your AI assistant, talk to it, translate, record and transcribe | ✓ | | |
+| AI access, off until you turn it on: the AI you already use reads and changes the app through MCP | ✓ | | |
 | Notification with battery and modes, which can be discreet or off | | ✓ | |
 | Six widgets and quick tile | | ✓ | |
 | Profiles that change several settings at once, on their own at home, at work or out | | ✓ | |
@@ -121,7 +121,7 @@ Use one app at a time on each device: close Galaxy Wearable or any other earbuds
 - Made for the **Galaxy Buds4 Pro**. Other models have not been tested.
 - The app **does not update the earbuds' software**.
 - The app looks for new versions of itself on GitHub. You can turn it off in **Settings**, inside **About**, under **Update automatically**.
-- Everything else that uses the internet starts off. **Smart sound** sends the title and artist of what is playing to Apple's music catalog. The **Intelligence** tab, on Windows, uses the AI program you connect, with your own account, and says in each option what leaves the computer.
+- Everything else that uses the internet starts off. **Smart sound** sends the title and artist of what is playing to Apple's music catalog. **AI access**, on Windows, lets the AI you connect read and change the app, with your account. When you turn it off, everything it changed goes back to how it was.
 - On Android, Smart sound asks for notification access, the only way the system lets an app see what is playing. The app does not receive or read your notifications.
 - On Android, the earbuds' place and your saved places stay only on the device. Location is optional and starts off.
 - Use it on the computer, the phone and the tablet, on as many as you like. If the sound does not come by itself, tap **Bring here**.

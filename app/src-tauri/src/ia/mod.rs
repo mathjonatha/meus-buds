@@ -1,16 +1,10 @@
-pub mod cerebro;
 pub mod conteudo;
-pub mod conversa;
 mod ferramentas;
-pub mod gravacao;
 pub mod janela;
 pub mod gancho;
 pub mod ligacao;
 pub mod ponte;
 mod protocolo;
-pub mod transcricao;
-
-pub use ferramentas::{para_sugerir, sugestao};
 
 use b4_idioma::marca;
 use serde::{Deserialize, Serialize};
@@ -78,23 +72,12 @@ pub fn texto(nome: &str) -> &'static str {
     CATALOGO["textos"][nome].as_str().unwrap_or_default()
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct Sugestao {
-    pub texto: String,
-    #[serde(default)]
-    pub ajustes: Map<String, Value>,
-    #[serde(default)]
-    pub preferencias: Map<String, Value>,
-}
-
 #[derive(Debug, Clone)]
 pub enum Ordem {
     Ajustar(Map<String, Value>),
     Configurar(Map<String, Value>),
     Agir(String),
     Classificar { categoria: String, genero: String },
-    Falar(String),
-    Sugerir(Sugestao),
     Desfazer,
 }
 
@@ -176,9 +159,9 @@ mod testes {
             assert!(preferencia_livre("segurar_e", &json!(a)).is_err(), "{a}");
         }
         assert!(acao_livre("modo:1") && preferencia_livre("segurar_e", &json!("modo:1")).is_ok());
-        assert!(!acao_livre("microfone") && !acao_livre("conversar") && preferencia_livre("segurar_e", &json!("microfone")).is_ok());
+        assert!(!acao_livre("microfone") && preferencia_livre("segurar_e", &json!("microfone")).is_ok());
         assert!(preferencia_livre("atalhos", &json!({"abrir:C:\\a.exe": "Ctrl+Alt+A"})).is_err());
-        for k in ["ia_ativa", "ia_cerebro", "atualizar_sozinho", "dono", "inventada"] {
+        for k in ["ia_ativa", "atualizar_sozinho", "dono", "inventada"] {
             assert!(preferencia_livre(k, &json!(true)).is_err(), "{k}");
         }
     }

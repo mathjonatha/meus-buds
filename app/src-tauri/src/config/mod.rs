@@ -11,6 +11,7 @@ use std::collections::BTreeMap;
 
 const ARQUIVO: &str = "config.json";
 const RESERVA: &str = "config.antigo.json";
+const ACOES_QUE_SAIRAM: [&str; 4] = ["conversar", "traduzir", "foco", "gravar"];
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct EqSalvo {
@@ -78,22 +79,13 @@ pub struct Config {
     pub ambiente_perfis: Vec<crate::motor::Mistura>,
     pub ambiente_minutos: u16,
     pub ambiente_volume: u8,
-    pub ia_foco_som: bool,
     pub ia_ativa: bool,
-    pub ia_mcp: bool,
     #[serde(alias = "ia_janela")]
     pub auto_janela: bool,
-    pub ia_gravar_mic: String,
-    pub ia_gravar_computador: bool,
-    pub ia_gravar_lingua: String,
-    pub ia_gravar_resumo: bool,
-    pub ia_ler_gravacoes: bool,
-    pub ia_cerebro: String,
     pub auto_so_musica: bool,
     pub auto_reserva: String,
     #[serde(alias = "ia_conteudo")]
     pub auto_conteudo: bool,
-    pub ia_perguntar: bool,
     #[serde(alias = "ia_tabela")]
     pub auto_tabela: BTreeMap<String, [i8; 9]>,
     #[serde(alias = "ia_hora")]
@@ -104,14 +96,8 @@ pub struct Config {
     pub auto_hora_fim: u8,
     #[serde(alias = "ia_volume")]
     pub auto_volume: bool,
-    pub ia_foco_minutos: u16,
-    pub ia_foco_pausa: bool,
+    #[serde(skip_serializing)]
     pub ia_haste: String,
-    pub ia_voz: String,
-    pub ia_traduz_de: String,
-    pub ia_avisos: bool,
-    pub ia_avisos_falados: bool,
-    pub ia_avisos_minimo: u16,
 }
 
 impl Default for Config {
@@ -175,33 +161,17 @@ impl Default for Config {
             ambiente_perfis: crate::motor::misturas_prontas(),
             ambiente_minutos: 0,
             ambiente_volume: 40,
-            ia_foco_som: false,
             ia_ativa: false,
-            ia_mcp: true,
             auto_janela: true,
-            ia_gravar_mic: String::new(),
-            ia_gravar_computador: false,
-            ia_gravar_lingua: String::new(),
-            ia_gravar_resumo: true,
-            ia_ler_gravacoes: false,
-            ia_cerebro: String::new(),
             auto_conteudo: false,
             auto_so_musica: true,
             auto_reserva: String::new(),
-            ia_perguntar: true,
             auto_tabela: BTreeMap::new(),
             auto_hora: false,
             auto_hora_inicio: 22,
             auto_hora_fim: 7,
             auto_volume: false,
-            ia_foco_minutos: 50,
-            ia_foco_pausa: true,
-            ia_haste: s("nenhuma"),
-            ia_voz: String::new(),
-            ia_traduz_de: s("en"),
-            ia_avisos: false,
-            ia_avisos_falados: true,
-            ia_avisos_minimo: 60,
+            ia_haste: String::new(),
         }
     }
 }
@@ -212,13 +182,27 @@ impl Config {
             arquivos::copia(ARQUIVO, RESERVA);
             return Self::default();
         };
+        let sem_mcp = guardado["ia_mcp"] == false;
         let (mut c, recusados) = Self::aproveita(guardado);
+        c.ia_ativa &= !sem_mcp;
+        c.tira_acoes_que_sairam();
         if !recusados.is_empty() {
             crate::diario::escreve(&format!("preferências que não deu para ler: {recusados:?}"));
             arquivos::copia(ARQUIVO, RESERVA);
         }
         c.perfis.iter_mut().for_each(Perfil::atualiza_exemplo);
         c
+    }
+
+    fn tira_acoes_que_sairam(&mut self) {
+        let saiu = |a: &str| ACOES_QUE_SAIRAM.contains(&a.split(':').next().unwrap_or(""));
+        for a in [&mut self.segurar_e, &mut self.segurar_d].into_iter().filter(|a| saiu(a)) {
+            *a = "microfone".into();
+        }
+        for a in [&mut self.gesto_sim, &mut self.gesto_nao, &mut self.bixby_acao].into_iter().filter(|a| saiu(a)) {
+            *a = "nada".into();
+        }
+        self.atalhos.retain(|a, _| !saiu(a));
     }
 
     fn aproveita(guardado: Value) -> (Self, Vec<String>) {
@@ -266,7 +250,6 @@ impl Config {
         c.ambiente_volume = c.ambiente_volume.min(100);
         c.auto_hora_inicio = c.auto_hora_inicio.min(23);
         c.auto_hora_fim = c.auto_hora_fim.min(23);
-        c.ia_foco_minutos = c.ia_foco_minutos.clamp(5, 180);
         c.auto_tabela.values_mut().flatten().for_each(|b| *b = (*b).clamp(-10, 10));
         Ok(c)
     }
@@ -309,6 +292,15 @@ mod testes {
     fn nomes_da_versao_de_teste_ainda_valem() {
         let c: Config = serde_json::from_value(json!({"ia_conteudo": true, "ia_hora_inicio": 21})).unwrap();
         assert_eq!((c.auto_conteudo, c.auto_hora_inicio), (true, 21));
+    }
+
+    #[test]
+    fn acoes_que_sairam_do_app_viram_as_de_fabrica() {
+        let mut c: Config = serde_json::from_value(json!({"segurar_e": "conversar", "gesto_sim": "foco:25", "gesto_nao": "proxima", "ia_haste": "e", "ia_voz": "x", "atalhos": {"gravar": "Ctrl+Alt+G", "ruido": "Ctrl+Alt+N"}})).unwrap();
+        c.tira_acoes_que_sairam();
+        assert_eq!((c.segurar_e.as_str(), c.gesto_sim.as_str(), c.gesto_nao.as_str(), c.ia_haste.as_str()), ("microfone", "nada", "proxima", "e"));
+        assert_eq!(c.atalhos.keys().collect::<Vec<_>>(), ["ruido"]);
+        assert!(json!(c).get("ia_haste").is_none());
     }
 
     #[test]

@@ -75,15 +75,27 @@ fn desligar_a_ia_devolve_fone_e_app_exatos() {
     pede(&mut m, Ordem::Agir("conversa".into()));
     pede(&mut m, Ordem::Agir("eq".into()));
     pede(&mut m, Ordem::Agir("estilo:sony-xm5".into()));
-    m.configura(json!({"ia_haste": "e"}));
-    m.tique_ia();
-    aceita(&mut m);
-    assert_eq!((m.estado.ajustes.acao_e, m.config.segurar_e.as_str()), (5, "conversar"));
     m.configura(json!({"ia_ativa": false}));
     volta(&mut m);
     assert_eq!(m.estado.ajustes, fone);
-    assert_eq!(m.config, Config { ia_ativa: false, ia_haste: "e".into(), ..app });
+    assert_eq!(m.config, Config { ia_ativa: false, ..app });
     assert!(m.memoria.vazia() && !m.memoria.devolver);
+}
+
+#[test]
+fn quem_usava_a_haste_para_conversar_volta_ao_que_era() {
+    let mut m = com_fone();
+    m.ia = ia::Ia::nova("e");
+    m.estado.ajustes.acao_e = 5;
+    m.config.segurar_e = "microfone".into();
+    m.memoria.ajustes = [("acao_e".into(), json!(2))].into();
+    m.memoria.config = [("segurar_e".into(), json!("trazer"))].into();
+    m.estado.sincronizado = false;
+    m.tique_ia();
+    assert_eq!(m.estado.ajustes.acao_e, 5, "sem o fone, espera");
+    m.estado.sincronizado = true;
+    m.tique_ia();
+    assert_eq!((m.estado.ajustes.acao_e, m.config.segurar_e.as_str(), m.memoria.da_ia()), (2, "trazer", false));
 }
 
 #[test]
@@ -103,36 +115,6 @@ fn mudar_logo_depois_de_desfazer_vale_e_ainda_volta_no_fim() {
 }
 
 #[test]
-fn a_haste_volta_mesmo_trocada_sem_o_fone_e_sobrevive_ao_desfazer() {
-    let mut m = com_fone();
-    m.configura(json!({"ia_haste": "e"}));
-    m.tique_ia();
-    aceita(&mut m);
-    pede(&mut m, Ordem::Desfazer);
-    volta(&mut m);
-    m.tique_ia();
-    aceita(&mut m);
-    assert_eq!((m.estado.ajustes.acao_e, m.config.segurar_e.as_str()), (5, "conversar"));
-    m.estado.sincronizado = false;
-    m.configura(json!({"ia_haste": "nenhuma"}));
-    m.estado.sincronizado = true;
-    m.tique_ia();
-    assert_eq!((m.estado.ajustes.acao_e, m.config.segurar_e.as_str()), (2, "microfone"));
-}
-
-#[test]
-fn aviso_so_do_que_precisa_da_pessoa() {
-    let a = |e: &str, t: Option<&str>| AvisoDeFora { evento: e.into(), sessao: Some("s".into()), pasta: "p".into(), tipo: t.map(Into::into) };
-    let conta = |x: Vec<AvisoDeFora>| {
-        let mut m = com_fone();
-        m.config.ia_avisos = true;
-        x.into_iter().filter(|x| { m.fila = Default::default(); m.de_fora(x.clone()); m.fila.solta(Instant::now()).is_some() }).count()
-    };
-    assert_eq!(conta(vec![a("Notification", Some("permission_prompt")), a("Stop", None)]), 2);
-    assert_eq!(conta(vec![a("Notification", Some("idle_prompt")), a("Notification", Some("auth_success")), a("UserPromptSubmit", None), a("Stop", None)]), 0, "a tarefa curta também não avisa");
-}
-
-#[test]
 fn a_curva_diz_se_e_da_ia_ou_da_pessoa() {
     let mut m = com_fone();
     assert!(m.dono_da_curva().is_none());
@@ -143,7 +125,7 @@ fn a_curva_diz_se_e_da_ia_ou_da_pessoa() {
     assert!(m.dono_da_curva().is_none());
     toca(&mut m, "rock");
     passa(&mut m, 0);
-    assert_eq!(m.dono_da_curva(), Some("ia"));
+    assert_eq!(m.dono_da_curva(), Some("auto"));
     m.config.auto_conteudo = false;
     for (a, dono) in [("estilo:sony-xm5", Some("estilo")), ("estilo:", None)] {
         m.atende(Pedido::Agir(a.into()));
@@ -366,17 +348,6 @@ fn jogo_em_uso_vale_mais_que_a_musica() {
 }
 
 #[test]
-fn a_ia_nao_grava_nem_le_gravacoes_sem_permissao() {
-    for a in ["gravar", "apagar_gravacao:1", "baixar_transcricao", "perguntar:1:x"] {
-        assert!(!crate::ia::acao_livre(a), "{a}");
-    }
-    let mut m = com_fone();
-    m.config.ia_ativa = false;
-    m.atende(Pedido::Agir("gravar".into()));
-    assert!(m.situacao_do_gravador().gravando.is_none());
-}
-
-#[test]
 fn mudou_a_mao_fica_ate_trocar_o_tipo() {
     let mut m = com_fone();
     toca(&mut m, "rock");
@@ -579,37 +550,11 @@ fn o_fone_recusou_e_a_pilha_nao_acha_que_foi_a_pessoa() {
 }
 
 #[test]
-fn foco_liga_anc_e_no_fim_tudo_volta() {
-    let mut m = com_fone();
-    let fone = m.estado.ajustes.clone();
-    m.atende(Pedido::Agir("foco:25".into()));
-    passa(&mut m, 0);
-    assert_eq!((m.estado.ajustes.modo, m.estado.ajustes.eq), (1, 7));
-    m.tique_foco(Instant::now() + Duration::from_secs(25 * 60 + 1));
-    passa(&mut m, 20);
-    assert_eq!(m.estado.ajustes, fone);
-}
-
-#[test]
-fn sugestao_so_muda_depois_do_sim() {
-    let mut m = com_fone();
-    let s = |t: &str| Sugestao { texto: t.into(), ajustes: mapa(json!({"nivel_anc": 3})), preferencias: Default::default() };
-    pede(&mut m, Ordem::Sugerir(s("a")));
-    pede(&mut m, Ordem::Sugerir(s("b")));
-    assert_eq!(m.estado.ajustes.nivel_anc, 1);
-    m.atende(Pedido::Agir("sugestao:0:nao".into()));
-    assert_eq!(m.estado.ajustes.nivel_anc, 1);
-    m.atende(Pedido::Agir("sugestao:0:sim".into()));
-    assert_eq!((m.estado.ajustes.nivel_anc, m.situacao_da_ia().sugestoes.len()), (3, 0));
-}
-
-#[test]
 fn desligada_recusa_ordens_e_nao_mexe_em_nada() {
     let mut m = com_fone();
     (m.config.ia_ativa, m.config.auto_conteudo) = (false, false);
     let antes = m.estado.ajustes.clone();
     assert!(pede(&mut m, Ordem::Ajustar(mapa(json!({"modo": 1})))).unwrap().is_err());
-    m.atende(Pedido::Agir("foco:25".into()));
     toca(&mut m, "rock");
     passa(&mut m, 0);
     assert_eq!(m.estado.ajustes, antes);
@@ -635,8 +580,7 @@ fn serve_um_fone_simulado() {
     (m.estado.bateria_e, m.estado.bateria_d) = (Some(82), Some(79));
     let (tx, rx) = channel();
     let v = std::sync::Arc::new(std::sync::Mutex::new(m.visao()));
-    let (avisa, avisos) = channel();
-    assert!(crate::ia::ponte::testes::atende_em("MeusBudsEnsaio", std::sync::Arc::new(DoTeste(tx.into(), v.clone())), move |a| drop(avisa.send(a))));
+    assert!(crate::ia::ponte::testes::atende_em("MeusBudsEnsaio", std::sync::Arc::new(DoTeste(tx.into(), v.clone()))));
     let ate = Instant::now() + Duration::from_secs(50);
     while Instant::now() < ate {
         if let Ok((o, tx)) = rx.recv_timeout(Duration::from_millis(50)) {
@@ -644,9 +588,6 @@ fn serve_um_fone_simulado() {
             m.atende_ia(o, tx);
             aceita(&mut m);
             m.responde_esperas(Instant::now());
-        }
-        if let Ok(a) = avisos.try_recv() {
-            println!("aviso: {a:?}");
         }
         *v.lock().unwrap() = m.visao();
     }

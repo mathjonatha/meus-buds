@@ -28,17 +28,13 @@ export const LISTAS = {
   daqui_eq: [[null, tr('Não mudar')], ...EQ],
   bixby: [[7, tr('Português')], [2, tr('Inglês (EUA)')], [1, tr('Inglês (Reino Unido)')], [3, tr('Espanhol')], [4, tr('Francês')], [0, tr('Alemão')], [5, tr('Italiano')], [6, tr('Coreano')], [8, tr('Chinês')], [9, tr('Húngaro')]],
   horas: Array.from({ length: 24 }, (_, h) => [h, `${String(h).padStart(2, '0')}:00`]),
-  ia_haste: [['nenhuma', tr('Não usar')], ['e', tr('Lado esquerdo')], ['d', tr('Lado direito')]],
-  ia_traduz: [['en', tr('Inglês')], ['es', tr('Espanhol')], ['pt', tr('Português')]],
-  ia_gravar_lingua: [['', tr('O mesmo do app')], ['pt', tr('Português')], ['en', tr('Inglês')], ['es', tr('Espanhol')], ['auto', tr('Descobrir sozinho')]],
-  ia_minimo: [[0, tr('Qualquer duração')], [60, tr('1 minuto')], [300, tr('5 minutos')], [900, tr('15 minutos')]],
   ...LISTAS_PROPRIAS,
 };
 export const AMOSTRAS = { pessego: '#f4ad88', gelo: '#a5dbee', rosa: '#f7a8c2', aco: '#aeb5b8', windows: 'var(--cor-do-windows,#888)' };
 export const ACOES = [
   ['nada', tr('Nada')], ['ruido', tr('Alternar ruído')], ['modo:1', tr('Ligar ANC')], ['modo:2', tr('Ligar som ambiente')], ['conversa', tr('Detectar minha voz')],
   ['eq', tr('Próximo equalizador')], ['microfone', tr('Silenciar microfone')], ['ouvir', tr('Ouvir pelo microfone')], ['tocar', tr('Tocar ou pausar')], ['proxima', tr('Próxima faixa')],
-  ['anterior', tr('Faixa anterior')], ['trazer', tr('Trazer áudio para cá')], ['painel', tr('Abrir painel rápido')], ['janela', tr('Abrir o app')], ['bloquear', tr('Bloquear a tela')], ['ambiente', tr('Som de ambiente')], ['conversar', tr('Conversar com a IA')], ['traduzir', tr('Traduzir o que ouço')], ['foco', tr('Modo foco')], ['gravar', tr('Gravar ou parar de gravar')],
+  ['anterior', tr('Faixa anterior')], ['trazer', tr('Trazer áudio para cá')], ['painel', tr('Abrir painel rápido')], ['janela', tr('Abrir o app')], ['bloquear', tr('Bloquear a tela')], ['ambiente', tr('Som de ambiente')],
 ].filter(([a]) => !FORA_DAS_ACOES.includes(a));
 export const nomeDe = (lista, v) => lista.find(([k]) => String(k) === String(v))?.[1] ?? '';
 export function nomeDaAcao(a) {

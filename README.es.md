@@ -85,7 +85,7 @@ Avisos al conectar, panel rápido, notificación con los modos y un aviso discre
 | Recordatorio de postura | ✓ | ✓ | ✓ |
 | Atajos de teclado y botones en la barra de tareas | ✓ | | |
 | Comandos en la Paleta de PowerToys | ✓ | | |
-| Pestaña Inteligencia, apagada hasta que la actives: controlar los audífonos desde tu asistente de IA, conversar con él, traducir, grabar y transcribir | ✓ | | |
+| Acceso por IA, apagado hasta que lo actives: la IA que ya usas lee y cambia la app por MCP | ✓ | | |
 | Notificación con batería y modos, que puede ser discreta o estar apagada | | ✓ | |
 | Seis widgets y acceso rápido | | ✓ | |
 | Perfiles que cambian varios ajustes a la vez, solos en casa, en el trabajo o en la calle | | ✓ | |
@@ -121,7 +121,7 @@ Usa una app a la vez en cada dispositivo: cierra Galaxy Wearable u otra app de l
 - Hecha para los **Galaxy Buds4 Pro**. Otros modelos no se han probado.
 - La app **no actualiza el software de los audífonos**.
 - La aplicación busca versiones nuevas de sí misma en GitHub. Puedes desactivarlo en **Ajustes**, dentro de **Acerca de**, en la opción **Actualizar automáticamente**.
-- Todo lo demás que usa internet empieza apagado. El **Sonido inteligente** envía el título y el artista de lo que suena al catálogo de música de Apple. La pestaña **Inteligencia**, en Windows, usa el programa de IA que conectes, con tu cuenta, y dice en cada opción qué sale de la computadora.
+- Todo lo demás que usa internet empieza apagado. El **Sonido inteligente** envía el título y el artista de lo que suena al catálogo de música de Apple. El **Acceso por IA**, en Windows, permite que la IA que conectes lea y cambie la app, con tu cuenta. Al apagarlo, todo lo que cambió vuelve a ser como era.
 - En Android, el Sonido inteligente pide acceso a las notificaciones, la única forma en que el sistema deja que una app vea lo que suena. La aplicación no recibe ni lee tus notificaciones.
 - En Android, el lugar de los audífonos y tus lugares guardados se quedan solo en el dispositivo. La ubicación es opcional y empieza desactivada.
 - Úsala en la computadora, el teléfono y la tablet, en todos los que quieras. Si el sonido no viene solo, toca **Traer aquí**.

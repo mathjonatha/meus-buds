@@ -6,7 +6,6 @@ pub mod letreiro;
 pub mod midia;
 pub mod miniatura;
 pub mod sistema;
-pub mod voz;
 pub mod web;
 
 pub fn inicia_com() {

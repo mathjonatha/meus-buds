@@ -15,7 +15,6 @@ pub struct Programa {
     pub id: &'static str,
     pub nome: &'static str,
     pub ligado: bool,
-    pub responde: bool,
     pub conta: Option<bool>,
 }
 
@@ -24,7 +23,7 @@ enum Jeito {
     Arquivo { onde: PathBuf, chave: &'static str, em_lista: bool },
 }
 
-pub fn acha(nome: &str) -> Option<PathBuf> {
+fn acha(nome: &str) -> Option<PathBuf> {
     let casa = casa();
     let extras = [casa.join(".local\\bin"), casa.join(".lmstudio\\bin"), casa.join("AppData\\Roaming\\npm"), casa.join("AppData\\Local\\Programs\\Ollama")];
     let caminhos = std::env::var_os("PATH").unwrap_or_default();
@@ -36,7 +35,7 @@ pub fn casa() -> PathBuf {
     std::env::var_os("USERPROFILE").map(PathBuf::from).unwrap_or_default()
 }
 
-pub fn escondido(programa: &Path) -> Command {
+fn escondido(programa: &Path) -> Command {
     let mut c = Command::new(programa);
     c.creation_flags(SEM_JANELA);
     for (k, _) in std::env::vars_os() {
@@ -133,18 +132,14 @@ fn conta_do_claude() -> Option<bool> {
 }
 
 pub fn programas() -> Vec<Programa> {
-    let mut l: Vec<_> = PROGRAMAS
+    PROGRAMAS
         .iter()
         .filter_map(|(id, nome)| {
             let j = jeito(id)?;
             let conta = (*id == "claude_code").then(conta_do_claude).flatten();
-            Some(Programa { id, nome, ligado: ligado(&j), responde: matches!(*id, "claude_code" | "codex" | "lmstudio"), conta })
+            Some(Programa { id, nome, ligado: ligado(&j), conta })
         })
-        .collect();
-    if acha("ollama").is_some() {
-        l.push(Programa { id: "ollama", nome: "Ollama", ligado: false, responde: true, conta: None });
-    }
-    l
+        .collect()
 }
 
 fn poe(mut v: Value, chave: &str, em_lista: bool, exe: &str) -> Option<Value> {

@@ -5,7 +5,7 @@ const emite = (nome, d) => ouvintes[nome]?.forEach(f => f(structuredClone(d)));
 const visao = {
   situacao: 'conectado', nome: 'Galaxy Buds4 Pro', perto: null, chamando: false, perfil: null, perfil_fixo: false, microfone_mudo: false, buscando: false, ouvindo: false, pausa: null, troca_ocupada: false, tem_original: true, versao: '0.0.0', atualizacao: { fase: 'parada' },
   tocando: { titulo: 'Faixa de exemplo', artista: 'Artista', tocando: true },
-  ia: { conteudo: { categoria: 'rock', genero: 'Hard rock', fonte: 'catalogo' }, som: null, foco: null, conversa: null, em_uso: { programa: 'chrome.exe', site: 'YouTube', jogo: false }, gravador: { gravando: null, desde: 0, nivel: 0, transcrevendo: null, pensando: null, baixando: null, pronta: true }, sugestoes: [], pensando: false, mudou: false, curva: null, devolvendo: false },
+  ia: { conteudo: { categoria: 'rock', genero: 'Hard rock', fonte: 'catalogo' }, som: null, em_uso: { programa: 'chrome.exe', site: 'YouTube', jogo: false }, mudou: false, curva: null, devolvendo: false },
   economia: { ativa: false, itens: '' },
   ambiente: { ligado: false, carregando: false, esperando: false, fim: null },
   fone: {
@@ -25,13 +25,12 @@ const visao = {
     alerta_bateria: 15, aviso_de_carga: true, economia_ligada: false, economia_nivel: 20, economia_itens: ['ruido', 'voz', 'volume', 'espacial', 'sensor'], proximidade: true, alcance: 'sala', conectar_sozinho: false, avisar_no_celular: false, troca_automatica: true, chamar_ao_tocar: true, pausar_ao_perder: true, tirar_bloqueia: false, tirar_pausa: false, colocar_retoma: false,
     postura: false, postura_graus: 25, gestos_cabeca: false, gesto_sim: 'tocar', gesto_nao: 'proxima', segurar_e: 'microfone', segurar_d: 'microfone', bixby_acao: 'nada', atalhos: { ruido: 'Ctrl+Alt+N' }, perfis_voltam: true,
     eq_salvos: [{ nome: 'Podcast', bandas: [-4, -3, 0, 2, 4, 4, 2, 0, -1] }], escuta_microfone: '', escuta_volume: 100, eixo_sim: null, eixo_nao: null, endereco: 1, dono: 1,
-    ambiente_sons: ['chuva_telhado'], ambiente_perfis: [{ nome: 'Noite no brejo', sons: ['chuva_leve', 'vento_arvores', 'sapos'] }, { nome: 'Cabana na chuva', sons: ['lareira', 'chuva_telhado', 'trovao_longe'] }, { nome: 'Acampamento', sons: ['fogueira', 'grilos', 'riacho'] }, { nome: 'Praia ao entardecer', sons: ['mar', 'vento_suave'] }], ambiente_minutos: 0, ambiente_volume: 40, ia_foco_som: false,
-    ia_ativa: false, ia_mcp: true, auto_janela: true, ia_gravar_mic: '', ia_gravar_computador: false, ia_gravar_lingua: '', ia_gravar_resumo: true, ia_ler_gravacoes: false, ia_cerebro: '', auto_conteudo: false, auto_so_musica: true, auto_reserva: '', ia_perguntar: true, auto_tabela: {}, auto_hora: false, auto_hora_inicio: 22, auto_hora_fim: 7, auto_volume: false, ia_foco_minutos: 50, ia_foco_pausa: true, ia_haste: 'nenhuma', ia_voz: '', ia_traduz_de: 'en', ia_avisos: false, ia_avisos_falados: true, ia_avisos_minimo: 60,
+    ambiente_sons: ['chuva_telhado'], ambiente_perfis: [{ nome: 'Noite no brejo', sons: ['chuva_leve', 'vento_arvores', 'sapos'] }, { nome: 'Cabana na chuva', sons: ['lareira', 'chuva_telhado', 'trovao_longe'] }, { nome: 'Acampamento', sons: ['fogueira', 'grilos', 'riacho'] }, { nome: 'Praia ao entardecer', sons: ['mar', 'vento_suave'] }], ambiente_minutos: 0, ambiente_volume: 40,
+    ia_ativa: false, auto_janela: true, auto_conteudo: false, auto_so_musica: true, auto_reserva: '', auto_tabela: {}, auto_hora: false, auto_hora_inicio: 22, auto_hora_fim: 7, auto_volume: false,
     perfis: [{ nome: 'Reunião', programas: [], quando: 'microfone', ativo: false, ajustes: { modo: 2, propria_voz: true } }, { nome: 'Música', programas: ['spotify.exe'], quando: 'na_frente', ativo: true, ajustes: { modo: 1, eq: 7 } }],
   },
 };
-const PROGRAMAS = [{ id: 'claude_code', nome: 'Claude Code', ligado: false, responde: true, conta: true }, { id: 'claude_app', nome: 'Claude', ligado: false, responde: false, conta: null }, { id: 'ollama', nome: 'Ollama', ligado: false, responde: true, conta: null }];
-let GRAVACOES = [{ id: '20261224-1530', nome: '', quando: 1766600000, segundos: 754, microfone: '', lingua: 'pt', falas: [{ ms: 0, texto: 'Fala de exemplo.' }], lido: 1, transcrita: true, resumo: 'Resumo de exemplo.', trocas: [{ pergunta: 'Pergunta de exemplo?', resposta: 'Resposta de exemplo.' }] }];
+const PROGRAMAS = [{ id: 'claude_code', nome: 'Claude Code', ligado: false, conta: true }, { id: 'claude_app', nome: 'Claude', ligado: false, conta: null }];
 let estilos = [];
 let curva = null;
 let arquivo = { app: 'meus-buds', formato: 1, origem: 'windows', curvas: [{ nome: 'Graves', bandas: [6, 5, 3, 1, 0, 0, 0, 1, 2] }], preferencias: { tema: 'light', cor: 'gelo', alerta_bateria: 25 } };
@@ -64,18 +63,8 @@ const ACOES = {
   esquecer_movimentos: () => { visao.config.eixo_sim = visao.config.eixo_nao = null; muda(); },
   testar_cabeca: () => setTimeout(() => emite('gesto', { sim: true }), 1800),
   pausar_em: n => { visao.pausa = +n ? { minutos: +n, fim: Math.floor(Date.now() / 1000) + n * 60 } : null; muda(); },
-  foco: n => { visao.ia.foco = +n ? { minutos: +n, fim: Math.floor(Date.now() / 1000) + n * 60 } : null; muda(); },
   classificar: c => { visao.ia.conteudo = { categoria: c, genero: '', fonte: 'voce' }; muda(); },
   estilo: id => { if (id) ajusta({ chave: 'eq_bandas', valor: estilos.find(e => e.id === id).curva }); else ajusta({ chave: 'eq', valor: 0 }); visao.ia.curva = id ? 'estilo' : null; visao.ia.estilo = id || null; muda(); },
-  conversar: () => { visao.ia.conversa = visao.ia.conversa ? null : { fase: 'ouvindo', traduz: false, eu: '', ia: '' }; muda(); },
-  traduzir: () => { visao.ia.conversa = visao.ia.conversa ? null : { fase: 'ouvindo', traduz: true, eu: '', ia: '' }; muda(); },
-  gravar: () => { const g = visao.ia.gravador; g.gravando = g.gravando ? null : '20261225-1000'; g.desde = Date.now() / 1000; g.nivel = 40; if (g.gravando) GRAVACOES = [{ ...GRAVACOES.at(-1), id: g.gravando, segundos: 0, falas: [], resumo: '', trocas: [], transcrita: false }, ...GRAVACOES]; emite('gravacoes'); muda(); },
-  perguntar: a => { const [id, ...p] = a.split(':'); GRAVACOES.find(g => g.id === id).trocas.push({ pergunta: p.join(':'), resposta: 'Resposta de exemplo.' }); emite('gravacoes'); },
-  apagar_gravacao: id => { GRAVACOES = GRAVACOES.filter(g => g.id !== id); emite('gravacoes'); },
-  tirar_transcricao: () => { visao.ia.gravador.pronta = false; muda(); },
-  baixar_transcricao: () => { visao.ia.gravador.pronta = true; muda(); },
-  sugerir: () => { visao.ia.pensando = true; muda(); setTimeout(() => { visao.ia.pensando = false; visao.ia.sugestoes = [{ texto: 'Sugestão de exemplo', ajustes: { nivel_anc: 3 }, preferencias: {} }]; muda(); }, 400); },
-  sugestao: r => { visao.ia.sugestoes.splice(+r.split(':')[0], 1); visao.ia.mudou = r.endsWith('sim'); muda(); },
   desfazer_ia: () => { visao.ia.mudou = false; muda(); },
   perfil: n => { visao.perfil = n || null; visao.perfil_fixo = Boolean(n); muda(); },
 };
@@ -91,8 +80,6 @@ const FUNCOES = {
   desfazer_tudo: () => emite('aviso', { texto: 'Configuração original enviada ao fone.' }),
   restaurar_fabrica: ({ texto }) => emite(texto === 'RESTAURAR' ? 'aviso' : 'falhou', { chave: 'fabrica', texto: 'Simulação: nada foi enviado.' }),
   ia_programas: () => PROGRAMAS, ia_ligar: ({ id, sim }) => { PROGRAMAS.find(p => p.id === id).ligado = sim; return true; }, ia_prompt: () => 'Prompt de exemplo',
-  ia_gravacoes: () => GRAVACOES, ia_entradas: () => [{ id: 'a', nome: 'Microfone (Realtek Audio)', do_fone: false }, { id: 'f', nome: 'Headset (Buds4 Pro)', do_fone: true }],
-  ia_voz: () => ({ vozes: [{ id: 'maria', nome: 'Microsoft Maria', lingua: 'pt-BR' }], ouve: ['pt-BR'], consentiu: false }),
   ia_catalogo: async () => ({ categorias: [{ id: 'rock', nome: 'Rock' }, { id: 'filme', nome: 'Cinema' }], estilos: estilos = await (await fetch(new URL('../sons/estilos.json', import.meta.url))).json() }),
   janela: () => {},
   comeca: () => ({ atualiza: new URLSearchParams(location.search).has('atualiza'), versao: '0.0.0' }),

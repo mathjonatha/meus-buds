@@ -1,16 +1,10 @@
-use super::cerebro::{json_da, Cerebro, Papel};
-use super::{categoria, janela};
+use super::janela;
 use b4_windows::midia::Tocando;
 use b4_windows::web;
 use serde::{Deserialize, Serialize};
-use serde_json::{json, Value};
-use std::sync::atomic::AtomicBool;
-use std::sync::Mutex;
-use std::time::{Duration, Instant};
+use serde_json::Value;
 
 pub const VOZ: &str = "voz";
-const OCIOSO: Duration = Duration::from_secs(300);
-static CLASSIFICADOR: Mutex<Option<(String, Cerebro, Instant)>> = Mutex::new(None);
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Achado {
@@ -103,14 +97,6 @@ pub fn pelo_catalogo(t: &Tocando) -> Option<Achado> {
     do_catalogo(&serde_json::from_str(&r).ok()?, t)
 }
 
-pub fn da_resposta(r: &str) -> Option<Achado> {
-    let v = json_da(r)?;
-    let id = v["categoria"].as_str()?;
-    let id = if id == "outro" { id } else { categoria(id)?.id };
-    let genero: String = v["genero"].as_str().unwrap_or_default().chars().filter(|c| !c.is_control()).take(30).collect();
-    Some(Achado::novo(id, &genero, "ia"))
-}
-
 fn do_navegador(t: &Tocando) -> bool {
     let p = t.programa.to_lowercase();
     ["chrome", "msedge", "firefox", "brave", "opera", "vivaldi"].iter().any(|n| p.contains(n))
@@ -121,39 +107,15 @@ pub fn pela_janela(t: &Tocando, site: Option<&'static str>) -> Option<Achado> {
     Some(Achado::novo(janela::do_site(s)?, s, "janela"))
 }
 
-pub fn pela_ia(t: &Tocando, site: Option<&'static str>, tipo: &str) -> Option<Achado> {
-    let mut g = CLASSIFICADOR.lock().ok()?;
-    let mesmo = g.as_ref().is_some_and(|(x, _, _)| x == tipo);
-    if !mesmo {
-        *g = Some((tipo.into(), Cerebro::novo(tipo, Papel::Classifica).ok()?, Instant::now()));
-    }
-    let (_, c, usado) = g.as_mut()?;
-    *usado = Instant::now();
-    let curto = |s: &str| s.chars().take(200).collect::<String>();
-    let p = json!({ "titulo": curto(&t.titulo), "artista": curto(&t.artista), "album": curto(&t.album), "programa": curto(&t.programa), "video": t.video, "site": site.filter(|_| do_navegador(t)) });
-    let r = c.pergunta(&p.to_string(), &AtomicBool::new(false));
-    if r.is_err() {
-        *g = None;
-    }
-    da_resposta(&r.ok()?)
-}
-
-pub fn descansa(ja: bool) {
-    if let Ok(mut g) = CLASSIFICADOR.try_lock() {
-        if g.as_ref().is_some_and(|(_, _, t)| ja || t.elapsed() > OCIOSO) {
-            *g = None;
-        }
-    }
-}
-
-pub fn descobre(t: &Tocando, site: Option<&'static str>, ia: Option<&str>) -> Achado {
-    let achado = pela_regra(t).or_else(|| pela_janela(t, site)).or_else(|| pelo_catalogo(t)).or_else(|| pela_ia(t, site, ia?));
+pub fn descobre(t: &Tocando, site: Option<&'static str>) -> Achado {
+    let achado = pela_regra(t).or_else(|| pela_janela(t, site)).or_else(|| pelo_catalogo(t));
     achado.unwrap_or_else(|| Achado::novo("outro", "", "nada"))
 }
 
 #[cfg(test)]
 mod testes {
     use super::*;
+    use serde_json::json;
 
     fn t(titulo: &str, artista: &str, programa: &str) -> Tocando {
         Tocando { titulo: titulo.into(), artista: artista.into(), programa: programa.into(), tocando: true, ..Default::default() }
@@ -190,14 +152,6 @@ mod testes {
         assert_eq!(do_catalogo(&r, &t("Back In Black", "AC/DC", "")).unwrap().categoria, "rock");
         assert_eq!(do_catalogo(&r, &t("AC/DC - Back In Black (Official Video)", "acdcVEVO", "")).unwrap().categoria, "rock");
         assert_eq!(do_catalogo(&json!({}), &t("a", "b", "")), None);
-    }
-
-    #[test]
-    fn resposta_fora_da_lista_e_recusada() {
-        assert_eq!(da_resposta(r#"{"categoria":"jazz","genero":"Bebop"}"#), Some(Achado::novo("jazz", "Bebop", "ia")));
-        assert_eq!(da_resposta(r#"{"categoria":"apagar tudo"}"#), None);
-        assert_eq!(da_resposta("não sei"), None);
-        assert_eq!(da_resposta(&format!(r#"{{"categoria":"outro","genero":"{}"}}"#, "a".repeat(90))).unwrap().genero.len(), 30);
     }
 
     #[test]

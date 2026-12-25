@@ -158,44 +158,10 @@ pub fn ia_prompt() -> String {
     ia::ligacao::prompt()
 }
 
-#[tauri::command(async)]
-pub fn ia_gravacoes() -> Vec<ia::gravacao::Gravacao> {
-    ia::gravacao::todas()
-}
-
-#[tauri::command(async)]
-pub fn ia_entradas(c: C) -> Vec<audio::Entrada> {
-    b4_windows::inicia_com();
-    let endereco = c.visao.lock().ok().and_then(|v| v.as_ref()?.config.endereco).unwrap_or(0);
-    audio::entradas(endereco)
-}
-
-#[tauri::command(async)]
-pub fn ia_abrir_gravacao(id: String) {
-    let p = ia::gravacao::wav(&id);
-    if ia::gravacao::id_certo(&id) && p.is_file() {
-        sistema::abre(&p.display().to_string());
-    }
-}
-
-#[tauri::command(async)]
-pub fn ia_nomear(id: String, nome: String) {
-    let nome = nome.trim().chars().filter(|c| !c.is_control()).take(60).collect();
-    ia::gravacao::muda_a(&id, |g| g.nome = nome);
-}
-
 #[tauri::command]
 pub fn ia_catalogo() -> Value {
     let categorias: Vec<_> = ia::CATEGORIAS.iter().map(|c| json!({ "id": c.id, "nome": b4_idioma::tr(c.nome) })).collect();
     json!({ "categorias": categorias, "estilos": *ia::ESTILOS })
-}
-
-#[tauri::command(async)]
-pub fn ia_voz() -> Value {
-    b4_windows::inicia_com();
-    let l = b4_idioma::atual();
-    let vozes: Vec<_> = b4_windows::voz::vozes().into_iter().filter(|v| v.lingua.starts_with(l)).collect();
-    json!({ "vozes": vozes, "ouve": b4_windows::voz::linguas_que_ouve(), "consentiu": b4_windows::voz::fala_online() })
 }
 
 #[tauri::command(async)]
