@@ -177,7 +177,7 @@ Dentro de `.duas`, `b4-nivel` e `b4-ciclo` se arrumam em duas linhas quando a co
 |---|---|---|
 | Início | | Fones, baterias, modo e nível, onde o som está e "Trazer áudio para cá", troca, perfil, equalizador, estojo, achar os fones |
 | Som | Ouvir | Equalizador · Som inteligente · Ruído e som ambiente · Chamadas e vídeos · Ouvir pelo microfone |
-| | Automação | Troca entre aparelhos (com ajustes deste celular) · Perfis e lugares (com onde os fones ficaram) · Bateria e pausa (economia de bateria e pausar a música; vira Rotinas quando elas chegarem) |
+| | Automação | Troca entre aparelhos (com ajustes deste celular) · Perfis e lugares (com onde os fones ficaram) · Bateria e pausa (economia de bateria e pausar a música) |
 | Ajustes | Controles | Toques na haste (com a demonstração em 3D e apertar e segurar) · Cabeça e voz |
 | | Geral | Avisos e widgets · Aplicativo (aparência, permissões, exportar e importar) · Testes e restauração · Sobre |
 | | *(sem grupo, no fim)* | Idioma, com a escolha na própria linha |
