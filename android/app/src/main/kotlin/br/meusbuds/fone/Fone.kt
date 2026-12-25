@@ -20,6 +20,7 @@ import br.meusbuds.nucleo.Comando
 import br.meusbuds.nucleo.Confirmacao
 import br.meusbuds.nucleo.Consulta
 import br.meusbuds.nucleo.Estado
+import br.meusbuds.nucleo.JaAvisado
 import br.meusbuds.nucleo.Lugar
 import br.meusbuds.nucleo.Novidade
 import br.meusbuds.nucleo.Quadro
@@ -105,8 +106,8 @@ class Fone(private val ctx: Context) {
     private var outroEntrou = -VOLTA
     private var endereco: String? = null
     private var bandasReenviadas = 0L
-    private var avisouBateria = false
-    private val estojoFraco = AvisoDoEstojo()
+    val avisados = ctx.jaAvisados()
+    private val estojoFraco = AvisoDoEstojo(avisados)
     private var carga = AvisoDeCarga()
     private var bandasEsperadas: Job? = null
 
@@ -209,7 +210,7 @@ class Fone(private val ctx: Context) {
         marcado.value = false
         envio.limpa()
         movimento.esquece()
-        avisouBateria = false
+        avisados.outraConexao()
         carga = AvisoDeCarga()
         _buscando.value = false
         muda { desconectado() }
@@ -306,11 +307,10 @@ class Fone(private val ctx: Context) {
             if (_buscando.value) buscar(false)
         }
         val menor = listOf(e.esquerdo, e.direito).filter { !it.carregando && !it.lugar.noEstojo }.mapNotNull { it.bateria }.minOrNull()
-        if (menor != null && menor <= config.alertaBateria && !avisouBateria) {
-            avisouBateria = true
-            avisa(Aviso.BateriaBaixa)
+        if (menor != null && menor <= config.alertaBateria) {
+            if (avisados.primeiraVez(JaAvisado.Bateria)) avisa(Aviso.BateriaBaixa)
         } else if (menor != null && menor > config.alertaBateria + 5) {
-            avisouBateria = false
+            avisados.libera(JaAvisado.Bateria)
         }
     }
 

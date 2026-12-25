@@ -8,6 +8,7 @@ import br.meusbuds.fone.Aviso
 import br.meusbuds.fone.Fone
 import br.meusbuds.fone.tecla
 import br.meusbuds.nucleo.Gesto
+import br.meusbuds.nucleo.JaAvisado
 import br.meusbuds.popup.Cartao
 import br.meusbuds.popup.JanelaCartao
 import br.meusbuds.visual.tr
@@ -24,7 +25,7 @@ class ReageAoFone(private val ctx: Context, private val fone: Fone, private val 
     private fun CoroutineScope.reage(a: Aviso) {
         val c = fone.preferencias.config.value
         when (a) {
-            Aviso.Conectou -> if (c.cartaoAoConectar && !JanelaPrincipal.naTela) JanelaCartao.mostra(ctx, Cartao.Conectado)
+            Aviso.Conectou -> if (fone.avisados.primeiraVez(JaAvisado.Conexao) && c.cartaoAoConectar && !JanelaPrincipal.naTela) JanelaCartao.mostra(ctx, Cartao.Conectado)
             Aviso.BateriaBaixa -> if (!JanelaCartao.mostra(ctx, Cartao.Bateria)) {
                 notificacao.mostra(3, tr("Bateria do fone acabando"), tr("Coloque os fones no estojo quando puder."))
             }
