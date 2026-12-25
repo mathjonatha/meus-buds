@@ -1,4 +1,5 @@
 [
+{"id": "bang-olufsen-beoplay-eleven", "nome": "Bang & Olufsen Beoplay Eleven", "curva": [-4, 0, 2, 2, -2, 1, 2, -3, 1]},
 {"id": "bang-olufsen-beoplay-ex", "nome": "Bang & Olufsen Beoplay EX", "curva": [-2, 0, 4, 3, -3, 2, 0, -4, -1]},
 {"id": "beyerdynamic-amiron-100", "nome": "Beyerdynamic Amiron 100", "curva": [0, 1, 0, 4, -3, -1, 1, 2, -2]},
 {"id": "beyerdynamic-amiron-300", "nome": "Beyerdynamic Amiron 300", "curva": [-2, 2, 0, 4, -2, 2, -1, 0, -1]},
@@ -17,6 +18,7 @@
 {"id": "earfun-eh100", "nome": "EarFun EH100", "curva": [-2, 2, 4, 1, -5, 1, 4, -1, 0]},
 {"id": "earfun-free-pro", "nome": "EarFun Free Pro", "curva": [3, 1, 1, 1, -4, 1, 0, 0, -4]},
 {"id": "earfun-free-pro-3", "nome": "EarFun Free Pro 3", "curva": [2, 2, 2, 4, -2, 3, -7, 0, -1]},
+{"id": "edifier-neobuds-planar", "nome": "Edifier NeoBuds Planar", "curva": [0, -2, 1, 4, -3, 0, 0, 2, 3]},
 {"id": "edifier-neobuds-pro-2", "nome": "Edifier NeoBuds Pro 2", "curva": [2, 2, 1, 1, -1, 2, -2, -3, 3]},
 {"id": "edifier-stax-spirit-s10", "nome": "Edifier Stax Spirit S10", "curva": [-4, -1, 2, 3, 0, 2, -1, 0, 5]},
 {"id": "buds-fe", "nome": "Galaxy Buds FE", "curva": [0, -1, 1, 3, -3, 3, -2, -2, -1], "antiga": [-1, -1, 1, 1, -2, 1, -2, -2, 0]},
@@ -64,6 +66,7 @@
 {"id": "sony-linkbuds-s", "nome": "Sony LinkBuds S", "curva": [-3, 2, 2, 3, -1, 2, 0, -4, -1], "antiga": [-3, 0, 1, 1, -1, 0, -2, -4, -1]},
 {"id": "sony-xm5", "nome": "Sony WF-1000XM5", "curva": [-2, 2, 2, 2, -3, 2, 0, -2, 0], "antiga": [-3, 0, 1, 1, -2, 1, -1, -2, -1]},
 {"id": "sony-xm6", "nome": "Sony WF-1000XM6", "curva": [-3, 1, 1, 4, -3, 2, 2, -2, 1], "antiga": [-4, -1, 0, 2, -2, 1, 0, -2, 0]},
+{"id": "sony-wf-c710n", "nome": "Sony WF-C710N", "curva": [-1, 1, 2, 3, -2, 2, 2, -4, -1]},
 {"id": "soundcore-liberty-4-nc", "nome": "Soundcore Liberty 4 NC", "curva": [4, 3, 2, 2, -4, -1, -2, 2, -1]},
 {"id": "soundcore-liberty-4-pro", "nome": "Soundcore Liberty 4 Pro", "curva": [1, 3, 1, 3, -3, 4, -3, -2, -1]},
 {"id": "soundcore-liberty-5", "nome": "Soundcore Liberty 5", "curva": [3, 0, -4, 5, -4, 4, 0, -2, -2]},

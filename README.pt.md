@@ -59,7 +59,7 @@ Avisos ao conectar, painel rápido, notificação com os modos e um aviso discre
 | Salvar curvas do equalizador e enviar por link | ✓ | ✓ | ✓ |
 | Sons de ambiente sem interrupção: chuva, mar, lareira, ruídos, com as suas combinações e tempo para parar | ✓ | ✓ | ✓ |
 | Som inteligente: a curva muda com a música, o volume e a hora | ✓ | ✓ | |
-| Soar parecido com outro fone: 78 modelos, com busca | ✓ | ✓ | |
+| Soar parecido com outro fone: 81 modelos, com busca | ✓ | ✓ | |
 | Som que troca de aparelho ao dar play, com opção de deixar só no botão | ✓ | ✓ | |
 | Modo e equalizador próprios para cada aparelho | ✓ | ✓ | ✓ |
 | "Trazer para cá": passar o som para qualquer aparelho seu com um toque | ✓ | ✓ | ✓ |

@@ -59,7 +59,7 @@ Avisos al conectar, panel rápido, notificación con los modos y un aviso discre
 | Guardar curvas del ecualizador y enviarlas por enlace | ✓ | ✓ | ✓ |
 | Sonidos de ambiente sin interrupción: lluvia, mar, chimenea, ruidos, con tus combinaciones y temporizador | ✓ | ✓ | ✓ |
 | Sonido inteligente: la curva cambia con la música, el volumen y la hora | ✓ | ✓ | |
-| Sonar parecido a otros audífonos: 78 modelos, con búsqueda | ✓ | ✓ | |
+| Sonar parecido a otros audífonos: 81 modelos, con búsqueda | ✓ | ✓ | |
 | Sonido que cambia de dispositivo al reproducir, o solo con el botón si prefieres | ✓ | ✓ | |
 | Modo y ecualizador propios para cada dispositivo | ✓ | ✓ | ✓ |
 | "Traer aquí": pasar el sonido a cualquiera de tus dispositivos con un toque | ✓ | ✓ | ✓ |

@@ -59,7 +59,7 @@ Alerts when connected, a quick panel, a notification with the modes and a subtle
 | Save equalizer curves and send them as a link | ✓ | ✓ | ✓ |
 | Ambient sounds without interruption: rain, sea, fireplace, noise, with your own mixes and a timer | ✓ | ✓ | ✓ |
 | Smart sound: the curve changes with the music, the volume and the time of day | ✓ | ✓ | |
-| Sound similar to other earbuds: 78 models, with search | ✓ | ✓ | |
+| Sound similar to other earbuds: 81 models, with search | ✓ | ✓ | |
 | Sound that switches devices when you press play, or only with the button if you prefer | ✓ | ✓ | |
 | Separate mode and equalizer for each device | ✓ | ✓ | ✓ |
 | "Bring here": move the sound to any of your devices with one tap | ✓ | ✓ | ✓ |
