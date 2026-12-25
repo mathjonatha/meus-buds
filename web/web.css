@@ -6,6 +6,8 @@ html,body{height:100dvh}
 @media(display-mode:window-controls-overlay){
   .barra{height:env(titlebar-area-height,56px);padding-left:calc(env(titlebar-area-x,0px) + 22px);padding-right:calc(100vw - env(titlebar-area-x,0px) - env(titlebar-area-width,100vw) + 10px);-webkit-app-region:drag;app-region:drag}
   .barra button{-webkit-app-region:no-drag;app-region:no-drag}
+  b4-abas button{grid-auto-flow:column;align-items:center;gap:6px;font-size:var(--t-nota)}
+  b4-abas i{width:36px;height:24px}
 }
 @media(max-width:860px){
   #telas{overflow-y:auto}

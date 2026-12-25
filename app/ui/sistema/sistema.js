@@ -1,3 +1,4 @@
+import './componentes/abas/abas.js';
 import './componentes/segmento/segmento.js';
 import './componentes/pausa/pausa.js';
 import './componentes/nivel/nivel.js';

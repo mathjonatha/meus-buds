@@ -41,6 +41,8 @@ Tema: `data-theme="dark|light"` na raiz, ou nada para seguir o sistema. Cor: `da
 
 **Linha de nível.** A linha de carga deitada, para arrastar. Vale para todo ajuste de escala. Linha de 4 dp em `--toque`; a parte cheia vai de 10% da cor até a cor inteira; no valor, um ponto de 14 dp com brilho em volta (50% da cor, até 2,6 vezes o raio). Ao arrastar, o ponto cresce 16%. No balanço, a luz nasce no centro. Com até cinco passos, marcas de 1 dp mostram só os que faltam. Área de toque de 28 dp ou mais. Android: `pecas/Nivel.kt`; Windows e web: `componentes/nivel/`.
 
+**Menu principal** (escolhido pelo usuário em 25/12, entre cinco opções). O mesmo nos três apps: ícone, nome embaixo e, no item atual, o fundo em `--cor` com o ícone em `--sobre-cor`. **No computador, o topo é transparente:** as ondas do Início passam por trás dele. Nunca pôr fundo no topo. No celular, a barra fica embaixo, no tom do fundo.
+
 **Chave e marcadores** (escolhidos pelo usuário em 25/12, entre três opções de cada). Acendem com a mesma luz das barras (`--luz`).
 - **Chave:** cápsula cheia de 48 × 26. Desligada, em `--toque`, com a bolinha apagada à esquerda. Ligada, a luz enche a cápsula da esquerda para a direita e a bolinha brilha, com um aro de `--fundo` em volta.
 - **Marcador único:** anel com a bolinha de luz dentro. Só para opções **à mostra na tela** em que vale **uma**.
@@ -91,6 +93,7 @@ Todos são elementos HTML próprios com prefixo `b4-`. **A tela só declara; o c
 
 | Componente | Para quê | Atributos próprios |
 |---|---|---|
+| `b4-abas` | Menu principal: ícone em um fundo colorido e o nome embaixo. No Android, `NavigationBar` e `NavigationRail`, com os mesmos ícones | `itens` |
 | `b4-segmento` | Só o modo de ruído | `opcoes`, `grande` |
 | `b4-menu` | Escolher 1 opção, com qualquer quantidade | `opcoes`; `amostra` mostra a bolinha da cor |
 | `b4-procura` | Escolher 1 opção em lista longa, com campo de busca. A lista entra por `opcoes`, a escolha por `valor`, e avisa com `change`. A busca ignora acentos, espaços e hifens. No Android, `EscolhaComBusca`, em uma folha | `titulo`, `dica` |

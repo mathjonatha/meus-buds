@@ -1,5 +1,6 @@
 @import "tokens.css";
 @import "base.css";
+@import "componentes/abas/abas.css";
 @import "componentes/segmento/segmento.css";
 @import "componentes/nivel/nivel.css";
 @import "componentes/chave/chave.css";

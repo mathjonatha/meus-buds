@@ -6,6 +6,7 @@ import { $ } from '../nucleo/dom.js';
 $('#cores').innerHTML = ['fundo', 'alto', 'toque', 'fio', 'tinta', 'apagado', 'cor', 'sobre-cor', 'alerta'].map(c => `<div><i style="background:var(--${c})"></i><code>--${c}</code></div>`).join('');
 
 const PECAS = [
+  ['Menu principal', '<b4-abas itens="inicio som ia ajustes"></b4-abas>'],
   ['Escolha principal', '<b4-segmento campo="modo" opcoes="modos" grande aria-label="Modo de ruído"></b4-segmento>'],
   ['Escolha de uma opção', '<b4-menu config="tema" opcoes="temas" titulo="Tema"></b4-menu>'],
   ['Escolha com pesquisa', '<b4-procura titulo="Fone" dica="Procurar"></b4-procura>'],

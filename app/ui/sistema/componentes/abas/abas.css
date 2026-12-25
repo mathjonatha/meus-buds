@@ -1,0 +1,11 @@
+b4-abas{display:block}
+b4-abas nav{display:flex;gap:4px}
+b4-abas button{display:grid;justify-items:center;gap:1px;min-width:68px;padding:0 6px;color:var(--apagado);font-size:12px;line-height:17px;transition:color var(--rapido)}
+b4-abas button:hover,b4-abas [aria-current]{color:var(--tinta)}
+b4-abas i{position:relative;display:grid;place-items:center;width:48px;height:25px}
+b4-abas i::before{content:"";position:absolute;inset:0;border-radius:13px;background:var(--cor);opacity:0;transform:scaleX(.5);transition:opacity var(--normal),transform var(--normal) var(--sai)}
+b4-abas button:not([aria-current]):hover i::before{background:var(--toque);opacity:.7;transform:none}
+b4-abas [aria-current] i::before{opacity:1;transform:none}
+b4-abas [aria-current] svg{color:var(--sobre-cor)}
+b4-abas svg{position:relative;width:19px;height:19px;stroke-width:2;transition:color var(--rapido)}
+b4-abas [data-ir=inicio] path{fill:currentColor;stroke:none}
