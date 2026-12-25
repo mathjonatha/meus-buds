@@ -104,6 +104,12 @@ class TelasTeste {
         campo.text = texto
     }
 
+    private fun sobeALista(ate: String) = repeat(25) {
+        if (celular.wait(Until.hasObject(By.pkg(ctx.packageName).text(ate)), 400)) return
+        val meio = celular.displayWidth / 2
+        celular.swipe(meio, (celular.displayHeight * .4).toInt(), meio, (celular.displayHeight * .8).toInt(), 60)
+    }
+
     private fun vai(aba: String, pagina: String) {
         toca(aba)
         desceAte(pagina).click()
@@ -226,7 +232,9 @@ class TelasTeste {
         procura("xm5")
         toca("Sony WF-1000XM5")
         espera("a curva não entrou") { fone.estado.value.ajustes.eqBandas == ESTILOS.first { it.id == "sony-xm5" }.curva }
+        assertTrue("a lista não fechou", celular.wait(Until.gone(By.pkg(ctx.packageName).clazz("android.widget.EditText")), 5000))
         toca("Sony WF-1000XM5")
+        sobeALista("Meu fone, sem imitar")
         toca("Meu fone, sem imitar")
         espera("não voltou ao que era") { fone.estado.value.ajustes.eq == 1 }
     }
