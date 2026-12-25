@@ -84,13 +84,13 @@ fun Chave(titulo: String, descricao: String? = null, ligado: Boolean, ativo: Boo
 }
 
 @Composable
-fun Marca(titulo: String, descricao: String? = null, marcado: Boolean, ativo: Boolean = true, muda: (Boolean) -> Unit) {
+fun Marca(titulo: String, descricao: String? = null, marcado: Boolean, ativo: Boolean = true, unica: Boolean = false, muda: (Boolean) -> Unit) {
     val toque = LocalHapticFeedback.current
-    Linha(titulo, descricao, Modifier.toggleable(marcado, enabled = ativo, role = Role.Checkbox) {
+    Linha(titulo, descricao, Modifier.toggleable(marcado, enabled = ativo, role = if (unica) Role.RadioButton else Role.Checkbox) {
         toque.performHapticFeedback(if (it) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff)
         muda(it)
     }, ativo) {
-        Marcador(marcado)
+        if (unica) MarcadorUnico(marcado) else Marcador(marcado)
     }
 }
 

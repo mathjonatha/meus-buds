@@ -54,6 +54,7 @@ Avisos al conectar, panel rápido, notificación con los modos y un aviso discre
 | Batería de cada audífono y del estuche | ✓ | ✓ | ✓ |
 | Avisos de estuche con poca carga y de audífonos cargados | ✓ | ✓ | ✓ |
 | Salud de la batería: cuánto dura una carga de cada audífono | ✓ | ✓ | |
+| Ahorro de batería: con poca carga, apaga lo que más gasta y luego lo devuelve | ✓ | ✓ | |
 | Cancelación de ruido, sonido ambiente y adaptativo, con intensidad | ✓ | ✓ | ✓ |
 | Ecualizador listo o hecho por ti | ✓ | ✓ | ✓ |
 | Guardar curvas del ecualizador y enviarlas por enlace | ✓ | ✓ | ✓ |

@@ -41,7 +41,12 @@ Tema: `data-theme="dark|light"` na raiz, ou nada para seguir o sistema. Cor: `da
 
 **Linha de nível.** A linha de carga deitada, para arrastar. Vale para todo ajuste de escala. Linha de 4 dp em `--toque`; a parte cheia vai de 10% da cor até a cor inteira; no valor, um ponto de 14 dp com brilho em volta (50% da cor, até 2,6 vezes o raio). Ao arrastar, o ponto cresce 16%. No balanço, a luz nasce no centro. Com até cinco passos, marcas de 1 dp mostram só os que faltam. Área de toque de 28 dp ou mais. Android: `pecas/Nivel.kt`; Windows e web: `componentes/nivel/`.
 
-**Chave e marcador.** Usam o mesmo ponto de luz, para o app inteiro acender do mesmo jeito. A chave é uma linha de nível curta: desligada, o ponto fica apagado à esquerda; ligada, corre para a direita, a linha se enche de luz e o ponto brilha. O marcador é só o ponto: um anel vazio que se enche e brilha ao tocar. **Nunca usar o checkbox do navegador nem o do sistema.** Um teste confere.
+**Chave e marcadores** (escolhidos pelo usuário em 25/12, entre três opções de cada). Acendem com a mesma luz das barras (`--luz`).
+- **Chave:** cápsula cheia de 48 × 26. Desligada, em `--toque`, com a bolinha apagada à esquerda. Ligada, a luz enche a cápsula da esquerda para a direita e a bolinha brilha, com um aro de `--fundo` em volta.
+- **Marcador único:** anel com a bolinha de luz dentro. Só para opções **à mostra na tela** em que vale **uma**.
+- **Marcador múltiplo:** quadrado de cantos arredondados que se enche de cor enquanto o visto se desenha. Só quando dá para marcar **várias**.
+- **Lista que abre (drop) nunca leva marcador** (`b4-menu`, `b4-procura`, `Escolha`, `EscolhaComBusca`): ela já é de escolha única, e o item atual colorido basta. Regra do usuário, 25/12.
+- **Nunca usar o checkbox do navegador nem o do sistema.** Um teste confere.
 
 **Ondas.** São o ruído de fora chegando aos fones. As contas são as mesmas nos dois apps (`campo/ondas.js` e `pecas/Ondas.kt`).
 
@@ -90,6 +95,7 @@ Todos são elementos HTML próprios com prefixo `b4-`. **A tela só declara; o c
 | `b4-menu` | Escolher 1 opção, com qualquer quantidade | `opcoes`; `amostra` mostra a bolinha da cor |
 | `b4-procura` | Escolher 1 opção em lista longa, com campo de busca. A lista entra por `opcoes`, a escolha por `valor`, e avisa com `change`. A busca ignora acentos, espaços e hifens. No Android, `EscolhaComBusca`, em uma folha | `titulo`, `dica` |
 | `b4-chave` | Ligar e desligar | – |
+| `b4-marcas` | Marcar opções **à mostra na tela**, uma por linha: várias (guarda a lista) ou, com `unica`, uma só. No Android, uma `Marca` por item | `opcoes`, `unica` |
 | `b4-nivel` | Valor em uma escala. No formato `de`, conta de 1 a 5 e mostra as marcas | `min`, `max`, `passo`, `formato` (`de`, `lados`, `%`, `°`), `solto` |
 | `b4-ciclo` | Modos que o toque longo percorre | – |
 | `b4-acao` | O que um gesto ou toque faz | `solto` |
@@ -206,7 +212,6 @@ Dentro de `.duas`, `b4-nivel` e `b4-ciclo` se arrumam em duas linhas quando a co
 - **Detectar sirenes nasce desmarcado**, com o motivo na descrição: é segurança.
 - **Enquanto economiza**, o Início mostra "Economizando bateria" com "Desligar por agora", logo abaixo do modo de ruído. No Windows é uma linha de texto com `elo` (classe `poupa`); no Android, uma `Linha`. A mesma linha aparece no alto da página, com o que foi desligado.
 - **Aviso:** o cartão de bateria, com o texto trocado por "Economia ligada. Desligado: …". Só lista o que estava ligado de verdade. A cápsula de modo não aparece junto.
-- `grupo` é o rótulo pequeno que separa itens dentro de uma seção.
 - **Nenhuma promessa de minutos** na tela sem medição.
 
 ## 4b-4. Aba Inteligência (só no Windows)
@@ -234,8 +239,9 @@ Tudo o que usa IA fica nela, em `telas/inteligencia.js`. A web não recebe o arq
 | Escolher **uma** opção de uma lista fechada, com qualquer quantidade | `Escolha`: título à esquerda, valor atual na cor de destaque e seta à direita. A linha inteira abre a lista |
 | Escolher uma **cor** | `Escolha` com `amostra`: bolinha de 16 dp ao lado do nome, na linha e na lista |
 | **Modo de ruído** | `Segmento`. É o único: é o controle principal do app, usado várias vezes ao dia |
-| Ligar e desligar uma função | `Chave`: a linha de luz em miniatura |
-| Marcar **o que entra** em uma função já ligada, um item por linha | `Marca` no Android, `input.marcador` no Windows e na web |
+| Ligar e desligar uma função | `Chave` |
+| Marcar **várias** opções, uma por linha | `b4-marcas` no Windows e na web; `Marca` (`Marcador`) no Android |
+| Escolher **uma** em uma lista longa, com busca | `EscolhaComBusca` e `b4-procura`, só com texto |
 | Valor em uma escala | `Nivel` |
 | **Várias** marcadas ao mesmo tempo, sugestão de nome, curva salva ou demonstração | `Ficha` dentro de `Fileira` |
 | Fazer algo agora | `Botao` |
@@ -246,8 +252,8 @@ A explicação da opção escolhida vai na descrição da própria `Escolha`, nu
 
 | Peça | Medida |
 |---|---|
-| Chave (`Interruptor`) | 42 × 24 dp; linha de 4 dp e ponto de 14 dp, 20% menor e sem luz quando desligada |
-| Marcador (`Marcador`) | 24 × 24 dp; ponto de 14 dp |
+| Chave (`Interruptor`) | 48 × 26 dp; bolinha de 14 dp desligada e 16 dp ligada |
+| Marcadores | 24 × 24 dp, fio de 2 dp |
 | Botão dentro de linha | 38 dp de altura, letra `ficha` (14), raio 12 |
 | Botão solto ou em janela | 48 dp de altura, letra `texto` (16), raio 14 |
 

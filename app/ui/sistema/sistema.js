@@ -2,6 +2,7 @@ import './componentes/segmento/segmento.js';
 import './componentes/pausa/pausa.js';
 import './componentes/nivel/nivel.js';
 import './componentes/chave/chave.js';
+import './componentes/marcas/marcas.js';
 import './componentes/menu/menu.js';
 import './componentes/procura/procura.js';
 import './componentes/bateria/bateria.js';

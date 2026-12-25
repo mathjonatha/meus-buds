@@ -19,6 +19,7 @@
   --sombra:0 0 0 1px var(--fio),0 14px 34px #0007;
   --sombra-p:0 1px 5px #0006;
   --veu:#0008;
+  --luz:0 0 12px 2px color-mix(in srgb,var(--cor) 50%,transparent);
   --brilho:#fff9;
   --fechar:#c42b1c;--sobre-fechar:#fff;
 }

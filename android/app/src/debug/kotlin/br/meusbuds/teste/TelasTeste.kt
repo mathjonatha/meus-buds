@@ -98,6 +98,12 @@ class TelasTeste {
         acha(texto).click()
     }
 
+    private fun procura(texto: String) {
+        val campo = celular.wait(Until.findObject(By.pkg(ctx.packageName).clazz("android.widget.EditText")), 5000)
+        assertNotNull("sem campo de busca", campo)
+        campo.text = texto
+    }
+
     private fun vai(aba: String, pagina: String) {
         toca(aba)
         desceAte(pagina).click()
@@ -217,6 +223,7 @@ class TelasTeste {
         fone.ajusta(Campos.eq, 1)
         vai("Som", "Som inteligente")
         desceAte("Meu fone, sem imitar").click()
+        procura("xm5")
         toca("Sony WF-1000XM5")
         espera("a curva não entrou") { fone.estado.value.ajustes.eqBandas == ESTILOS.first { it.id == "sony-xm5" }.curva }
         toca("Sony WF-1000XM5")

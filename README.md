@@ -54,6 +54,7 @@ Alerts when connected, a quick panel, a notification with the modes and a subtle
 | Battery of each earbud and the case | ✓ | ✓ | ✓ |
 | Alerts for low case battery and for charged earbuds | ✓ | ✓ | ✓ |
 | Battery health: how long one charge of each earbud lasts | ✓ | ✓ | |
+| Battery saver: on low charge, turns off what uses the most and then brings it back | ✓ | ✓ | |
 | Noise cancelling, ambient sound and adaptive, with strength | ✓ | ✓ | ✓ |
 | Ready-made equalizer or your own | ✓ | ✓ | ✓ |
 | Save equalizer curves and send them as a link | ✓ | ✓ | ✓ |

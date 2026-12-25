@@ -14,6 +14,8 @@ const PECAS = [
   ['Nível', '<b4-nivel campo="nivel_anc" titulo="Intensidade do ANC"></b4-nivel>'],
   ['Nível com centro', '<b4-nivel campo="balanco" min="0" max="32" formato="lados" titulo="Balanço"></b4-nivel>'],
   ['Ligar e desligar', '<b4-chave campo="sirene" titulo="Detectar sirenes" descricao="Deixa passar alarmes e sirenes"></b4-chave>'],
+  ['Marcar várias opções', '<b4-marcas config="economia_itens" opcoes="economia" titulo="O que desligar"></b4-marcas>'],
+  ['Marcar uma opção à mostra', '<b4-marcas unica config="alcance" opcoes="alcances" titulo="Distância"></b4-marcas>'],
   ['Lista de opções', '<b4-menu config="posicao_cartao" opcoes="posicoes" titulo="Lugar do cartão"></b4-menu>'],
   ['Conjunto de modos', '<b4-ciclo campo="ciclo_e" titulo="Alternar entre"></b4-ciclo>'],
   ['Escolha de ação', '<b4-acao config="gesto_sim" titulo="Ao fazer sim"></b4-acao>'],

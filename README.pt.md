@@ -54,6 +54,7 @@ Avisos ao conectar, painel rápido, notificação com os modos e um aviso discre
 | Bateria de cada fone e do estojo | ✓ | ✓ | ✓ |
 | Avisos de estojo com pouca carga e de fones carregados | ✓ | ✓ | ✓ |
 | Saúde da bateria: quanto dura uma carga de cada fone | ✓ | ✓ | |
+| Economia de bateria: com pouca carga, desliga o que gasta mais e depois devolve | ✓ | ✓ | |
 | Cancelamento de ruído, som ambiente e adaptativo, com intensidade | ✓ | ✓ | ✓ |
 | Equalizador pronto ou feito por você | ✓ | ✓ | ✓ |
 | Salvar curvas do equalizador e enviar por link | ✓ | ✓ | ✓ |
