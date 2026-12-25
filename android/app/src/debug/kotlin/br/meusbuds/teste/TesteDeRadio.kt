@@ -11,15 +11,18 @@ import android.content.Context
 import android.content.Intent
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
 import br.meusbuds.fone
 import br.meusbuds.fone.adaptador
 import br.meusbuds.nucleo.Anuncio
+import java.io.File
 
 class TesteDeRadio : BroadcastReceiver() {
     @SuppressLint("MissingPermission")
     override fun onReceive(ctx: Context, i: Intent) {
         val radio = ctx.adaptador?.bluetoothLeScanner ?: return
         val minutos = i.getIntExtra("minutos", 0)
+        if (minutos > 0 && i.hasExtra("sinal")) return mede(ctx, radio, minutos)
         if (minutos > 0) return escuta(ctx, radio, minutos)
         val nome = ScanFilter.Builder().setDeviceName(Anuncio.NOME).build()
         val marca = ScanFilter.Builder().setManufacturerData(SAMSUNG, byteArrayOf()).build()
@@ -49,6 +52,36 @@ class TesteDeRadio : BroadcastReceiver() {
             }
             espera.finish()
         }, 8000)
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun mede(ctx: Context, radio: BluetoothLeScanner, minutos: Int) {
+        val arquivo = File(ctx.filesDir, "sinal.csv").apply { writeText("segundo,leituras,mais_forte,media,em_uso,situacao,esquerdo,direito,tela\n") }
+        val lidos = mutableListOf<Int>()
+        var emUso: Boolean? = null
+        val cb = object : ScanCallback() {
+            override fun onScanResult(tipo: Int, r: ScanResult) {
+                val a = r.scanRecord?.bytes?.let(Anuncio::le) ?: return
+                emUso = a.emUso
+                lidos += r.rssi
+            }
+        }
+        val filtro = ScanFilter.Builder().setDeviceName(Anuncio.NOME).build()
+        radio.startScan(listOf(filtro), ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build(), cb)
+        val tela = ctx.getSystemService(PowerManager::class.java)
+        val vez = Handler(Looper.getMainLooper())
+        repeat(minutos * 60) { n ->
+            vez.postDelayed({
+                val e = ctx.fone.estado.value
+                val media = if (lidos.isEmpty()) "" else lidos.average().toInt().toString()
+                val linha = listOf(n + 1, lidos.size, lidos.maxOrNull() ?: "", media, emUso ?: "", ctx.fone.situacao.value, e.esquerdo.lugar, e.direito.lugar, tela.isInteractive)
+                arquivo.appendText(linha.joinToString(",") + "\n")
+                lidos.clear()
+                emUso = null
+                if (n == minutos * 60 - 1) radio.stopScan(cb)
+            }, (n + 1) * 1000L)
+        }
+        ctx.fone.diario.escreve("medindo o sinal por $minutos min")
     }
 
     @SuppressLint("MissingPermission")
