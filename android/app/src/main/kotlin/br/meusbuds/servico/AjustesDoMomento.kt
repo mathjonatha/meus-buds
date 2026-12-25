@@ -9,11 +9,7 @@ import br.meusbuds.nucleo.Daqui
 import br.meusbuds.nucleo.Item
 import br.meusbuds.poeEDevolve
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.asExecutor
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -27,13 +23,6 @@ class AjustesDoMomento(ctx: Context, private val fone: Fone) {
     private val audio = ctx.getSystemService(AudioManager::class.java)
     private val daqui = Daqui()
     private val config get() = fone.preferencias.config.value
-
-    private val emChamada = callbackFlow {
-        val aviso = AudioManager.OnModeChangedListener { trySend(it) }
-        audio.addOnModeChangedListener(Dispatchers.Default.asExecutor(), aviso)
-        trySend(audio.mode)
-        awaitClose { audio.removeOnModeChangedListener(aviso) }
-    }.map { it == AudioManager.MODE_IN_CALL || it == AudioManager.MODE_IN_COMMUNICATION }.distinctUntilChanged()
 
     fun observa(escopo: CoroutineScope) {
         escopo.launch {
@@ -52,7 +41,7 @@ class AjustesDoMomento(ctx: Context, private val fone: Fone) {
         }
         escopo.launch {
             val ligada = fone.preferencias.config.map { if (it.reuniao) it.reuniaoModo else null }
-            combine(emChamada, fone.situacao, ligada) { fala, s, modo -> modo.takeIf { fala && s == Situacao.Conectado } }
+            combine(audio.emChamada(), fone.situacao, ligada) { fala, s, modo -> modo.takeIf { fala && s == Situacao.Conectado } }
                 .distinctUntilChanged().collectLatest { modo ->
                     delay(if (modo == null) SOLTOU else FIRMEZA)
                     if (modo != null) fone.diario.escreve("chamada: usando o perfil de reunião")

@@ -228,7 +228,7 @@ checksum = "107d767ae7f210ff0fc54d5c3a5b82d419af40bac5d038cc0a8a85c1c9720d0c"
 
 [[package]]
 name = "b4-app"
-version = "0.1.10"
+version = "0.1.11"
 dependencies = [
  "b4-idioma",
  "b4-protocolo",
@@ -236,6 +236,7 @@ dependencies = [
  "semver",
  "serde",
  "serde_json",
+ "sha2",
  "tauri",
  "tauri-build",
  "tauri-plugin-autostart",
@@ -247,7 +248,7 @@ dependencies = [
 
 [[package]]
 name = "b4-extensao"
-version = "0.1.10"
+version = "0.1.11"
 dependencies = [
  "b4-idioma",
  "serde",
@@ -260,14 +261,14 @@ dependencies = [
 
 [[package]]
 name = "b4-idioma"
-version = "0.1.10"
+version = "0.1.11"
 dependencies = [
  "serde_json",
 ]
 
 [[package]]
 name = "b4-instalador"
-version = "0.1.10"
+version = "0.1.11"
 dependencies = [
  "b4-idioma",
  "b4-windows",
@@ -280,7 +281,7 @@ dependencies = [
 
 [[package]]
 name = "b4-protocolo"
-version = "0.1.10"
+version = "0.1.11"
 dependencies = [
  "serde",
  "serde_json",
@@ -288,7 +289,7 @@ dependencies = [
 
 [[package]]
 name = "b4-web"
-version = "0.1.10"
+version = "0.1.11"
 dependencies = [
  "b4-protocolo",
  "serde",
@@ -297,13 +298,14 @@ dependencies = [
 
 [[package]]
 name = "b4-windows"
-version = "0.1.10"
+version = "0.1.11"
 dependencies = [
  "b4-idioma",
  "b4-protocolo",
  "serde",
  "serde_json",
  "windows 0.61.3",
+ "windows-future 0.2.1",
  "windows-numerics 0.2.0",
 ]
 
@@ -3130,6 +3132,8 @@ version = "1.0.157"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc"
 dependencies = [
+ "foldhash",
+ "indexmap 2.15.0",
  "itoa",
  "memchr",
  "serde",

@@ -17,17 +17,22 @@ import br.meusbuds.config.Tema
 import br.meusbuds.fone
 import br.meusbuds.fone.Demonstracao
 import br.meusbuds.lugar.LugaresSalvos
+import br.meusbuds.nucleo.CATALOGO_DE_SONS
 import br.meusbuds.nucleo.Campos
 import br.meusbuds.nucleo.ETAPAS_DO_COMECO
 import br.meusbuds.nucleo.NotificacaoFixa
 import br.meusbuds.nucleo.Perfil
+import br.meusbuds.nucleo.SomInteligente
+import br.meusbuds.nucleo.SonsDeAmbiente
 import br.meusbuds.permissao.PrimeiroUso
+import br.meusbuds.poeEDevolve
 import br.meusbuds.servico.Mudo
 import br.meusbuds.servico.PausaDaMusica
+import br.meusbuds.som.ServicoDoAmbiente
+import br.meusbuds.som.SomDoArquivo
 import br.meusbuds.telas.Aba
 import br.meusbuds.telas.Edicao
 import br.meusbuds.visual.APARELHO
-import java.util.regex.Pattern
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -37,6 +42,8 @@ import org.junit.Assume.assumeFalse
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
+import java.time.LocalTime
+import java.util.regex.Pattern
 
 class TelasTeste {
     private val instrumentos = InstrumentationRegistry.getInstrumentation()
@@ -167,6 +174,39 @@ class TelasTeste {
         toca("Casa")
         toca("Nenhum")
         espera("não voltou ao que era", 6000) { modo == 1 }
+    }
+
+    @Test fun somDeAmbienteTocaPeloInicioEPara() {
+        prefere { copy(sons = SonsDeAmbiente(volume = 0)) }
+        desceAte("Escolher sons").click()
+        toca("Ruídos"); toca("Ruído rosa")
+        espera("não começou") { ServicoDoAmbiente.situacao.value.ligado }
+        toca("Chuva"); toca("Chuva leve")
+        espera("não juntou") { fone.preferencias.config.value.sons.escolhidos == listOf("rosa", "chuva_leve") }
+        Thread.sleep(2000)
+        assertTrue("parou sozinho", ServicoDoAmbiente.situacao.value.ligado)
+        ServicoDoAmbiente.desliga(ctx)
+        espera("não parou") { !ServicoDoAmbiente.situacao.value.ligado }
+    }
+
+    @Test fun todosOsSonsAbremNoAparelho() {
+        CATALOGO_DE_SONS.values.filter { it.bytes != null }.forEach { s ->
+            val som = SomDoArquivo(ctx.assets.openFd("${s.id}.m4a"))
+            repeat(2) {
+                assertTrue(s.id, generateSequence { som.pedaco() }.take(40).any { p -> p.any { it.toInt() != 0 } })
+                som.recomeca()
+            }
+            som.fecha()
+        }
+    }
+
+    @Test fun somInteligenteEntraEDevolve() {
+        val hora = LocalTime.now().hour
+        prefere { copy(inteligente = SomInteligente(pelaHora = true, noiteDe = hora, noiteAte = (hora + 2) % 24)) }
+        fone.ajusta(Campos.eq, 1)
+        espera("a curva não entrou", 8000) { ctx.poeEDevolve.naCurva.value }
+        prefere { copy(inteligente = SomInteligente()) }
+        espera("não voltou ao que era", 8000) { fone.estado.value.ajustes.eq == 1 && !ctx.poeEDevolve.naCurva.value }
     }
 
     @Test fun modoMudaComONivelDele() {

@@ -40,7 +40,7 @@ fn curva_do_link(link: &str) -> Option<&str> {
 
 fn permitida(a: &str) -> bool {
     let nome = a.split(':').next().unwrap_or("");
-    matches!(nome, "modo" | "ruido" | "eq" | "conversa" | "trazer" | "conectar" | "desconectar" | "microfone" | "ouvir" | "pausar_em" | "tocar" | "proxima" | "anterior" | "painel" | "janela" | "perfil")
+    matches!(nome, "modo" | "ruido" | "eq" | "conversa" | "trazer" | "conectar" | "desconectar" | "microfone" | "ouvir" | "pausar_em" | "tocar" | "proxima" | "anterior" | "painel" | "janela" | "perfil" | "foco" | "ambiente" | "mistura" | "conversar" | "traduzir" | "gravar")
 }
 
 #[cfg(test)]

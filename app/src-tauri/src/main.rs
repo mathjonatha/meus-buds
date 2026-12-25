@@ -5,6 +5,7 @@ mod comandos;
 mod config;
 mod desinstala;
 mod diario;
+mod ia;
 mod integracao;
 mod janelas;
 mod motor;
@@ -42,6 +43,11 @@ impl Central {
 
 fn main() {
     std::panic::set_hook(Box::new(|p| diario::escreve(&format!("FALHA: {p}"))));
+    match std::env::args().nth(1).as_deref() {
+        Some(ia::ponte::PEDIDO) => return ia::ponte::roda(),
+        Some(ia::ponte::AVISAR) => return ia::ponte::avisa(),
+        _ => {}
+    }
     let mut config = config::Config::carrega();
     config.aplica_idioma();
     if std::env::args().any(|a| a == desinstala::PEDIDO) {
@@ -83,6 +89,15 @@ fn main() {
             comandos::escolher_preferencias,
             comandos::importar_preferencias,
             comandos::descartar_preferencias,
+            comandos::ia_programas,
+            comandos::ia_ligar,
+            comandos::ia_prompt,
+            comandos::ia_voz,
+            comandos::ia_catalogo,
+            comandos::ia_gravacoes,
+            comandos::ia_entradas,
+            comandos::ia_abrir_gravacao,
+            comandos::ia_nomear,
         ])
         .setup(move |app| {
             let h = app.handle().clone();
@@ -91,6 +106,7 @@ fn main() {
             let saida = saida::Tauri(h.clone());
             std::thread::Builder::new().name("motor".into()).spawn(move || Motor::novo(Box::new(saida), tx, config).roda(rx))?;
             integracao::atualizacao::restaura(&h);
+            ia::ponte::serve(&h);
             std::thread::spawn(|| {
                 std::thread::sleep(ESPERA_O_INSTALADOR);
                 b4_windows::sistema::limpa_rascunhos();

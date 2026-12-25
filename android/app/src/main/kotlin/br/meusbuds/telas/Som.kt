@@ -13,7 +13,6 @@ import br.meusbuds.pecas.Secao
 import br.meusbuds.pecas.Segmento
 import br.meusbuds.pecas.bandasDe
 import br.meusbuds.visual.APARELHO
-import br.meusbuds.visual.EQ
 import br.meusbuds.visual.MODOS
 import br.meusbuds.visual.TEMPOS
 import br.meusbuds.visual.tr
@@ -23,7 +22,7 @@ fun AjustaEqualizador() {
     val fone = LocalFone.current
     val e = estadoDoFone()
     val a = e.ajustes
-    Escolha(Campos.eq, tr("Curva"), EQ)
+    Escolha(Campos.eq, tr("Curva"), equalizadores())
     Equalizador(bandasDe(a), Modifier.padding(top = 8.dp), e.sincronizado) { fone.ajusta(Campos.eqBandas, it) }
     Curvas()
     Nivel(Campos.balanco, tr("Balanço"), 0..32, doMeio = true) {

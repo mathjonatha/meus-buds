@@ -21,6 +21,7 @@ import br.meusbuds.fone.Situacao
 import br.meusbuds.fone.aparelho
 import br.meusbuds.fone.ehOFone
 import br.meusbuds.lugar.UltimoLugar
+import br.meusbuds.momento.SomDoMomento
 import br.meusbuds.nucleo.Estado
 import br.meusbuds.nucleo.Frente
 import br.meusbuds.nucleo.NotificacaoFixa
@@ -77,6 +78,7 @@ class ServicoFone : LifecycleService() {
         ReageAMusica(this, fone).observa(lifecycleScope)
         ReageAoFone(this, fone, notificacao).observa(lifecycleScope)
         AjustesDoMomento(this, fone).observa(lifecycleScope)
+        SomDoMomento(this, fone).observa(lifecycleScope)
         AvisoDeModo(this, fone).observa(lifecycleScope)
         SaudeDaBateria.observa(this, fone, lifecycleScope)
         UltimoLugar.observa(this, fone, lifecycleScope, ::segura)

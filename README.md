@@ -57,6 +57,8 @@ Alerts when connected, a quick panel, a notification with the modes and a subtle
 | Noise cancelling, ambient sound and adaptive, with strength | ✓ | ✓ | ✓ |
 | Ready-made equalizer or your own | ✓ | ✓ | ✓ |
 | Save equalizer curves and send them as a link | ✓ | ✓ | ✓ |
+| Ambient sounds without interruption: rain, sea, fireplace, noise, with your own mixes and a timer | ✓ | ✓ | ✓ |
+| Smart sound: the curve changes with the music, the volume and the time of day | ✓ | ✓ | |
 | Sound that switches devices when you press play, or only with the button if you prefer | ✓ | ✓ | |
 | Separate mode and equalizer for each device | ✓ | ✓ | ✓ |
 | "Bring here": move the sound to any of your devices with one tap | ✓ | ✓ | ✓ |
@@ -81,6 +83,7 @@ Alerts when connected, a quick panel, a notification with the modes and a subtle
 | Posture reminder | ✓ | ✓ | ✓ |
 | Keyboard shortcuts and taskbar buttons | ✓ | | |
 | Commands in the PowerToys Palette | ✓ | | |
+| Intelligence tab, off until you turn it on: control the earbuds from your AI assistant, talk to it, translate, record and transcribe | ✓ | | |
 | Notification with battery and modes, which can be discreet or off | | ✓ | |
 | Six widgets and quick tile | | ✓ | |
 | Profiles that change several settings at once, on their own at home, at work or out | | ✓ | |
@@ -115,7 +118,9 @@ Use one app at a time on each device: close Galaxy Wearable or any other earbuds
 
 - Made for the **Galaxy Buds4 Pro**. Other models have not been tested.
 - The app **does not update the earbuds' software**.
-- Starting with version 0.1.4, the app looks for new versions of itself on GitHub. It is the only internet connection it makes, and you can turn it off in **Settings**, inside **About**, under **Update automatically**.
+- The app looks for new versions of itself on GitHub. You can turn it off in **Settings**, inside **About**, under **Update automatically**.
+- Everything else that uses the internet starts off. **Smart sound** sends the title and artist of what is playing to Apple's music catalog. The **Intelligence** tab, on Windows, uses the AI program you connect, with your own account, and says in each option what leaves the computer.
+- On Android, Smart sound asks for notification access, the only way the system lets an app see what is playing. The app does not receive or read your notifications.
 - On Android, the earbuds' place and your saved places stay only on the device. Location is optional and starts off.
 - Use it on the computer, the phone and the tablet, on as many as you like. If the sound does not come by itself, tap **Bring here**.
 - It is a personal project, free and not affiliated with Samsung. Galaxy Buds is a Samsung trademark.
@@ -123,5 +128,6 @@ Use one app at a time on each device: close Galaxy Wearable or any other earbuds
 ## Credits
 
 - 3D model: “SUMSUNG Buds 4 Pro”, by zhe_kan, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), adjusted for this project. Non-commercial use.
+- Ambient sounds: CC0 or public domain recordings, with the authors listed in [web/sons/CREDITS.md](web/sons/CREDITS.md).
 - Projects that paved the way: [GalaxyBudsClient](https://github.com/timschneeb/GalaxyBudsClient), Pods4, BudsBar, buds-connect, BudsSwitch and galaxy-buds-multipoint.
 - Code under the [GPL-3.0](LICENSE) license. The 3D model follows its own license.

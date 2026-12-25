@@ -1,16 +1,22 @@
 mod acoes;
+mod ambiente;
 mod atualizacao;
 mod cabeca;
 mod carga;
 mod cartoes;
 mod conexao;
+mod conteudo;
 mod daqui;
 mod envio;
 mod escuta;
 mod estojo;
 mod fila;
+mod foco;
+mod gravador;
 mod historico;
+mod ia;
 mod letreiro;
+mod memoria;
 mod original;
 mod pausa;
 mod perfis;
@@ -18,21 +24,30 @@ mod proximidade;
 mod recebimento;
 mod regras;
 mod saude;
+mod sintonia;
 mod som;
 mod troca;
+mod uso;
+#[cfg(test)]
+mod testes;
 mod visao;
 
+pub use ambiente::{conhecidos as sons_conhecidos, misturas_certas, misturas_prontas, valida as sons_validos, Mistura};
 pub use atualizacao::Achado;
 pub use cartoes::Cartao;
 pub use historico::Amostra;
+pub use ia::AvisoDeFora;
 pub use saude::resultado as saude;
+pub use uso::le as uso;
 pub use visao::Visao;
 
 use crate::config::{Config, Lido};
+use crate::ia::{conteudo::Achado as Reconhecido, conversa::Passo, Ordem, Sugestao};
 use b4_protocolo::{Ajustes, Canal, Estado};
 use b4_windows::bluetooth::{Anuncio, Chegada, Ligacao};
 use b4_windows::midia::Midia;
 use serde_json::Value;
+use std::cell::RefCell;
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender};
 use std::time::{Duration, Instant};
 
@@ -46,6 +61,7 @@ pub enum Pedido {
     Importar(Lido),
     DesfazerTudo,
     RestaurarFabrica(String),
+    DaIa(Ordem, ia::Resposta),
 }
 
 pub enum Evento {
@@ -57,6 +73,12 @@ pub enum Evento {
     PortaDaTroca(u32),
     EscutaAcabou(u32, b4_windows::audio::Fim),
     Atualizacao(Achado),
+    Conteudo(String, Reconhecido),
+    Conversa(u32, Passo),
+    DeFora(AvisoDeFora),
+    Sugestoes(Option<Vec<Sugestao>>),
+    Gravador(gravador::Aviso),
+    Ambiente(ambiente::Aviso),
 }
 
 pub trait Saida: Send {
@@ -97,6 +119,15 @@ pub struct Motor {
     pausa: pausa::Pausa,
     daqui: b4_protocolo::Daqui,
     atualizacao: atualizacao::Controle,
+    ia: ia::Ia,
+    memoria: memoria::Memoria,
+    sintonia: sintonia::Sintonia,
+    conteudo: conteudo::Conteudo,
+    foco: foco::Foco,
+    ambiente: ambiente::Estado,
+    gravador: gravador::Estado,
+    uso: uso::Uso,
+    ultimo_erro: RefCell<Option<String>>,
     inicio: Instant,
     mudou: bool,
 }
@@ -128,6 +159,15 @@ impl Motor {
             pausa: Default::default(),
             daqui: Default::default(),
             atualizacao: atualizacao::Controle::novo(),
+            ia: Default::default(),
+            memoria: memoria::Memoria::carrega(),
+            sintonia: Default::default(),
+            conteudo: Default::default(),
+            foco: Default::default(),
+            ambiente: Default::default(),
+            gravador: Default::default(),
+            uso: Default::default(),
+            ultimo_erro: Default::default(),
             inicio: Instant::now(),
             mudou: true,
         }
@@ -146,6 +186,7 @@ impl Motor {
             }
             let agora = Instant::now();
             self.tique_envio(agora);
+            self.responde_esperas(agora);
             self.tique_troca(agora);
             self.tique_som_do_fone(agora);
             if agora - segundo >= Duration::from_secs(1) {
@@ -162,6 +203,14 @@ impl Motor {
                 self.tique_daqui(agora);
                 self.tique_pausa(agora);
                 self.tique_atualizacao(agora);
+                self.tique_conteudo(agora);
+                self.tique_sintonia(agora);
+                self.tique_foco(agora);
+                self.tique_ambiente(agora);
+                self.tique_uso();
+                self.tique_ia();
+                self.tique_gravador();
+                self.tique_memoria();
             }
             let demora = agora.elapsed();
             if demora >= LENTO {
@@ -185,13 +234,19 @@ impl Motor {
             Evento::PortaDaTroca(p) => self.aprendeu_porta(p),
             Evento::EscutaAcabou(v, f) => self.escuta_acabou(v, f),
             Evento::Atualizacao(a) => self.achou_atualizacao(a),
+            Evento::Conteudo(k, a) => self.reconheceu(k, a),
+            Evento::Conversa(v, p) => self.conversa_andou(v, p),
+            Evento::DeFora(a) => self.de_fora(a),
+            Evento::Ambiente(a) => self.do_ambiente(a),
+            Evento::Gravador(a) => self.do_gravador(a),
+            Evento::Sugestoes(l) => self.chegaram_sugestoes(l),
         }
     }
 
     fn atende(&mut self, p: Pedido) {
         match p {
             Pedido::Ajustar(k, v) => {
-                self.perfis.usuario_mudou(&k);
+                self.usuario_mudou(&k);
                 self.ajusta(&k, &v);
             }
             Pedido::Agir(a) => self.age(&a),
@@ -199,6 +254,7 @@ impl Motor {
             Pedido::Importar(l) => drop(self.adota(l.aplica(&self.config))),
             Pedido::DesfazerTudo => self.desfaz_tudo(),
             Pedido::RestaurarFabrica(t) => self.restaura_fabrica(&t),
+            Pedido::DaIa(o, tx) => self.atende_ia(o, tx),
         }
     }
 
@@ -207,6 +263,7 @@ impl Motor {
             Ok(nova) => {
                 let antes = self.adota(nova);
                 self.daqui_configurou(&antes);
+                self.ia_configurou(&antes);
             }
             Err(e) => self.erro("config", &e),
         }
@@ -220,6 +277,8 @@ impl Motor {
         if antes != self.config {
             self.config.salva();
             self.saida.configurou(&antes, &self.config);
+            self.ambiente_configurou(&antes);
+            self.sintonia_configurou(&antes);
             self.escuta_configurou(antes.escuta_microfone != self.config.escuta_microfone);
         }
         self.mudou = true;
@@ -228,6 +287,7 @@ impl Motor {
 
     fn erro(&self, chave: &str, texto: &str) {
         crate::diario::escreve(&format!("erro em {chave}: {texto}"));
+        self.ultimo_erro.replace(Some(texto.into()));
         self.saida.sinal("falhou", serde_json::json!({ "chave": chave, "texto": texto }));
     }
 }

@@ -20,6 +20,7 @@ import br.meusbuds.fone.podeUsarBluetooth
 import br.meusbuds.lugar.VigiaDoLugar
 import br.meusbuds.lugar.podeAnotarOLugar
 import br.meusbuds.lugar.podeLerOLugarExato
+import br.meusbuds.momento.AcessoAMusica
 import br.meusbuds.nucleo.Etapa
 import br.meusbuds.nucleo.Liberado
 import br.meusbuds.popup.JanelaCartao
@@ -45,6 +46,7 @@ fun Context.liberado() = Liberado(
     inicioAutomatico = temInicioAutomatico,
     microfone = ServicoEscuta.permitida(this),
     instalar = packageManager.canRequestPackageInstalls(),
+    musica = AcessoAMusica.confere(this),
 )
 
 fun permissoesDe(e: Etapa, l: Liberado): Array<String> = when (e) {
@@ -59,6 +61,8 @@ private val Context.pacote get() = "package:$packageName".toUri()
 
 private fun Context.abre(tela: Intent) = runCatching { startActivity(tela) }.isSuccess
 
+fun Context.abreDetalhes() = abre(detalhes())
+
 private fun Context.detalhes() = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pacote)
 
 fun Context.abreTela(e: Etapa) {
@@ -66,6 +70,8 @@ fun Context.abreTela(e: Etapa) {
         Etapa.Cartao -> Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, pacote)
         Etapa.Sempre -> Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, pacote)
         Etapa.Instalar -> Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, pacote)
+        Etapa.Musica -> Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
+            .putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, AcessoAMusica.nome(this).flattenToString())
         Etapa.Avisos -> Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
         else -> detalhes()
     }

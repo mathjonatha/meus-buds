@@ -13,6 +13,8 @@ enum class Pagina(internal val frase: String, val dentroDe: Pagina? = null) {
     Troca(marca("Troca entre aparelhos")),
     Perfis(marca("Perfis e lugares")),
     Pausa(marca("Pausar a música")),
+    Inteligente(marca("Som inteligente")),
+    Ambiente(marca("Som de ambiente")),
     Haste(marca("Toques na haste")),
     Cabeca(marca("Cabeça e voz")),
     Avisos(marca("Avisos e widgets")),
@@ -29,10 +31,10 @@ class Categoria(private val frase: String, vararg val paginas: Pagina) {
 }
 
 enum class Aba(private val frase: String, @param:DrawableRes val icone: Int, vararg val categorias: Categoria) {
-    Inicio(marca("Início"), R.drawable.ic_fone),
+    Inicio(marca("Início"), R.drawable.ic_fone, Categoria(marca("Início"), Pagina.Ambiente)),
     Som(
         marca("Som"), R.drawable.ic_som,
-        Categoria(marca("Ouvir"), Pagina.Equalizador, Pagina.Ruido, Pagina.Chamadas, Pagina.Escuta),
+        Categoria(marca("Ouvir"), Pagina.Equalizador, Pagina.Inteligente, Pagina.Ruido, Pagina.Chamadas, Pagina.Escuta),
         Categoria(marca("Automação"), Pagina.Troca, Pagina.Perfis, Pagina.Pausa),
     ),
     Ajustes(

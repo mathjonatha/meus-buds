@@ -1,14 +1,36 @@
 use crate::andamento::Andamento;
 use b4_windows::sistema::{pasta_do_app, rascunho_do_instalador};
+use std::ffi::c_void;
 use std::io::{Error, ErrorKind, Result};
 use std::path::PathBuf;
 use std::process::{Child, Command};
+use std::ptr::null;
 use std::time::Duration;
 use std::{fs, thread};
 
-const CARGA: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/carga.exe"));
+const RECURSO: *const u16 = 77 as _;
+const DADOS: *const u16 = 10 as _;
 const PROGRAMA: &str = "instala.exe";
 const PASSO: Duration = Duration::from_millis(60);
+
+#[link(name = "kernel32")]
+extern "system" {
+    fn FindResourceW(modulo: *const c_void, nome: *const u16, tipo: *const u16) -> *const c_void;
+    fn LoadResource(modulo: *const c_void, recurso: *const c_void) -> *const c_void;
+    fn LockResource(dados: *const c_void) -> *const u8;
+    fn SizeofResource(modulo: *const c_void, recurso: *const c_void) -> u32;
+}
+
+fn carga() -> Option<&'static [u8]> {
+    unsafe {
+        let r = FindResourceW(null(), RECURSO, DADOS);
+        if r.is_null() {
+            return None;
+        }
+        let (p, n) = (LockResource(LoadResource(null(), r)), SizeofResource(null(), r));
+        (!p.is_null() && n > 0).then(|| std::slice::from_raw_parts(p, n as usize))
+    }
+}
 
 fn tamanho() -> u64 {
     env!("TAMANHO").parse().unwrap_or(1)
@@ -19,13 +41,11 @@ fn prepara() -> Result<PathBuf> {
     if let Some(p) = std::env::var_os("CARGA_DE_TESTE") {
         return Ok(p.into());
     }
-    if CARGA.is_empty() {
-        return Err(Error::new(ErrorKind::NotFound, "sem carga"));
-    }
+    let carga = carga().ok_or_else(|| Error::new(ErrorKind::NotFound, "sem carga"))?;
     let pasta = rascunho_do_instalador();
     fs::create_dir_all(&pasta)?;
     let p = pasta.join(PROGRAMA);
-    fs::write(&p, CARGA)?;
+    fs::write(&p, carga)?;
     Ok(p)
 }
 

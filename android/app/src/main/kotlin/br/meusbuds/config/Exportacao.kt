@@ -96,6 +96,8 @@ private fun Config.nosLimites(antes: Config) = copy(
     reuniaoModo = reuniaoModo.ou(antes.reuniaoModo, Campos.modo::aceita),
     eixoSim = eixoSim?.takeIf { it.size == 3 } ?: antes.eixoSim,
     eixoNao = eixoNao?.takeIf { it.size == 3 } ?: antes.eixoNao,
+    inteligente = inteligente.certo(),
+    sons = sons.certo(),
 )
 
 private fun perfil(e: JsonElement) = runCatching { leveza.decodeFromJsonElement(Perfil.serializer(), e) }.getOrNull()

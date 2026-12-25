@@ -1,24 +1,18 @@
 package br.meusbuds.servico
 
 import android.content.Context
-import android.media.AudioAttributes
-import android.media.AudioDeviceCallback
-import android.media.AudioDeviceInfo
 import android.media.AudioManager
-import android.os.Build
-import android.os.Handler
-import android.os.Looper
 import android.util.AtomicFile
 import br.meusbuds.JanelaPrincipal
 import br.meusbuds.config.Config
 import br.meusbuds.fone.Aviso
 import br.meusbuds.fone.Fone
 import br.meusbuds.fone.Situacao
-import br.meusbuds.fone.fonePareado
 import br.meusbuds.lugar.LigacoesSalvas
 import br.meusbuds.lugar.LugaresSalvos
 import br.meusbuds.lugar.VigiaDoLugar
 import br.meusbuds.nucleo.Agora
+import br.meusbuds.nucleo.Alvo
 import br.meusbuds.nucleo.Camada
 import br.meusbuds.nucleo.Camadas
 import br.meusbuds.nucleo.Campo
@@ -26,15 +20,18 @@ import br.meusbuds.nucleo.Campos
 import br.meusbuds.nucleo.Estado
 import br.meusbuds.nucleo.Guardado
 import br.meusbuds.nucleo.Item
+import br.meusbuds.nucleo.Momento
 import br.meusbuds.nucleo.Onde
 import br.meusbuds.nucleo.Passo
 import br.meusbuds.nucleo.PeloLugar
 import br.meusbuds.nucleo.Perfil
 import br.meusbuds.nucleo.Quem
+import br.meusbuds.nucleo.bandas
 import br.meusbuds.nucleo.cabe
 import br.meusbuds.nucleo.depois
 import br.meusbuds.nucleo.noLugar
 import br.meusbuds.nucleo.valores
+import br.meusbuds.nucleo.volumeBaixo
 import br.meusbuds.popup.JanelaLetreiro
 import br.meusbuds.visual.resumo
 import br.meusbuds.widget.renomeiaNosBotoes
@@ -42,11 +39,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -63,11 +58,9 @@ import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonPrimitive
 import java.io.File
+import java.time.LocalTime
 
 private const val ASSENTA = 1_500L
-private val MUSICA = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).build()
-private val SEM_FIO = setOf(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, AudioDeviceInfo.TYPE_BLE_HEADSET)
-private val COM_FIO = setOf(AudioDeviceInfo.TYPE_WIRED_HEADPHONES, AudioDeviceInfo.TYPE_WIRED_HEADSET, AudioDeviceInfo.TYPE_USB_HEADSET)
 
 private class NoFone<T>(val campo: Campo<T>, private val valor: T) {
     fun manda(fone: Fone) {
@@ -106,14 +99,10 @@ class PoeEDevolve(private val ctx: Context, private val fone: Fone) {
     private val _emUso = MutableStateFlow(real.perfil)
     val emUso = _emUso.asStateFlow()
 
-    private val saidas = callbackFlow {
-        val aviso = object : AudioDeviceCallback() {
-            override fun onAudioDevicesAdded(d: Array<out AudioDeviceInfo>) { trySend(Unit) }
-            override fun onAudioDevicesRemoved(d: Array<out AudioDeviceInfo>) { trySend(Unit) }
-        }
-        audio.registerAudioDeviceCallback(aviso, Handler(Looper.getMainLooper()))
-        awaitClose { audio.unregisterAudioDeviceCallback(aviso) }
-    }
+    private var baixo = false
+    private var regras = config.inteligente
+    private val _naCurva = MutableStateFlow(real.automatico.naCurva)
+    val naCurva = _naCurva.asStateFlow()
 
     init {
         escopo.launch {
@@ -138,9 +127,12 @@ class PoeEDevolve(private val ctx: Context, private val fone: Fone) {
         }
         escopo.launch {
             val fones = fone.estado.map { Triple(it.sincronizado, it.esquerdo.lugar to it.direito.lugar, it.ajustes) }.distinctUntilChanged()
-            combine(fones, saidas, fone.demonstrando) { _, _, _ -> }.collectLatest {
+            combine(fones, audio.saidas(), fone.demonstrando) { _, _, _ -> }.collectLatest {
                 delay(ASSENTA)
-                naVez { passo { camadas, agora -> camadas.passa(agora) } }
+                naVez {
+                    if (guardado(fone.demonstrando.value).perfil != null) automatico(cena(), null)
+                    passo { camadas, agora -> camadas.passa(agora) }
+                }
             }
         }
     }
@@ -196,7 +188,30 @@ class PoeEDevolve(private val ctx: Context, private val fone: Fone) {
         passo { camadas, agora -> camadas.poe(Camada.Chamada, pedido, agora) }
     }
 
-    fun doAparelho(pedido: Map<Item, JsonElement>) = naVez { passo { camadas, agora -> camadas.doAparelho(pedido, agora) } }
+    fun doAparelho(pedido: Map<Item, JsonElement>) = naVez {
+        val demo = fone.demonstrando.value
+        val (novo, resto) = guardado(demo).automatico.porBaixo(pedido)
+        guarda(demo, guardado(demo).copy(automatico = novo))
+        passo { camadas, agora -> camadas.doAparelho(resto, agora) }
+    }
+
+    fun doMomento(categoria: String?) = naVez {
+        val cena = cena()
+        val e = cena.estado
+        val c = config
+        if (c.inteligente != regras) {
+            regras = c.inteligente
+            guarda(cena.demo, guardado(cena.demo).let { it.copy(automatico = it.automatico.copy(solta = null)) })
+        }
+        val g = guardado(cena.demo)
+        if (!e.sincronizado || e.multiponto?.emChamada == true || !c.inteligente.ligado && g.automatico.postas.isEmpty()) return@naVez
+        baixo = volumeNosFones()?.let { volumeBaixo(it, baixo) } ?: false
+        val livre = g.perfil == null && e.multiponto?.aqui != false
+        val eq = agora(cena).valores.getValue(Item.Equalizador)
+        val minha = g.automatico.postas[Item.Equalizador]?.takeIf { it.posto == eq }?.antes ?: eq
+        val momento = Momento(categoria, LocalTime.now().hour, baixo, minha.bandas())
+        automatico(cena, if (livre) c.inteligente.alvo(momento, c.curvas.associate { it.nome to it.bandas }) else null)
+    }
 
     fun doJeitoQueEsta(nome: String): Perfil {
         val meus = if (fone.demonstrando.value) ensaiados() else daqui()
@@ -237,10 +252,11 @@ class PoeEDevolve(private val ctx: Context, private val fone: Fone) {
     }
 
     private suspend fun troca(perfil: Perfil?, quem: Quem, dada: Cena? = null) {
-        val cena = dada ?: cena()
+        var cena = dada ?: cena()
         val como = if (quem == Quem.PorLugar) "por lugar" else "à mão"
         fone.diario.escreve(if (perfil == null) "um perfil saiu, $como" else "um perfil entrou, $como")
         if (perfil != null) anuncia(perfil, cena.estado.ajustes.modo)
+        if (perfil != null && automatico(cena, null)) cena = cena()
         passo(cena, { it.copy(perfil = perfil?.nome, quem = quem) }) { camadas, agora ->
             camadas.poe(Camada.Perfil, perfil?.itens(degraus()).orEmpty(), agora)
         }
@@ -259,6 +275,21 @@ class PoeEDevolve(private val ctx: Context, private val fone: Fone) {
         val lidos = agora(depois)
         guarda(cena.demo, novo.copy(camadas = p.camadas.ficou(antes.camadas, p.escreve, Agora(lidos.valores + confirmados, lidos.cabe))))
     }
+
+    private suspend fun automatico(cena: Cena, alvo: Alvo?): Boolean {
+        val g = guardado(cena.demo)
+        val antes = g.automatico
+        val p = antes.passa(alvo, agora(cena))
+        guarda(cena.demo, g.copy(automatico = p.automatico))
+        if (p.automatico.nome != antes.nome) fone.diario.escreve("som do momento: ${p.automatico.nome ?: "nenhum"}")
+        if (p.escreve.isEmpty()) return false
+        val aceitos = p.escreve.filter { (item, v) -> escreve(item, v, cena.demo) }
+        fone.estado.chegaA({ e -> e.ajustes.valores().let { lidos -> aceitos.all { (i, v) -> lidos[i] == v } } })
+        if (fone.demonstrando.value == cena.demo) guarda(cena.demo, guardado(cena.demo).copy(automatico = p.automatico.ficou(antes, p.escreve, aceitos.keys)))
+        return true
+    }
+
+    private fun volumeNosFones() = if (audio.saiPelosFones(ctx)) audio.getStreamVolume(AudioManager.STREAM_MUSIC) * 100 / degraus().coerceAtLeast(1) else null
 
     private suspend fun escreve(item: Item, v: JsonElement, demo: Boolean): Boolean {
         if (item == Item.VolumeMusica || !item.pedeFones) {
@@ -302,7 +333,7 @@ class PoeEDevolve(private val ctx: Context, private val fone: Fone) {
     }
 
     private fun daqui() = buildMap<Item, JsonElement> {
-        if (saiPelosFones()) put(Item.VolumeMusica, JsonPrimitive(audio.getStreamVolume(AudioManager.STREAM_MUSIC)))
+        if (audio.saiPelosFones(ctx)) put(Item.VolumeMusica, JsonPrimitive(audio.getStreamVolume(AudioManager.STREAM_MUSIC)))
         put(Item.TrocaAutomatica, JsonPrimitive(config.trocaAutomatica))
         put(Item.PausaAoTirar, JsonPrimitive(config.tirarPausa))
     }
@@ -311,19 +342,12 @@ class PoeEDevolve(private val ctx: Context, private val fone: Fone) {
 
     private fun degraus() = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
 
-    private fun saiPelosFones(): Boolean {
-        val endereco = ctx.fonePareado()?.address ?: return false
-        if (Build.VERSION.SDK_INT >= 33) {
-            return audio.getAudioDevicesForAttributes(MUSICA).any { it.type in SEM_FIO && it.address.equals(endereco, true) }
-        }
-        val saidas = audio.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
-        return saidas.none { it.type in COM_FIO } && saidas.any { it.type in SEM_FIO && it.address.equals(endereco, true) }
-    }
-
     private fun guardado(demo: Boolean) = if (demo) ensaio else real
 
     private fun publica() {
-        _emUso.value = guardado(fone.demonstrando.value).perfil
+        val g = guardado(fone.demonstrando.value)
+        _emUso.value = g.perfil
+        _naCurva.value = g.automatico.naCurva
     }
 
     private fun guarda(demo: Boolean, g: Guardado) {

@@ -12,8 +12,8 @@ android {
         applicationId = "br.meusbuds"
         minSdk = 31
         targetSdk = 36
-        versionCode = 110
-        versionName = "0.1.10"
+        versionCode = 111
+        versionName = "0.1.11"
         ndk { abiFilters += "arm64-v8a" }
     }
     buildTypes {
@@ -26,6 +26,7 @@ android {
     }
     buildFeatures { compose = true }
     sourceSets["main"].assets.srcDir("../../app/ui/idiomas")
+    sourceSets["main"].assets.srcDir("../../web/sons")
     androidResources { noCompress += "glb" }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_21

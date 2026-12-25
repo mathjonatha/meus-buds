@@ -7,6 +7,7 @@ use tauri::{AppHandle, Manager};
 use tauri_plugin_updater::{Error, Update, UpdaterExt};
 
 const ESPERA: Duration = Duration::from_secs(20);
+const DOWNLOAD: Duration = Duration::from_secs(40 * 60);
 const BANDEJA: &str = "--bandeja";
 
 fn pasta(app: &AppHandle) -> Option<PathBuf> {
@@ -75,7 +76,7 @@ pub fn procura(app: &AppHandle) {
 }
 
 async fn busca(app: &AppHandle) -> Result<Achado, Error> {
-    let Some(u) = atualizador(app, BANDEJA)?.check().await? else {
+    let Some(mut u) = atualizador(app, BANDEJA)?.check().await? else {
         limpa(app);
         return Ok(Achado::EmDia);
     };
@@ -87,6 +88,7 @@ async fn busca(app: &AppHandle) -> Result<Achado, Error> {
         return Ok(Achado::Pronta { versao });
     }
     conta(app, Achado::Baixando { versao: versao.clone(), porcento: 0 });
+    u.timeout = Some(DOWNLOAD);
     let (mut baixado, mut antes) = (0u64, 0);
     let bytes = u
         .download(

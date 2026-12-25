@@ -1,5 +1,5 @@
 import { Vinculado } from '../vinculado.js';
-import { AMOSTRAS, LISTAS } from '../../../nucleo/textos.js';
+import { AMOSTRAS, LISTAS, minhaCurva } from '../../../nucleo/textos.js';
 import { $, seguro } from '../../../nucleo/dom.js';
 
 export const opcoesHtml = lista => lista.map(([v, t]) => `<option value="${seguro(v)}">${seguro(t)}</option>`).join('');
@@ -14,7 +14,8 @@ export class Menu extends Vinculado {
     this.selecao = this.querySelector('select');
     this.selecao.onchange = () => this.define(this.lista[this.selecao.selectedIndex][0]);
   }
-  mostra(v) {
+  mostra(v, visao) {
+    if (this.getAttribute('opcoes') === 'eq') this.selecao.options[this.lista.findIndex(([k]) => k === 7)].textContent = minhaCurva(visao);
     $('.amostra', this)?.style.setProperty('--tom', AMOSTRAS[v]);
     if (!this.selecao.matches(':open')) this.selecao.selectedIndex = this.lista.findIndex(([k]) => k === v);
   }

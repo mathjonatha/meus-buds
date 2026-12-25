@@ -17,6 +17,7 @@ pub enum Cartao {
     },
     NaoRespondeu,
     Postura,
+    Ia { titulo: String, texto: String },
     Atualizacao { versao: String },
     Atualizado { versao: String },
 }

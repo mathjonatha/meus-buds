@@ -3,7 +3,8 @@ import * as avisos from './avisos.js';
 import { Cabeca } from './cabeca.js';
 import { Carga } from './carga.js';
 import { Conexao } from './conexao.js';
-import { config, junta } from './config.js';
+import { Ambiente } from './ambiente.js';
+import { config, GERADOS, junta } from './config.js';
 import { Envio } from './envio.js';
 import { Estojo, noEstojo } from './estojo.js';
 import { grava, le } from './guarda.js';
@@ -23,7 +24,7 @@ const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 export const visao = () => ({
   situacao: conexao.situacao, nome: 'Galaxy Buds4 Pro', fone, perto: null, chamando: conexao.situacao === 'conectando', perfil: perfis.ativo, perfil_fixo: Boolean(perfis.ativo),
-  tocando: null, microfone_mudo: null, buscando, ouvindo: ouvir.ativa, troca_ocupada: false, tem_original: Boolean(original), versao: VERSAO, atualizacao: { fase: 'parada' }, config,
+  tocando: null, microfone_mudo: null, buscando, ouvindo: ouvir.ativa, troca_ocupada: false, tem_original: Boolean(original), versao: VERSAO, atualizacao: { fase: 'parada' }, config, ambiente: ambiente.situacao,
 });
 function mudou() {
   if (pintando) return;
@@ -40,6 +41,7 @@ const envio = new Envio({
 });
 const perfis = new Perfis(valor, (k, v) => ajusta(k, v));
 const ouvir = new Ouvir(() => mudou());
+const ambiente = new Ambiente({ config, gerados: GERADOS, mudou: () => mudou(), falhou: () => erro('ambiente', tr('Não consegui baixar o som. Confira a internet e tente de novo.')) });
 const estojo = new Estojo();
 const carga = new Carga();
 const cabeca = new Cabeca({ envia, age: a => age(a), aviso: avisos.postura, mudou });
@@ -132,6 +134,8 @@ const ACOES = {
   modo: n => usuario('modo', +n),
   conversa: () => inverte('conversa'),
   eq: () => usuario('eq', [0, 1, 2, 3, 4, 5].find(n => n > fone.ajustes.eq) ?? 0),
+  mistura: nome => { const m = config.ambiente_perfis.find(p => p.nome === nome); if (!m) return erro('ambiente', tr('Não encontrei esse perfil de som.')); configura({ ambiente_sons: m.sons }); if (!ambiente.situacao.ligado) ambiente.liga(); },
+  ambiente: q => { if (q ? q === 'sim' : !ambiente.situacao.ligado) ambiente.liga(); else ambiente.desliga(); },
   ouvir: q => ouve(q ? q === 'sim' : !ouvir.ativa),
   trazer: () => fone.sincronizado ? manda('traz_audio') : conexao.pede(),
   conectar: () => conexao.pede(), tentar: () => conexao.pede(), desconectar: () => conexao.solta(),
@@ -165,6 +169,7 @@ export function configura(partes, importada) {
   const mic = config.escuta_microfone;
   try { junta(partes); } catch (e) { return erro('config', e.message); }
   if (!importada && config.daqui_ligado && fone.sincronizado && fone.multiponto?.aqui !== false && Object.keys(partes).some(k => k.startsWith('daqui_'))) aplicaDaqui();
+  ambiente.configurou(partes);
   if ('escuta_volume' in partes) ouvir.volume();
   if (ouvir.ativa && mic !== config.escuta_microfone) { ouvir.desliga(); ouve(true); }
   mudou();

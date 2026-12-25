@@ -51,7 +51,7 @@ import kotlin.math.roundToInt
 private val LocalFileira = compositionLocalOf<ScrollState?> { null }
 
 @Composable
-fun Ficha(texto: String, ligada: Boolean, modifier: Modifier = Modifier, ativo: Boolean = true, faz: () -> Unit) {
+fun Ficha(texto: String, ligada: Boolean, modifier: Modifier = Modifier, ativo: Boolean = true, varias: Boolean = false, faz: () -> Unit) {
     val c = LocalCores.current
     val toque = LocalHapticFeedback.current
     val fundo by animateColorAsState(if (ligada) c.cor else c.toque, label = "ficha")
@@ -65,7 +65,7 @@ fun Ficha(texto: String, ligada: Boolean, modifier: Modifier = Modifier, ativo: 
     Box(
         modifier.minimumInteractiveComponentSize().onPlaced { lugar = it.positionInParent().x.roundToInt() to it.size.width }.alpha(if (ativo || ligada) 1f else .45f)
             .clip(Forma.m).background(fundo)
-            .selectable(ligada, ativo, Role.RadioButton) {
+            .selectable(ligada, ativo, if (varias) Role.Checkbox else Role.RadioButton) {
                 toque.performHapticFeedback(HapticFeedbackType.SegmentTick)
                 faz()
             }

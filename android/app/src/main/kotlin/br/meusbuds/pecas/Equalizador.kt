@@ -31,6 +31,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import br.meusbuds.nucleo.Ajustes
+import br.meusbuds.nucleo.PRONTOS
 import br.meusbuds.visual.Letra
 import br.meusbuds.visual.LocalCores
 import br.meusbuds.visual.Ritmo
@@ -39,13 +40,7 @@ import kotlin.math.roundToInt
 
 private val FREQ = listOf("63", "125", "250", "500", "1k", "2k", "4k", "8k", "16k")
 
-private val PRONTOS = mapOf(
-    1 to listOf(7, 6, 4, 2, 0, 0, 0, 0, 0), 2 to listOf(1, 1, 0, -1, -2, -2, -3, -3, -3), 3 to listOf(5, 3, 0, -2, -1, 1, 3, 5, 4),
-    4 to listOf(-2, -2, -1, 1, 3, 5, 5, 3, 2), 5 to listOf(-1, -1, 0, 0, 1, 3, 5, 7, 7),
-)
-private val PLANO = List(9) { 0 }
-
-fun bandasDe(a: Ajustes) = (if (a.eq == 7) a.eqBandas else PRONTOS[a.eq]) ?: PLANO
+fun bandasDe(a: Ajustes) = (if (a.eq == 7) a.eqBandas else PRONTOS.getOrNull(a.eq)) ?: PRONTOS[0]
 
 @Composable
 fun Equalizador(bandas: List<Int>, modifier: Modifier = Modifier, ativo: Boolean = true, muda: ((List<Int>) -> Unit)? = null) {

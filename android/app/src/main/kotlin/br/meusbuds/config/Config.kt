@@ -4,6 +4,8 @@ import androidx.datastore.core.CorruptionException
 import androidx.datastore.core.Serializer
 import br.meusbuds.nucleo.NotificacaoFixa
 import br.meusbuds.nucleo.Perfil
+import br.meusbuds.nucleo.SomInteligente
+import br.meusbuds.nucleo.SonsDeAmbiente
 import br.meusbuds.visual.marca
 import br.meusbuds.visual.tr
 import kotlinx.serialization.SerializationException
@@ -64,6 +66,8 @@ data class Config(
     val eixoNao: List<Double>? = null,
     val conta: Int = CONTA_PADRAO,
     val perfis: List<Perfil> = emptyList(),
+    val inteligente: SomInteligente = SomInteligente(),
+    val sons: SonsDeAmbiente = SonsDeAmbiente(),
 ) {
     val chamaAoTocar get() = trocaAutomatica && chamarAoTocar
     val escutaPorPerto get() = proximidade || chamaAoTocar

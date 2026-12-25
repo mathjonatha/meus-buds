@@ -163,12 +163,12 @@ data class Camadas(
 
 enum class Quem { Mao, PorLugar }
 
-private val MINHA = JsonPrimitive(7)
+internal val MINHA = JsonPrimitive(7)
 
 private val arquivo = Json { ignoreUnknownKeys = true }
 
 @Serializable
-data class Guardado(val perfil: String? = null, val quem: Quem = Quem.Mao, val camadas: Camadas = Camadas(), val decidido: Decidido? = null) {
+data class Guardado(val perfil: String? = null, val quem: Quem = Quem.Mao, val camadas: Camadas = Camadas(), val decidido: Decidido? = null, val automatico: Automatico = Automatico()) {
     fun escrito() = arquivo.encodeToString(serializer(), this)
 
     companion object {

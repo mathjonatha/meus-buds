@@ -26,7 +26,7 @@ fun Permissoes() {
     val ctx = LocalContext.current
     val l = liberadoAgora()
     var pedindo by rememberSaveable { mutableStateOf<Etapa?>(null) }
-    (ETAPAS_DO_COMECO + Etapa.Microfone + Etapa.Instalar).filter { it != Etapa.Avisos || l.avisos != null }.forEach { e ->
+    (ETAPAS_DO_COMECO + Etapa.Microfone + Etapa.Musica + Etapa.Instalar).filter { it != Etapa.Avisos || l.avisos != null }.forEach { e ->
         Linha(nomeDaEtapa(e), situacaoDa(e, l)) {
             if (l.falta(e)) Botao(tr("Permitir")) { pedindo = e }
         }

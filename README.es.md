@@ -57,6 +57,8 @@ Avisos al conectar, panel rápido, notificación con los modos y un aviso discre
 | Cancelación de ruido, sonido ambiente y adaptativo, con intensidad | ✓ | ✓ | ✓ |
 | Ecualizador listo o hecho por ti | ✓ | ✓ | ✓ |
 | Guardar curvas del ecualizador y enviarlas por enlace | ✓ | ✓ | ✓ |
+| Sonidos de ambiente sin interrupción: lluvia, mar, chimenea, ruidos, con tus combinaciones y temporizador | ✓ | ✓ | ✓ |
+| Sonido inteligente: la curva cambia con la música, el volumen y la hora | ✓ | ✓ | |
 | Sonido que cambia de dispositivo al reproducir, o solo con el botón si prefieres | ✓ | ✓ | |
 | Modo y ecualizador propios para cada dispositivo | ✓ | ✓ | ✓ |
 | "Traer aquí": pasar el sonido a cualquiera de tus dispositivos con un toque | ✓ | ✓ | ✓ |
@@ -81,6 +83,7 @@ Avisos al conectar, panel rápido, notificación con los modos y un aviso discre
 | Recordatorio de postura | ✓ | ✓ | ✓ |
 | Atajos de teclado y botones en la barra de tareas | ✓ | | |
 | Comandos en la Paleta de PowerToys | ✓ | | |
+| Pestaña Inteligencia, apagada hasta que la actives: controlar los audífonos desde tu asistente de IA, conversar con él, traducir, grabar y transcribir | ✓ | | |
 | Notificación con batería y modos, que puede ser discreta o estar apagada | | ✓ | |
 | Seis widgets y acceso rápido | | ✓ | |
 | Perfiles que cambian varios ajustes a la vez, solos en casa, en el trabajo o en la calle | | ✓ | |
@@ -115,7 +118,9 @@ Usa una app a la vez en cada dispositivo: cierra Galaxy Wearable u otra app de l
 
 - Hecha para los **Galaxy Buds4 Pro**. Otros modelos no se han probado.
 - La app **no actualiza el software de los audífonos**.
-- A partir de la versión 0.1.4, la aplicación busca versiones nuevas de sí misma en GitHub. Es la única conexión a internet que hace, y puedes desactivarla en **Ajustes**, dentro de **Acerca de**, en la opción **Actualizar automáticamente**.
+- La aplicación busca versiones nuevas de sí misma en GitHub. Puedes desactivarlo en **Ajustes**, dentro de **Acerca de**, en la opción **Actualizar automáticamente**.
+- Todo lo demás que usa internet empieza apagado. El **Sonido inteligente** envía el título y el artista de lo que suena al catálogo de música de Apple. La pestaña **Inteligencia**, en Windows, usa el programa de IA que conectes, con tu cuenta, y dice en cada opción qué sale de la computadora.
+- En Android, el Sonido inteligente pide acceso a las notificaciones, la única forma en que el sistema deja que una app vea lo que suena. La aplicación no recibe ni lee tus notificaciones.
 - En Android, el lugar de los audífonos y tus lugares guardados se quedan solo en el dispositivo. La ubicación es opcional y empieza desactivada.
 - Úsala en la computadora, el teléfono y la tablet, en todos los que quieras. Si el sonido no viene solo, toca **Traer aquí**.
 - Es un proyecto personal, gratuito y sin vínculo con Samsung. Galaxy Buds es una marca de Samsung.
@@ -123,5 +128,6 @@ Usa una app a la vez en cada dispositivo: cierra Galaxy Wearable u otra app de l
 ## Créditos
 
 - Modelo 3D: “SUMSUNG Buds 4 Pro”, de zhe_kan, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es), ajustado para este proyecto. Uso no comercial.
+- Sonidos de ambiente: grabaciones CC0 o de dominio público, con los autores en [web/sons/CREDITS.md](web/sons/CREDITS.md).
 - Proyectos que abrieron el camino: [GalaxyBudsClient](https://github.com/timschneeb/GalaxyBudsClient), Pods4, BudsBar, buds-connect, BudsSwitch y galaxy-buds-multipoint.
 - Código bajo la licencia [GPL-3.0](LICENSE). El modelo 3D sigue su propia licencia.

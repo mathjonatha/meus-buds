@@ -1,0 +1,12 @@
+[
+{"nome": "Noite no brejo", "sons": ["chuva_leve", "vento_arvores", "sapos"]},
+{"nome": "Cabana na chuva", "sons": ["lareira", "chuva_telhado", "trovao_longe"]},
+{"nome": "Acampamento", "sons": ["fogueira", "grilos", "riacho"]},
+{"nome": "Praia ao entardecer", "sons": ["mar", "vento_suave"]},
+{"nome": "Floresta viva", "sons": ["floresta", "riachinho", "brisa"]},
+{"nome": "Sono profundo", "sons": ["marrom", "chuva_leve"]},
+{"nome": "Meditar", "sons": ["aurora", "ondas_lentas"]},
+{"nome": "Estudar", "sons": ["chuva_janela", "biblioteca", "verde"]},
+{"nome": "Trem noturno", "sons": ["trem", "chuva_janela"]},
+{"nome": "Voo tranquilo", "sons": ["cabine", "profundo"]}
+]

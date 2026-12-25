@@ -15,6 +15,15 @@ impl Ouvir {
     }
 }
 
+pub(super) fn explica(f: Fim) -> &'static str {
+    match f {
+        Fim::SemFone => tr("O som do fone saiu deste computador."),
+        Fim::SemMicrofone => tr("Não encontrei o microfone escolhido."),
+        Fim::SemPermissao => tr("O Windows está bloqueando o microfone. Libere em Configurações, Privacidade, Microfone."),
+        Fim::Falhou(_) => tr("O microfone não pôde ser aberto agora."),
+    }
+}
+
 impl Motor {
     pub(super) fn ouve_microfone(&mut self, liga: bool) {
         self.ouvir.vez += 1;
@@ -42,12 +51,7 @@ impl Motor {
         diario::escreve(&format!("a escuta do microfone terminou: {f:?}"));
         self.ouvir.ativa = None;
         self.mudou = true;
-        self.erro("escuta", match f {
-            Fim::SemFone => "O som do fone saiu deste computador.",
-            Fim::SemMicrofone => tr("Não encontrei o microfone escolhido."),
-            Fim::SemPermissao => tr("O Windows está bloqueando o microfone. Libere em Configurações, Privacidade, Microfone."),
-            Fim::Falhou(_) => tr("O microfone não pôde ser aberto agora."),
-        });
+        self.erro("escuta", explica(f));
     }
 
     pub(super) fn escuta_configurou(&mut self, outro_microfone: bool) {

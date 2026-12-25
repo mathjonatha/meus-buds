@@ -2,9 +2,25 @@ use serde::{de::DeserializeOwned, Serialize};
 use std::fs;
 use std::path::PathBuf;
 
+#[cfg(test)]
+pub fn pasta() -> PathBuf {
+    std::env::temp_dir().join(format!("meus-buds-testes-{}", std::process::id()))
+}
+
+#[cfg(not(test))]
 pub fn pasta() -> PathBuf {
     let base = std::env::var_os("APPDATA").map_or_else(std::env::temp_dir, PathBuf::from);
     base.join("MeusBuds")
+}
+
+#[cfg(test)]
+pub fn pasta_local() -> PathBuf {
+    pasta().join("local")
+}
+
+#[cfg(not(test))]
+pub fn pasta_local() -> PathBuf {
+    std::env::var_os("LOCALAPPDATA").map_or_else(std::env::temp_dir, PathBuf::from).join("MeusBuds")
 }
 
 pub fn existe(nome: &str) -> bool {
@@ -13,6 +29,10 @@ pub fn existe(nome: &str) -> bool {
 
 pub fn le<T: DeserializeOwned>(nome: &str) -> Option<T> {
     serde_json::from_slice(&fs::read(pasta().join(nome)).ok()?).ok()
+}
+
+pub fn apaga(nome: &str) {
+    let _ = fs::remove_file(pasta().join(nome));
 }
 
 pub fn copia(de: &str, para: &str) {

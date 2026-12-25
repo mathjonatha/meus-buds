@@ -19,8 +19,8 @@ class OrganizacaoTeste {
     }
 
     @Test
-    fun nenhuma_aba_passa_de_sete_paginas() {
-        Aba.entries.filter { it != Aba.Inicio }.forEach { assertTrue(it.name, it.paginas.size in 1..7) }
+    fun nenhuma_aba_passa_de_sete_paginas_e_som_de_oito() {
+        Aba.entries.filter { it != Aba.Inicio }.forEach { assertTrue(it.name, it.paginas.size in 1..(if (it == Aba.Som) 8 else 7)) }
     }
 
     @Test

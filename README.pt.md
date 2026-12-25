@@ -57,6 +57,8 @@ Avisos ao conectar, painel rápido, notificação com os modos e um aviso discre
 | Cancelamento de ruído, som ambiente e adaptativo, com intensidade | ✓ | ✓ | ✓ |
 | Equalizador pronto ou feito por você | ✓ | ✓ | ✓ |
 | Salvar curvas do equalizador e enviar por link | ✓ | ✓ | ✓ |
+| Sons de ambiente sem interrupção: chuva, mar, lareira, ruídos, com as suas combinações e tempo para parar | ✓ | ✓ | ✓ |
+| Som inteligente: a curva muda com a música, o volume e a hora | ✓ | ✓ | |
 | Som que troca de aparelho ao dar play, com opção de deixar só no botão | ✓ | ✓ | |
 | Modo e equalizador próprios para cada aparelho | ✓ | ✓ | ✓ |
 | "Trazer para cá": passar o som para qualquer aparelho seu com um toque | ✓ | ✓ | ✓ |
@@ -81,6 +83,7 @@ Avisos ao conectar, painel rápido, notificação com os modos e um aviso discre
 | Lembrete de postura | ✓ | ✓ | ✓ |
 | Atalhos de teclado e botões na barra de tarefas | ✓ | | |
 | Comandos na Paleta do PowerToys | ✓ | | |
+| Aba Inteligência, desligada até você ativar: controlar o fone pelo seu assistente de IA, conversar com ele, traduzir, gravar e transcrever | ✓ | | |
 | Notificação com bateria e modos, que pode ser discreta ou desligada | | ✓ | |
 | Seis widgets e bloco rápido | | ✓ | |
 | Perfis que mudam vários ajustes de uma vez, sozinhos em casa, no trabalho ou na rua | | ✓ | |
@@ -115,7 +118,9 @@ Use um app por vez em cada aparelho: feche o Galaxy Wearable ou outro app dos fo
 
 - Feito para o **Galaxy Buds4 Pro**. Outros modelos não foram testados.
 - O app **não atualiza o software dos fones**.
-- A partir da versão 0.1.4, o app procura versões novas dele mesmo no GitHub. É a única conexão que ele faz com a internet, e dá para desligar em **Ajustes**, abrindo **Sobre**, na opção **Atualizar sozinho**.
+- O app procura versões novas dele mesmo no GitHub. Dá para desligar em **Ajustes**, abrindo **Sobre**, na opção **Atualizar sozinho**.
+- Tudo o mais que usa a internet começa desligado. O **Som inteligente** envia título e artista do que está tocando ao catálogo de músicas da Apple. A aba **Inteligência**, no Windows, usa o programa de IA que você conectar, com a sua conta, e diz em cada opção o que sai do computador.
+- No Android, o Som inteligente pede o acesso às notificações, o único jeito de o sistema deixar um app ver o que está tocando. O app não recebe nem lê as suas notificações.
 - No Android, o lugar dos fones e os lugares salvos ficam só no aparelho. A localização é opcional e começa desligada.
 - Use no computador, no celular e no tablet, em quantos quiser. Se o som não vier sozinho, toque em **Trazer para cá**.
 - É um projeto pessoal, gratuito e sem vínculo com a Samsung. Galaxy Buds é marca da Samsung.
@@ -123,5 +128,6 @@ Use um app por vez em cada aparelho: feche o Galaxy Wearable ou outro app dos fo
 ## Créditos
 
 - Modelo 3D: “SUMSUNG Buds 4 Pro”, de zhe_kan, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br), ajustado para este projeto. Uso não comercial.
+- Sons de ambiente: gravações CC0 ou de domínio público, com os autores em [web/sons/CREDITS.md](web/sons/CREDITS.md).
 - Projetos que abriram o caminho: [GalaxyBudsClient](https://github.com/timschneeb/GalaxyBudsClient), Pods4, BudsBar, buds-connect, BudsSwitch e galaxy-buds-multipoint.
 - Código sob a licença [GPL-3.0](LICENSE). O modelo 3D segue a licença própria.

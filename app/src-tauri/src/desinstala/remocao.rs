@@ -42,6 +42,8 @@ fn tira_o_pacote() {
 }
 
 pub fn remove(preferencias: bool, avisa: impl Fn(u8)) -> Result<()> {
+    crate::ia::ligacao::desliga_todos();
+    crate::ia::gancho::liga(false);
     let pasta = pasta_do_app();
     let pacote = thread::spawn(tira_o_pacote);
     let mut filho = Command::new(programa()?).raw_arg(argumentos(preferencias, &pasta)).current_dir(std::env::temp_dir()).spawn()?;
@@ -59,6 +61,7 @@ pub fn remove(preferencias: bool, avisa: impl Fn(u8)) -> Result<()> {
     let _ = pacote.join();
     if preferencias {
         let _ = fs::remove_dir_all(arquivos::pasta());
+        let _ = fs::remove_dir_all(arquivos::pasta_local());
     }
     Ok(())
 }

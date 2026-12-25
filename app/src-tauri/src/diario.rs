@@ -21,3 +21,23 @@ pub fn escreve(linha: &str) {
     #[cfg(debug_assertions)]
     eprintln!("{linha}");
 }
+
+pub fn ultimas(n: usize) -> Vec<String> {
+    let texto = fs::read(crate::arquivos::pasta().join("diario.log")).unwrap_or_default();
+    let texto = String::from_utf8_lossy(&texto);
+    let l: Vec<_> = texto.lines().map(sem_endereco).collect();
+    l[l.len().saturating_sub(n)..].to_vec()
+}
+
+fn sem_endereco(linha: &str) -> String {
+    let parte = |p: &str| if p.len() >= 12 && p.chars().all(|c| c.is_ascii_hexdigit() || c == ':') { "(oculto)".into() } else { p.to_string() };
+    linha.split(' ').map(parte).collect::<Vec<_>>().join(" ")
+}
+
+#[cfg(test)]
+mod testes {
+    #[test]
+    fn o_diario_sai_sem_o_endereco_do_fone() {
+        assert_eq!(super::sem_endereco("1766600000 conectou AA:BB:CC:DD:EE:FF 001122AABBCC ok"), "1766600000 conectou (oculto) (oculto) ok");
+    }
+}

@@ -71,6 +71,44 @@ pub struct Config {
     pub endereco: Option<u64>,
     pub porta_troca: Option<u32>,
     pub dono: Option<u16>,
+    pub ambiente_sons: Vec<String>,
+    pub ambiente_perfis: Vec<crate::motor::Mistura>,
+    pub ambiente_minutos: u16,
+    pub ambiente_volume: u8,
+    pub ia_foco_som: bool,
+    pub ia_ativa: bool,
+    pub ia_mcp: bool,
+    #[serde(alias = "ia_janela")]
+    pub auto_janela: bool,
+    pub ia_gravar_mic: String,
+    pub ia_gravar_computador: bool,
+    pub ia_gravar_lingua: String,
+    pub ia_gravar_resumo: bool,
+    pub ia_ler_gravacoes: bool,
+    pub ia_cerebro: String,
+    pub auto_so_musica: bool,
+    pub auto_reserva: String,
+    #[serde(alias = "ia_conteudo")]
+    pub auto_conteudo: bool,
+    pub ia_perguntar: bool,
+    #[serde(alias = "ia_tabela")]
+    pub auto_tabela: BTreeMap<String, [i8; 9]>,
+    #[serde(alias = "ia_hora")]
+    pub auto_hora: bool,
+    #[serde(alias = "ia_hora_inicio")]
+    pub auto_hora_inicio: u8,
+    #[serde(alias = "ia_hora_fim")]
+    pub auto_hora_fim: u8,
+    #[serde(alias = "ia_volume")]
+    pub auto_volume: bool,
+    pub ia_foco_minutos: u16,
+    pub ia_foco_pausa: bool,
+    pub ia_haste: String,
+    pub ia_voz: String,
+    pub ia_traduz_de: String,
+    pub ia_avisos: bool,
+    pub ia_avisos_falados: bool,
+    pub ia_avisos_minimo: u16,
 }
 
 impl Default for Config {
@@ -127,6 +165,37 @@ impl Default for Config {
             endereco: None,
             porta_troca: None,
             dono: None,
+            ambiente_sons: vec![s("chuva_telhado")],
+            ambiente_perfis: crate::motor::misturas_prontas(),
+            ambiente_minutos: 0,
+            ambiente_volume: 40,
+            ia_foco_som: false,
+            ia_ativa: false,
+            ia_mcp: true,
+            auto_janela: true,
+            ia_gravar_mic: String::new(),
+            ia_gravar_computador: false,
+            ia_gravar_lingua: String::new(),
+            ia_gravar_resumo: true,
+            ia_ler_gravacoes: false,
+            ia_cerebro: String::new(),
+            auto_conteudo: false,
+            auto_so_musica: true,
+            auto_reserva: String::new(),
+            ia_perguntar: true,
+            auto_tabela: BTreeMap::new(),
+            auto_hora: false,
+            auto_hora_inicio: 22,
+            auto_hora_fim: 7,
+            auto_volume: false,
+            ia_foco_minutos: 50,
+            ia_foco_pausa: true,
+            ia_haste: s("nenhuma"),
+            ia_voz: String::new(),
+            ia_traduz_de: s("en"),
+            ia_avisos: false,
+            ia_avisos_falados: true,
+            ia_avisos_minimo: 60,
         }
     }
 }
@@ -183,6 +252,14 @@ impl Config {
         c.alerta_bateria = c.alerta_bateria.clamp(5, 50);
         c.postura_graus = c.postura_graus.clamp(10, 60);
         c.escuta_volume = c.escuta_volume.clamp(50, 800);
+        c.ambiente_sons = crate::motor::sons_conhecidos(&c.ambiente_sons);
+        c.ambiente_perfis = crate::motor::misturas_certas(&c.ambiente_perfis);
+        c.ambiente_minutos = c.ambiente_minutos.min(720);
+        c.ambiente_volume = c.ambiente_volume.min(100);
+        c.auto_hora_inicio = c.auto_hora_inicio.min(23);
+        c.auto_hora_fim = c.auto_hora_fim.min(23);
+        c.ia_foco_minutos = c.ia_foco_minutos.clamp(5, 180);
+        c.auto_tabela.values_mut().flatten().for_each(|b| *b = (*b).clamp(-10, 10));
         Ok(c)
     }
 
@@ -217,7 +294,13 @@ mod testes {
     fn um_campo_ruim_nao_derruba_os_outros() {
         let (c, recusados) = Config::aproveita(json!({"tema": "light", "postura": "sim", "atalhos": {"ruido": "Ctrl+Alt+N"}, "inventado": 1}));
         assert_eq!((c.tema.as_str(), c.postura, c.atalhos.len()), ("light", false, 1));
-        assert_eq!(recusados, ["inventado", "postura"]);
+        assert_eq!(recusados, ["postura", "inventado"]);
+    }
+
+    #[test]
+    fn nomes_da_versao_de_teste_ainda_valem() {
+        let c: Config = serde_json::from_value(json!({"ia_conteudo": true, "ia_hora_inicio": 21})).unwrap();
+        assert_eq!((c.auto_conteudo, c.auto_hora_inicio), (true, 21));
     }
 
     #[test]

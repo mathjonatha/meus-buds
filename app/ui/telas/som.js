@@ -1,4 +1,4 @@
-import { EQ, MODOS, nomeDe } from '../nucleo/textos.js';
+import { DONOS, EQ, MODOS, nomeDe } from '../nucleo/textos.js';
 import { chama } from '../nucleo/ponte.js';
 import { $ } from '../nucleo/dom.js';
 import { WEB } from '../nucleo/plataforma.js';
@@ -6,10 +6,13 @@ import { tr } from '../nucleo/idioma.js';
 import { PAUSA, PERFIS, TROCA } from './automacao.js';
 import { abaDePaginas, junta } from './paginas.js';
 
+const AUTO = WEB ? {} : { automatico: (await import('./automatico.js')).AUTOMATICO };
+
+const nomeDaCurva = v => DONOS[v.ia?.curva] ?? nomeDe(EQ, v.fone.ajustes.eq);
 const pronto = (v, texto) => v.fone.sincronizado && texto;
 
 const equalizador = {
-  titulo: tr('Equalizador'), resumo: v => junta(pronto(v, nomeDe(EQ, v.fone.ajustes.eq)), tr('Curvas e balanço')),
+  titulo: tr('Equalizador'), resumo: v => junta(pronto(v, nomeDaCurva(v)), tr('Curvas e balanço')),
   html: `<section><b4-equalizador></b4-equalizador>
     <b4-nivel solto campo="balanco" min="0" max="32" formato="lados" titulo="${tr('Balanço')}"></b4-nivel>
     <b4-chave campo="eq_adaptativo" titulo="${tr('Equalizador adaptativo')}" descricao="${tr('Corrige o som conforme o encaixe no seu ouvido')}"></b4-chave></section>`,
@@ -59,6 +62,6 @@ const escuta = {
 };
 
 export const { classe, html, liga } = abaDePaginas(tr('Som'), [
-  [tr('Ouvir'), ['equalizador', 'ruido', 'chamadas', 'escuta']],
+  [tr('Ouvir'), ['equalizador', ...Object.keys(AUTO), 'ruido', 'chamadas', 'escuta']],
   [tr('Automação'), WEB ? ['troca', 'perfis'] : ['troca', 'perfis', 'pausa']],
-], { equalizador, ruido, chamadas, escuta, troca: TROCA, perfis: PERFIS, pausa: PAUSA });
+], { equalizador, ...AUTO, ruido, chamadas, escuta, troca: TROCA, perfis: PERFIS, pausa: PAUSA });

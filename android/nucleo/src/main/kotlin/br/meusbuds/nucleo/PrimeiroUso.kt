@@ -1,6 +1,6 @@
 package br.meusbuds.nucleo
 
-enum class Etapa { Comeco, Bluetooth, Avisos, Cartao, Lugar, Sempre, Microfone, Instalar, Fim }
+enum class Etapa { Comeco, Bluetooth, Avisos, Cartao, Lugar, Sempre, Microfone, Musica, Instalar, Fim }
 
 val ETAPAS_DO_COMECO = listOf(Etapa.Bluetooth, Etapa.Avisos, Etapa.Cartao, Etapa.Lugar, Etapa.Sempre)
 
@@ -16,6 +16,7 @@ data class Liberado(
     val inicioAutomatico: Boolean = false,
     val microfone: Boolean = false,
     val instalar: Boolean = false,
+    val musica: Boolean = false,
 ) {
     fun falta(p: Etapa) = when (p) {
         Etapa.Bluetooth -> !bluetooth
@@ -25,6 +26,7 @@ data class Liberado(
         Etapa.Sempre -> !semRestricao
         Etapa.Microfone -> !microfone
         Etapa.Instalar -> !instalar
+        Etapa.Musica -> !musica
         Etapa.Comeco, Etapa.Fim -> false
     }
 

@@ -23,6 +23,8 @@ pub struct Visao {
     pub versao: &'static str,
     pub atualizacao: Atualizacao,
     pub config: Config,
+    pub ia: super::ia::Situacao,
+    pub ambiente: super::ambiente::Situacao,
 }
 
 impl Motor {
@@ -45,6 +47,15 @@ impl Motor {
             versao: crate::VERSAO,
             atualizacao: self.atualizacao.situacao.clone(),
             config: self.config.clone(),
+            ia: self.situacao_da_ia(),
+            ambiente: self.situacao_do_ambiente(),
         }
+    }
+}
+
+#[cfg(test)]
+impl Visao {
+    pub fn de_teste() -> Self {
+        super::testes::motor(Config::default()).visao()
     }
 }

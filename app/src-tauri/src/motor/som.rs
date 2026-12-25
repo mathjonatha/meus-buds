@@ -1,5 +1,7 @@
 use b4_idioma::tr;
 use super::Motor;
+use crate::ia::janela::{self, EmUso};
+use b4_windows::sistema;
 use b4_protocolo::Comando;
 use b4_windows::audio::{self, EstadoDoMicrofone};
 use b4_windows::midia::Tocando;
@@ -10,6 +12,7 @@ pub struct Som {
     pub tocando: Option<Tocando>,
     pub microfone: Option<EstadoDoMicrofone>,
     pub buscando: bool,
+    pub em_uso: EmUso,
     pub eq_reaplicado: Option<Instant>,
 }
 
@@ -24,6 +27,13 @@ impl Motor {
         if t != self.som.tocando {
             self.som.tocando = t;
             self.mudou = true;
+        }
+        let olha = self.config.auto_conteudo && self.config.auto_janela;
+        let f = olha.then(sistema::janela_da_frente).flatten();
+        if f.as_ref().is_none_or(|f| f.exe != "meus-buds.exe") {
+            let em_uso = f.map(|f| janela::le(&f, sistema::jogo_em_tela_cheia())).unwrap_or_default();
+            self.mudou |= em_uso != self.som.em_uso;
+            self.som.em_uso = em_uso;
         }
         self.confere_microfone();
         if self.som.buscando && self.algum_no_ouvido() {

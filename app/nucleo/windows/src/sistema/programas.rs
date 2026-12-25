@@ -19,7 +19,34 @@ unsafe fn exe_da_janela(h: HWND) -> Option<String> {
     exe_do_processo(pid)
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct Frente {
+    pub exe: String,
+    pub caminho: String,
+    pub titulo: String,
+}
+
+pub fn janela_da_frente() -> Option<Frente> {
+    unsafe {
+        let h = GetForegroundWindow();
+        if h.is_invalid() {
+            return None;
+        }
+        let mut pid = 0;
+        GetWindowThreadProcessId(h, Some(&mut pid));
+        let caminho = caminho_do_processo(pid)?;
+        let mut t = [0u16; 512];
+        let n = GetWindowTextW(h, &mut t).max(0) as usize;
+        let exe = caminho.rsplit('\\').next().unwrap_or_default().to_lowercase();
+        Some(Frente { exe, caminho, titulo: String::from_utf16_lossy(&t[..n]) })
+    }
+}
+
 pub fn exe_do_processo(pid: u32) -> Option<String> {
+    caminho_do_processo(pid)?.rsplit('\\').next().map(str::to_lowercase)
+}
+
+fn caminho_do_processo(pid: u32) -> Option<String> {
     let mut b = [0u16; 1024];
     let mut n = b.len() as u32;
     unsafe {
@@ -28,8 +55,7 @@ pub fn exe_do_processo(pid: u32) -> Option<String> {
         let _ = CloseHandle(p);
         r.ok()?;
     }
-    let c = String::from_utf16_lossy(&b[..n as usize]);
-    c.rsplit('\\').next().map(str::to_lowercase)
+    Some(String::from_utf16_lossy(&b[..n as usize]))
 }
 
 pub fn em_primeiro_plano() -> Option<String> {

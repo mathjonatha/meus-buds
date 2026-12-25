@@ -4,7 +4,7 @@ import { tr } from './idioma.js';
 
 const BAIXAR = 'https://github.com/mathjonatha/meus-buds/releases/latest/download/';
 export const WEB = true;
-export const FORA_DAS_ACOES = ['microfone', 'tocar', 'proxima', 'anterior', 'bloquear', 'janela', ...('documentPictureInPicture' in window ? [] : ['painel'])];
+export const FORA_DAS_ACOES = ['microfone', 'tocar', 'proxima', 'anterior', 'bloquear', 'janela', 'conversar', 'traduzir', 'foco', 'gravar', ...('documentPictureInPicture' in window ? [] : ['painel'])];
 export const LISTAS_PROPRIAS = {};
 export const NOTA_DOS_ATALHOS = tr('Funcionam enquanto esta página ou a janela flutuante estiver em uso.');
 export const PADRAO_DO_MICROFONE = tr('Padrão do sistema');

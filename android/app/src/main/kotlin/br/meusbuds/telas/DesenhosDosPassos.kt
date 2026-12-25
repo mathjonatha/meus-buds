@@ -62,6 +62,7 @@ fun DesenhoDaEtapa(e: Etapa) {
         Etapa.Lugar -> AlfinetePousando(area)
         Etapa.Sempre -> CargaPulsando(area)
         Etapa.Microfone -> Box(area, Alignment.Center) { VozNoMicrofone() }
+        Etapa.Musica -> Box(area, Alignment.Center) { VozNoMicrofone() }
         Etapa.Instalar -> SetaDescendo(area)
         Etapa.Fim -> MarcaDeCerto(area)
         Etapa.Comeco -> Unit

@@ -5,6 +5,10 @@ pub fn bloqueia_tela() -> bool {
     unsafe { LockWorkStation().is_ok() }
 }
 
+pub fn jogo_em_tela_cheia() -> bool {
+    unsafe { SHQueryUserNotificationState().is_ok_and(|e| e == QUNS_RUNNING_D3D_FULL_SCREEN) }
+}
+
 pub fn nao_incomodar() -> bool {
     unsafe {
         SHQueryUserNotificationState().is_ok_and(|e| {

@@ -64,6 +64,8 @@ fun Subtela(p: Pagina, volta: () -> Unit) = Rolavel {
 @Composable
 private fun Miolo(p: Pagina) = when (p) {
     Pagina.Equalizador -> AjustaEqualizador()
+    Pagina.Inteligente -> SomInteligente()
+    Pagina.Ambiente -> SonsDeAmbiente()
     Pagina.Ruido -> Ruido()
     Pagina.Chamadas -> Chamadas()
     Pagina.Pausa -> PausarAMusica()

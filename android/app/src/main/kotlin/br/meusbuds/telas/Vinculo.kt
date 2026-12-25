@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.platform.LocalContext
 import br.meusbuds.config.Config
 import br.meusbuds.fone.Fone
 import br.meusbuds.nucleo.Campo
@@ -12,6 +13,9 @@ import br.meusbuds.pecas.Chave
 import br.meusbuds.pecas.Escolha
 import br.meusbuds.pecas.Nivel
 import br.meusbuds.pecas.deCinco
+import br.meusbuds.poeEDevolve
+import br.meusbuds.visual.EQ
+import br.meusbuds.visual.tr
 
 val LocalFone = staticCompositionLocalOf<Fone> { error("sem fone") }
 
@@ -19,6 +23,12 @@ val LocalFone = staticCompositionLocalOf<Fone> { error("sem fone") }
 fun estadoDoFone(): Estado {
     val e by LocalFone.current.estado.collectAsState()
     return e
+}
+
+@Composable
+fun equalizadores(): List<Pair<Int, String>> {
+    val automatico by LocalContext.current.poeEDevolve.naCurva.collectAsState()
+    return if (automatico) EQ.map { (n, nome) -> n to if (n == 7) tr("Automático") else nome } else EQ
 }
 
 @Composable

@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Meus Buds",
-  "version": "0.1.10",
+  "version": "0.1.11",
   "identifier": "br.pessoal.meusbuds",
   "build": {
     "frontendDist": "../ui"
@@ -31,7 +31,8 @@
       "nsis"
     ],
     "resources": {
-      "instalador/integracao.msix": "integracao.msix"
+      "instalador/integracao.msix": "integracao.msix",
+      "../../web/sons/*.m4a": "sons/"
     },
     "icon": [
       "icons/32x32.png",

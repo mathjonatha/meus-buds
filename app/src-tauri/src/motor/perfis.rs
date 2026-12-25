@@ -32,6 +32,9 @@ impl Perfis {
     pub fn usuario_mudou(&mut self, chave: &str) {
         self.mudancas.retain(|m| m.chave != chave);
     }
+    pub fn antes_de(&self, chave: &str) -> Option<Value> {
+        self.mudancas.iter().find(|m| m.chave == chave).map(|m| m.antes.clone())
+    }
     pub fn segura(&mut self, chave: &str, antes: &Value) -> bool {
         let m = self.mudancas.iter_mut().find(|m| m.chave == chave);
         m.map(|m| m.antes = antes.clone()).is_some()
@@ -82,6 +85,9 @@ impl Motor {
 
     pub(super) fn troca_perfil(&mut self, novo: Option<String>) {
         self.perfis.candidato = None;
+        if novo.is_some() {
+            self.tira_sintonia();
+        }
         for m in std::mem::take(&mut self.perfis.mudancas) {
             if self.config.perfis_voltam && self.valor(&m.chave) == m.posto {
                 self.ajusta(&m.chave, &m.antes);

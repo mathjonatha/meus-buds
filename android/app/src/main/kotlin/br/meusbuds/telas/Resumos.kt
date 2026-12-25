@@ -14,7 +14,6 @@ import br.meusbuds.permissao.liberadoAgora
 import br.meusbuds.poeEDevolve
 import br.meusbuds.servico.PausaDaMusica
 import br.meusbuds.visual.APARELHO
-import br.meusbuds.visual.EQ
 import br.meusbuds.visual.MODOS
 import br.meusbuds.visual.hora
 import br.meusbuds.visual.nome
@@ -29,8 +28,10 @@ fun resumoDa(p: Pagina): String {
     val a = e.ajustes
     val pronto = e.sincronizado
     return when (p) {
-        Pagina.Equalizador -> junta(EQ.nome(a.eq).takeIf { pronto }, tr("Curvas e balanço"))
+        Pagina.Equalizador -> junta(equalizadores().nome(a.eq).takeIf { pronto }, tr("Curvas e balanço"))
         Pagina.Ruido -> junta(MODOS.nome(a.modo).takeIf { pronto }, tr("Voz, sirenes e sons altos"))
+        Pagina.Inteligente -> if (config.inteligente.pelaMusica) tr("Muda com a música") else tr("Pela música, hora e volume")
+        Pagina.Ambiente -> tr("Escolher sons")
         Pagina.Chamadas -> tr("Minha voz, reunião e baixa latência")
         Pagina.Pausa -> resumoDaPausa()
         Pagina.Escuta -> if (ServicoEscuta.ouvindo.collectAsState().value) tr("Ligado") else tr("Ouça de longe o que o {0} capta", APARELHO)

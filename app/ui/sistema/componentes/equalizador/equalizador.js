@@ -1,7 +1,7 @@
 import { Vinculado } from '../vinculado.js';
 import { $, $$, calmo, novoId, seguro } from '../../../nucleo/dom.js';
 import { ajusta, configura } from '../../../nucleo/loja.js';
-import { EQ } from '../../../nucleo/textos.js';
+import { EQ, minhaCurva } from '../../../nucleo/textos.js';
 import { opcoesHtml } from '../menu/menu.js';
 import { bandasDe, FREQ, traco } from './curva.js';
 import { enviaCurva, recebeCurva, salvaCurva } from '../../../telas/curva.js';
@@ -100,6 +100,7 @@ class Equalizador extends Vinculado {
   mostra(_, v) {
     const a = v.fone.ajustes;
     if (!this.mini) {
+      this.pronta.options[EQ.findIndex(([k]) => k === 7)].textContent = minhaCurva(v);
       if (!this.pronta.matches(':open')) this.pronta.value = a.eq;
       this.pintaSalvos(v);
     }

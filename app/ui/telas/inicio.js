@@ -4,6 +4,7 @@ import { age } from '../nucleo/ponte.js';
 import { AQUI, NENHUM, nomeDoLugar, notaDoLugar, ondeEsta } from '../sistema/componentes/rota/rota.js';
 import { AUSENTE_PROPRIO } from '../nucleo/plataforma.js';
 import { abreBusca } from './buscar.js';
+import { AMBIENTE, ligaAmbiente } from './ambiente.js';
 import { ligaPerfil } from './perfil_rapido.js';
 import { tr } from '../nucleo/idioma.js';
 
@@ -24,9 +25,9 @@ export const html = `
 </div>
 <div class="rodape">
   <section><h2>${tr('Áudio em')}</h2><div><p class="valor" id="host"></p><p class="nota" id="host-nota"></p></div><button class="elo" id="trazer"></button></section>
-  <section><h2>${tr('Equalizador')}</h2><b4-equalizador mini></b4-equalizador><b4-menu campo="eq" opcoes="eq" aria-label="${tr('Equalizador')}"></b4-menu></section>
   <section><h2>${tr('Perfil')}</h2><select id="perfil" aria-label="${tr('Perfil')}"></select><button class="elo" data-ir="som/perfis">${tr('Ver perfis')}</button></section>
   <section><h2>${tr('Estojo')}</h2><b4-bateria lado="c" pequena></b4-bateria><button class="elo" id="buscar">${tr('Achar meus fones')}</button></section>
+  ${AMBIENTE}
 </div>`;
 
 const AUSENTE = {
@@ -40,7 +41,7 @@ const AUSENTE = {
 export function liga(el) {
   $('#trazer', el).onclick = () => age('trazer');
   $('#buscar', el).onclick = abreBusca;
-  const aus = $('.ausente', el), mostraPerfil = ligaPerfil($('#perfil', el));
+  const aus = $('.ausente', el), mostraPerfil = ligaPerfil($('#perfil', el)), mostraAmbiente = ligaAmbiente(el);
   aus.onclick = e => { const a = e.target.dataset.acao; if (a) age(a); };
   let antes;
   return ouve(v => {
@@ -50,6 +51,7 @@ export function liga(el) {
     t.disabled = aqui || v.chamando || onde === NENHUM && v.situacao !== 'desconectado';
     t.textContent = v.chamando ? tr('Conectando…') : aqui ? tr('Já está aqui') : tr('Trazer para cá');
     mostraPerfil(v);
+    mostraAmbiente(v);
     $('#buscar', el).disabled = !v.fone.sincronizado;
     let a = AUSENTE[v.situacao];
     if (v.situacao === 'desconectado' && v.perto) a = [tr('Seus fones estão por perto'), v.perto.em_uso ? tr('Em uso em outro aparelho.') : tr('Prontos para conectar.'), a[2]];

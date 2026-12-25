@@ -157,12 +157,14 @@ Dentro de `.duas`, `b4-nivel` e `b4-ciclo` se arrumam em duas linhas quando a co
 
 ## 4b-2. Organização das opções (Android, Windows e web)
 
+**No Windows há uma quarta aba, Inteligência** (seção 4b-4). No Android e na web, são três.
+
 **Regra:** o menu tem três abas. Som e Ajustes são listas curtas, de até sete linhas em dois grupos. Tocar em uma linha abre uma página com todas as funções daquele assunto. Só os widgets têm um terceiro nível, porque são uma galeria.
 
 | Aba | Grupo | Páginas |
 |---|---|---|
 | Início | | Fones, baterias, modo e nível, onde o som está e "Trazer áudio para cá", troca, perfil, equalizador, estojo, achar os fones |
-| Som | Ouvir | Equalizador · Ruído e som ambiente · Chamadas e vídeos · Ouvir pelo microfone |
+| Som | Ouvir | Equalizador · Som inteligente · Ruído e som ambiente · Chamadas e vídeos · Ouvir pelo microfone |
 | | Automação | Troca entre aparelhos (com ajustes deste celular) · Perfis e lugares (com onde os fones ficaram) · Pausar a música (por tempo e ao tirar os fones) |
 | Ajustes | Controles | Toques na haste (com a demonstração em 3D e apertar e segurar) · Cabeça e voz |
 | | Geral | Avisos e widgets · Aplicativo (aparência, permissões, exportar e importar) · Testes e restauração · Sobre |
@@ -180,6 +182,38 @@ Dentro de `.duas`, `b4-nivel` e `b4-ciclo` se arrumam em duas linhas quando a co
 - **O perigoso por último:** pareamento e restauração de fábrica ficam no fim da página deles.
 - **Peças:** `Grupo`, `Entrada`, `Cabecalho` e `Titulo` em `pecas/Entrada.kt`; `Seta` em `pecas/Seta.kt`.
 - **Onde mudar:** `telas/Pagina.kt` tem a organização inteira; `Resumos.kt`, o texto de cada linha; `Indice.kt`, o que cada página mostra.
+
+## 4b-5. Som de ambiente (Windows e web)
+
+- **Quarto bloco do rodapé do Início** (`telas/ambiente.js`), no lugar do equalizador, que fica só em Som. Tem só a escolha do perfil ("Desligado" para o som) e "Escolher sons".
+- **"Escolher sons" abre um `dialog` com categorias na lateral**, no mesmo desenho das páginas de Som e Ajustes. Embaixo do nome de cada categoria aparece, na cor de destaque, o que está escolhido nela. Em janela estreita, as categorias viram uma fila no alto.
+- **Mesa, sempre visível embaixo:** escolhidos (tocar tira), "Salvar como perfil", volume, duração e Tocar ou Parar.
+- Tocar em um som já o ouve. Até cinco juntos.
+- Nomes e temas em `nucleo/sons.js`; arquivos em `web/sons`, com os créditos em `CREDITS.md`; lista e perfis prontos em `ui/sons`. Um teste confere tudo.
+
+**Dono da curva no equalizador** (`DONOS`, em `textos.js`): a opção "Meu" aparece como "IA" com o modo com IA ligado, ou "Automático" quando quem mudou foi o Som inteligente sozinho. Mexeu à mão, volta a "Meu".
+
+**Som inteligente** (`telas/automatico.js` no Windows, `telas/SomInteligente.kt` no Android): página de Som que funciona sem IA. Com ela, Som tem oito linhas, uma a mais que o limite das outras abas.
+
+**No Android** (`telas/SonsDeAmbiente.kt`): no Início, a mesma `Escolha` de perfil e o link "Escolher sons", que abre uma página. No alto dela ficam o que está escolhido, Tocar ou Parar, duração e volume; embaixo, as categorias em `Fileira` e os sons em `Ficha` com `varias = true`, que o leitor de tela lê como caixa de marcar. A página pertence ao Início e não aparece na lista de Som.
+
+## 4b-4. Aba Inteligência (só no Windows)
+
+Tudo o que usa IA fica nela, em `telas/inteligencia.js`. A web não recebe o arquivo (`web/monta.mjs`).
+
+- **Nasce desligada.** Enquanto está assim, a aba mostra só o convite (classe `convite`): título, o que dá para fazer e um botão `cheio`. O texto não cita marcas de IA; elas só aparecem na lista do que foi encontrado e no nome de funções próprias, como os avisos do Claude Code.
+- **Ativar pede permissão** em um `dialog` comum, com uma chave por permissão e a explicação do que sai do computador. Cancelar não muda nada.
+- **Ligada**, usa `abaDePaginas`, como Som e Ajustes, com quatro páginas em dois grupos: Conexão · Conversa e avisos; Gravador · Som com IA.
+- Ligar ou desligar redesenha a aba pelo evento `refaz`, tratado em `telas/janela.js`.
+- **O que sai do computador é dito na descrição da opção**, com o destino: catálogo da Apple, IA escolhida ou Microsoft.
+- **Quem abre o microfone é sempre a pessoa.** A IA nunca começa uma gravação ou conversa.
+
+| Peça nova | Para quê |
+|---|---|
+| `convite` | Apresentar uma função desligada, com um botão |
+| `linha entrada` | Linha que abre e fecha um item da lista (`aria-expanded`) |
+| `gravacao`, `troca`, `pergunta` | Conteúdo aberto de uma gravação, pergunta com resposta e campo de perguntar |
+| `progress` dentro de `linha` | Volume da gravação. Linha fina na cor de destaque, como as outras barras |
 
 ## 4b-3. Qual controle usar (Android, Windows e web)
 
@@ -268,6 +302,8 @@ Uma tela exporta `html` e, se precisar, `liga(el)`, que devolve a função de li
 4. Uma linha na tela: `<b4-chave campo="…">`. E o valor de exemplo no `simulador.js`.
 
 **Nova preferência do app:** campo e valor padrão em `src-tauri/src/config/mod.rs`, uma linha na tela com `config="…"` e o valor no `simulador.js`.
+
+**Toda função nova entra no MCP.** Ajuste do fone, preferência ou ação precisa de uma linha em `src-tauri/src/ia/catalogo.json`: em `ajustes`, `preferencias` ou `acoes` se a IA pode usar, ou em `fora`, com o motivo, se não pode. Os testes `todo_ajuste_do_fone_esta_no_mcp`, `toda_preferencia_esta_no_mcp` e `toda_acao_esta_no_mcp` falham enquanto faltar. Ferramenta nova: `ia/ferramentas.json` e um caso em `ia/ferramentas.rs`.
 
 **Nova ação:** um caso em `src-tauri/src/motor/acoes.rs` e um item em `ACOES` (`nucleo/textos.js`). Passa a valer em gestos, toques, atalhos e voz.
 

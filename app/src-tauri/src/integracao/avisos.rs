@@ -48,10 +48,11 @@ pub fn mostra(app: &AppHandle, c: &Cartao) {
             &[("atualizar", tr("Atualizar agora")), ("nada", tr("Depois"))][..],
         ),
         Cartao::Atualizado { ref versao } => (tr("Meus Buds atualizado"), com(tr("Agora na versão {0}."), &[versao]), "atualizacao", atualizado),
+        Cartao::Ia { ref titulo, ref texto } => (titulo.as_str(), texto.clone(), "ia", &[][..]),
         Cartao::Postura => (tr("Hora de endireitar o pescoço"), tr("Sua cabeça está inclinada há alguns minutos.").into(), "postura", &[("centralizar", tr("Estou reto agora"))][..]),
     };
     let h = app.clone();
-    let a = Aviso { titulo, texto: &texto, marca, botoes, silencioso: matches!(c, Cartao::Conectado { .. } | Cartao::Carregado { .. } | Cartao::Atualizado { .. }) };
+    let a = Aviso { titulo, texto: &texto, marca, botoes, silencioso: matches!(c, Cartao::Conectado { .. } | Cartao::Ia { .. } | Cartao::Carregado { .. } | Cartao::Atualizado { .. }) };
     let r = mostra_aviso(ID, &a, move |acao| {
         pede(&h, Pedido::Agir(if acao.is_empty() { "janela".into() } else { acao }));
     });

@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import br.meusbuds.R
 import br.meusbuds.nucleo.VersaoPublicada
 import br.meusbuds.nucleo.casaConfiavel
+import br.meusbuds.leAte
 import br.meusbuds.nucleo.leVersao
 import java.io.File
 import java.io.IOException
@@ -22,7 +23,7 @@ class Baixa(private val ctx: Context) {
     fun procura(): VersaoPublicada? {
         val c = abre(origem)
         return try {
-            leVersao(c.inputStream.use { it.readNBytes(LIMITE_DA_LISTA) }.decodeToString())
+            leVersao(c.inputStream.use { it.leAte(LIMITE_DA_LISTA) }.decodeToString())
         } finally {
             c.disconnect()
         }

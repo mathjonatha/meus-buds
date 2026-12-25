@@ -1,5 +1,6 @@
 package br.meusbuds.telas
 
+import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -27,6 +28,7 @@ import br.meusbuds.nucleo.Etapa
 import br.meusbuds.nucleo.Liberado
 import br.meusbuds.pecas.Botao
 import br.meusbuds.permissao.Pedido
+import br.meusbuds.permissao.abreDetalhes
 import br.meusbuds.permissao.abreInicioAutomatico
 import br.meusbuds.visual.APARELHO
 import br.meusbuds.visual.Letra
@@ -40,6 +42,7 @@ fun nomeDaEtapa(e: Etapa) = when (e) {
     Etapa.Lugar -> tr("Localização")
     Etapa.Sempre -> tr("Sem restrição de bateria")
     Etapa.Microfone -> tr("Microfone")
+    Etapa.Musica -> tr("Saber o que toca")
     Etapa.Instalar -> tr("Instalar atualizações")
     Etapa.Comeco, Etapa.Fim -> ""
 }
@@ -55,6 +58,7 @@ private fun dizeres(e: Etapa, l: Liberado) = when (e) {
     }
     Etapa.Sempre -> tr("Sempre pronto") to tr("Sem restrição de bateria, o app acorda quando os fones conectam")
     Etapa.Microfone -> tr("Microfone") to tr("Sem a permissão de microfone, não há o que ouvir.")
+    Etapa.Musica -> tr("Saber o que toca") to tr("Para ver título e artista, o Android exige o acesso às notificações. O Meus Buds não recebe nem lê nenhuma delas")
     Etapa.Instalar -> tr("Instalar atualizações") to tr("Permita que o Meus Buds instale a própria atualização.")
     Etapa.Comeco, Etapa.Fim -> "" to ""
 }
@@ -107,9 +111,13 @@ fun PassoDePermissao(e: Etapa, pedido: Pedido, cheia: Boolean, adiante: () -> Un
     val largo = Modifier.fillMaxWidth()
     PecaDoPasso(titulo, frase, cheia, { DesenhoDaEtapa(e) }, {
         if (inicio) Text(tr("Neste {0}, ligue também o início automático", APARELHO), Modifier.padding(top = 12.dp), c.apagado, textAlign = TextAlign.Center)
+        if (e == Etapa.Musica && falta && Build.VERSION.SDK_INT >= 33) {
+            Text(tr("Se o Android disser que é uma configuração restrita: abra os detalhes do app, toque nos três pontos e em “Permitir configurações restritas”"), Modifier.padding(top = 12.dp), c.apagado, textAlign = TextAlign.Center)
+        }
         extra()
     }) {
         if (falta) Botao(if (pedido.deVez) tr("Abrir configurações") else tr("Permitir"), largo, cheio = true, linhas = 2, faz = pedido.pede)
+        if (e == Etapa.Musica && falta && Build.VERSION.SDK_INT >= 33) Botao(tr("Abrir detalhes do app"), largo, linhas = 2) { ctx.abreDetalhes() }
         if (inicio) Botao(tr("Abrir início automático"), largo, cheio = !falta, linhas = 2) { ctx.abreInicioAutomatico() }
         Botao(if (falta) tr("Agora não") else tr("Continuar"), largo, cheio = !falta && !inicio, linhas = 2, faz = adiante)
     }

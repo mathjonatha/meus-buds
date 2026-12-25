@@ -3,6 +3,8 @@ import { tr } from './idioma.js';
 
 export const MODOS = [[0, tr('Desligado')], [1, 'ANC'], [2, tr('Ambiente')], [3, tr('Adaptativo')]];
 export const EQ = [[0, tr('Equilibrado')], [1, tr('Mais graves')], [2, tr('Suave')], [3, tr('Dinâmico')], [4, tr('Nítido')], [5, tr('Mais agudos')], [7, tr('Meu')]];
+export const DONOS = { ia: tr('IA'), auto: tr('Automático') };
+export const minhaCurva = v => DONOS[v?.ia?.curva] ?? tr('Meu');
 export const TEMPOS = [[0, '5 s'], [1, '10 s'], [2, '15 s']];
 export const PAUSAS = [[0, tr('Desligado')], [15, '15 min'], [30, '30 min'], [60, '60 min']];
 export const LUGARES = { no_ouvido: tr('No ouvido'), fora: tr('Fora do ouvido'), no_estojo: tr('No estojo'), estojo_fechado: tr('Estojo fechado'), desconhecido: tr('Sem sinal') };
@@ -21,13 +23,18 @@ export const LISTAS = {
   daqui_modo: [[null, tr('Não mudar')], ...MODOS],
   daqui_eq: [[null, tr('Não mudar')], ...EQ],
   bixby: [[7, tr('Português')], [2, tr('Inglês (EUA)')], [1, tr('Inglês (Reino Unido)')], [3, tr('Espanhol')], [4, tr('Francês')], [0, tr('Alemão')], [5, tr('Italiano')], [6, tr('Coreano')], [8, tr('Chinês')], [9, tr('Húngaro')]],
+  horas: Array.from({ length: 24 }, (_, h) => [h, `${String(h).padStart(2, '0')}:00`]),
+  ia_haste: [['nenhuma', tr('Não usar')], ['e', tr('Lado esquerdo')], ['d', tr('Lado direito')]],
+  ia_traduz: [['en', tr('Inglês')], ['es', tr('Espanhol')], ['pt', tr('Português')]],
+  ia_gravar_lingua: [['', tr('O mesmo do app')], ['pt', tr('Português')], ['en', tr('Inglês')], ['es', tr('Espanhol')], ['auto', tr('Descobrir sozinho')]],
+  ia_minimo: [[0, tr('Qualquer duração')], [60, tr('1 minuto')], [300, tr('5 minutos')], [900, tr('15 minutos')]],
   ...LISTAS_PROPRIAS,
 };
 export const AMOSTRAS = { pessego: '#f4ad88', gelo: '#a5dbee', rosa: '#f7a8c2', aco: '#aeb5b8', windows: 'var(--cor-do-windows,#888)' };
 export const ACOES = [
   ['nada', tr('Nada')], ['ruido', tr('Alternar ruído')], ['modo:1', tr('Ligar ANC')], ['modo:2', tr('Ligar som ambiente')], ['conversa', tr('Detectar minha voz')],
   ['eq', tr('Próximo equalizador')], ['microfone', tr('Silenciar microfone')], ['ouvir', tr('Ouvir pelo microfone')], ['tocar', tr('Tocar ou pausar')], ['proxima', tr('Próxima faixa')],
-  ['anterior', tr('Faixa anterior')], ['trazer', tr('Trazer áudio para cá')], ['painel', tr('Abrir painel rápido')], ['janela', tr('Abrir o app')], ['bloquear', tr('Bloquear a tela')],
+  ['anterior', tr('Faixa anterior')], ['trazer', tr('Trazer áudio para cá')], ['painel', tr('Abrir painel rápido')], ['janela', tr('Abrir o app')], ['bloquear', tr('Bloquear a tela')], ['ambiente', tr('Som de ambiente')], ['conversar', tr('Conversar com a IA')], ['traduzir', tr('Traduzir o que ouço')], ['foco', tr('Modo foco')], ['gravar', tr('Gravar ou parar de gravar')],
 ].filter(([a]) => !FORA_DAS_ACOES.includes(a));
 export const nomeDe = (lista, v) => lista.find(([k]) => String(k) === String(v))?.[1] ?? '';
 export function nomeDaAcao(a) {

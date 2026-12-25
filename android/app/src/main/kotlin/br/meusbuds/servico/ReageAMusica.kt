@@ -7,6 +7,8 @@ import android.os.SystemClock
 import android.view.KeyEvent
 import br.meusbuds.fone.Fone
 import br.meusbuds.fone.Situacao
+import br.meusbuds.som.ServicoDoAmbiente
+import br.meusbuds.som.Tocador
 import br.meusbuds.fone.tecla
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.awaitClose
@@ -28,15 +30,20 @@ class ReageAMusica(private val ctx: Context, private val fone: Fone) {
     private val tocando = callbackFlow {
         val aviso = object : AudioManager.AudioPlaybackCallback() {
             override fun onPlaybackConfigChanged(l: List<AudioPlaybackConfiguration>) {
-                trySend(l.any(ChamaAoTocar::ehMusica))
+                trySend(l.temMusica())
             }
         }
         audio.registerAudioPlaybackCallback(aviso, null)
-        trySend(audio.activePlaybackConfigurations.any(ChamaAoTocar::ehMusica))
+        trySend(audio.activePlaybackConfigurations.temMusica())
         awaitClose { audio.unregisterAudioPlaybackCallback(aviso) }
     }.distinctUntilChanged()
 
+    private fun List<AudioPlaybackConfiguration>.temMusica() = count(ChamaAoTocar::ehMusica) > Tocador.naSaida.get()
+
     fun observa(escopo: CoroutineScope) {
+        escopo.launch {
+            ServicoDoAmbiente.situacao.map { it.ligado && !it.esperando }.distinctUntilChanged().collectLatest { if (it) comecouOAmbiente() }
+        }
         escopo.launch {
             tocando.collectLatest { toca ->
                 agora = toca
@@ -77,6 +84,18 @@ class ReageAMusica(private val ctx: Context, private val fone: Fone) {
         fone.trazAudio()
     }
 
+    private suspend fun comecouOAmbiente() {
+        if (!fone.preferencias.config.value.trocaAutomatica) return
+        val m = fone.estado.value.multiponto
+        if (m == null && fone.situacao.value == Situacao.Desconectado) {
+            delay(AMBIENTE_ABRE)
+            ChamaAoTocar.tenta(ctx)
+        } else if (m != null && !m.aqui && !m.emChamada) {
+            fone.diario.escreve("som de ambiente aqui: pedindo o áudio")
+            fone.trazAudio()
+        }
+    }
+
     private suspend fun retoma() {
         if (SystemClock.elapsedRealtime() - pediuEm > 5000) return
         val pedido = pediuEm
@@ -107,5 +126,6 @@ class ReageAMusica(private val ctx: Context, private val fone: Fone) {
 
     private companion object {
         const val OUTRO_CHEGANDO = 10_000L
+        const val AMBIENTE_ABRE = 1_000L
     }
 }

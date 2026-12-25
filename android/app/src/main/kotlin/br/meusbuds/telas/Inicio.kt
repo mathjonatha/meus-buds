@@ -55,7 +55,6 @@ import br.meusbuds.tresd.Controle3d
 import br.meusbuds.tresd.Fone3d
 import br.meusbuds.tresd.Pose
 import br.meusbuds.tresd.corReal
-import br.meusbuds.visual.EQ
 import br.meusbuds.visual.Idioma
 import br.meusbuds.visual.Largura
 import br.meusbuds.visual.Letra
@@ -164,7 +163,8 @@ private fun Resumo(e: Estado) {
     if (perfis.isNotEmpty()) Escolha(tr("Perfil"), listOf(null to tr("Nenhum")) + perfis.map { it.nome to it.nome }, emUso) { nome ->
         if (nome != emUso) ctx.poeEDevolve.usa(perfis.firstOrNull { it.nome == nome }, Quem.Mao)
     }
-    Escolha(Campos.eq, tr("Equalizador"), EQ)
+    Escolha(Campos.eq, tr("Equalizador"), equalizadores())
+    SomNoInicio()
     if (pausa != null) Entrada(Pagina.Pausa.nome, resumoDa(Pagina.Pausa)) { abre(Pagina.Pausa) }
     Bloco(tr("Estojo"), e.estojo.bateria?.let { "$it%" + if (e.estojo.carregando) ", ${tr("Carregando").lowercase(Idioma.local)}" else "" } ?: tr("Guarde um fone para ler")) {
         Carga(e.estojo.bateria, e.estojo.carregando, 15, 44.dp)

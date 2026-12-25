@@ -7,7 +7,12 @@ import br.meusbuds.config.Destaque
 import br.meusbuds.config.Exportacao
 import br.meusbuds.config.Tema
 import br.meusbuds.nucleo.NotificacaoFixa
+import br.meusbuds.nucleo.CATALOGO_DE_SONS
+import br.meusbuds.nucleo.Mistura
 import br.meusbuds.nucleo.Perfil
+import br.meusbuds.nucleo.SomInteligente
+import br.meusbuds.nucleo.SonsDeAmbiente
+import br.meusbuds.visual.NOMES_DOS_SONS
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -125,6 +130,19 @@ class ExportacaoTeste {
         ), c).perfis
         assertEquals(listOf(Perfil("Casa"), Perfil("Rua", sirene = true)), lidos)
     }
+
+    @Test fun `som inteligente e perfis de som vao e voltam e o torto e arrumado`() {
+        val c = cheia.copy(
+            conta = Config().conta, escutaMicrofone = "", inteligente = SomInteligente(true, false, "eq:1", true, true, 21, 6, mapOf("rock" to plano)),
+            sons = SonsDeAmbiente(listOf("mar"), listOf(Mistura("Meu", listOf("mar", "vento"))), 30, 70),
+        )
+        assertEquals(c, traz(Exportacao.faz(c)))
+        val torto = traz(arquivo("""{"inteligente":{"pelaMusica":true,"noiteDe":99,"tabela":{"rock":[1]}},"sons":{"escolhidos":["mar","../x"],"minutos":-5,"volume":900}}"""))
+        assertEquals(SomInteligente(pelaMusica = true), torto.inteligente)
+        assertEquals(SonsDeAmbiente(listOf("mar"), volume = 100), torto.sons)
+    }
+
+    @Test fun `todo som do catalogo tem nome e tema na tela`() = assertEquals(CATALOGO_DE_SONS.keys, NOMES_DOS_SONS.keys)
 
     @Test fun `no maximo vinte perfis e sem a lista os daqui ficam`() {
         val muitos = (1..30).joinToString(",") { """{"nome":"p$it"}""" }

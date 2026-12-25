@@ -21,6 +21,8 @@ const perfil = v => {
 };
 const REGRAS = {
   cor: v => texto(v) && v !== 'windows', gesto_sim: acao, gesto_nao: acao, segurar_e: acao, segurar_d: acao, bixby_acao: acao,
+  ambiente_sons: v => Array.isArray(v) && v.every(texto),
+  ambiente_perfis: v => Array.isArray(v) && v.every(p => objeto(p) && texto(p.nome) && Array.isArray(p.sons) && p.sons.every(texto)),
   daqui_modo: escolha, daqui_eq: escolha, eixo_sim: eixo, eixo_nao: eixo,
   atalhos: v => objeto(v) && Object.values(v).every(texto), perfis: v => Array.isArray(v) && v.every(perfil),
 };

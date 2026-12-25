@@ -17,6 +17,8 @@ import br.meusbuds.nucleo.Estado
 import br.meusbuds.nucleo.Frente
 import br.meusbuds.visual.APARELHO
 import br.meusbuds.visual.coresDe
+import br.meusbuds.som.SituacaoDoSom
+import br.meusbuds.visual.situacaoDoSom
 import br.meusbuds.visual.tr
 
 class Notificacao(private val ctx: Context) {
@@ -75,7 +77,14 @@ class Notificacao(private val ctx: Context) {
         central.notify(id, Notification.Builder(ctx, AVISOS).setSmallIcon(R.drawable.ic_versao).setContentTitle(titulo).setContentText(texto).setContentIntent(abre).setAutoCancel(true).build())
     }
 
-    fun atualiza(n: Notification) = central.notify(FIXA, n)
+    fun doAmbiente(sons: String, s: SituacaoDoSom, parar: PendingIntent): Notification = Notification.Builder(ctx, FONE)
+        .setSmallIcon(R.drawable.ic_som).setContentTitle(sons).setContentText(situacaoDoSom(ctx, s))
+        .setContentIntent(abre()).setOngoing(true).setOnlyAlertOnce(true).setShowWhen(false).setVisibility(Notification.VISIBILITY_PUBLIC)
+        .setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
+        .addAction(Notification.Action.Builder(Icon.createWithResource(ctx, R.drawable.ic_som), tr("Parar"), parar).build())
+        .build()
+
+    fun atualiza(n: Notification, id: Int = FIXA) = central.notify(id, n)
 
     private fun abre() = PendingIntent.getActivity(ctx, 0, Intent(ctx, JanelaPrincipal::class.java), PendingIntent.FLAG_IMMUTABLE)
 
@@ -85,6 +94,7 @@ class Notificacao(private val ctx: Context) {
     companion object {
         const val FIXA = 1
         const val ESCUTA = 4
+        const val AMBIENTE = 5
         private const val FONE = "fone"
         private const val DISCRETA = "discreta"
         private const val AVISOS = "avisos"
