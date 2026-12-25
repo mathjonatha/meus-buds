@@ -31,7 +31,7 @@ const visao = {
 };
 const PROGRAMAS = [{ id: 'claude_code', nome: 'Claude Code', ligado: false, responde: true, conta: true }, { id: 'claude_app', nome: 'Claude', ligado: false, responde: false, conta: null }, { id: 'ollama', nome: 'Ollama', ligado: false, responde: true, conta: null }];
 let GRAVACOES = [{ id: '20261224-1530', nome: '', quando: 1766600000, segundos: 754, microfone: '', lingua: 'pt', falas: [{ ms: 0, texto: 'Fala de exemplo.' }], lido: 1, transcrita: true, resumo: 'Resumo de exemplo.', trocas: [{ pergunta: 'Pergunta de exemplo?', resposta: 'Resposta de exemplo.' }] }];
-const ESTILOS = [{ id: 'sony-xm5', nome: 'Sony WF-1000XM5', curva: [-3, 0, 1, 1, -2, 1, -1, -2, -1] }, { id: 'ie-200', nome: 'Sennheiser IE 200', curva: [-4, -2, 0, 0, -1, 1, -3, -1, 2] }];
+let estilos = [];
 let curva = null;
 let arquivo = { app: 'meus-buds', formato: 1, origem: 'windows', curvas: [{ nome: 'Graves', bandas: [6, 5, 3, 1, 0, 0, 0, 1, 2] }], preferencias: { tema: 'light', cor: 'gelo', alerta_bateria: 25 } };
 let lido = null;
@@ -64,7 +64,7 @@ const ACOES = {
   pausar_em: n => { visao.pausa = +n ? { minutos: +n, fim: Math.floor(Date.now() / 1000) + n * 60 } : null; muda(); },
   foco: n => { visao.ia.foco = +n ? { minutos: +n, fim: Math.floor(Date.now() / 1000) + n * 60 } : null; muda(); },
   classificar: c => { visao.ia.conteudo = { categoria: c, genero: '', fonte: 'voce' }; muda(); },
-  estilo: id => { if (id) ajusta({ chave: 'eq_bandas', valor: ESTILOS.find(e => e.id === id).curva }); else ajusta({ chave: 'eq', valor: 0 }); visao.ia.curva = id ? 'ia' : null; visao.ia.mudou = true; muda(); },
+  estilo: id => { if (id) ajusta({ chave: 'eq_bandas', valor: estilos.find(e => e.id === id).curva }); else ajusta({ chave: 'eq', valor: 0 }); visao.ia.curva = id ? 'estilo' : null; visao.ia.estilo = id || null; muda(); },
   conversar: () => { visao.ia.conversa = visao.ia.conversa ? null : { fase: 'ouvindo', traduz: false, eu: '', ia: '' }; muda(); },
   traduzir: () => { visao.ia.conversa = visao.ia.conversa ? null : { fase: 'ouvindo', traduz: true, eu: '', ia: '' }; muda(); },
   gravar: () => { const g = visao.ia.gravador; g.gravando = g.gravando ? null : '20261225-1000'; g.desde = Date.now() / 1000; g.nivel = 40; if (g.gravando) GRAVACOES = [{ ...GRAVACOES.at(-1), id: g.gravando, segundos: 0, falas: [], resumo: '', trocas: [], transcrita: false }, ...GRAVACOES]; emite('gravacoes'); muda(); },
@@ -91,7 +91,7 @@ const FUNCOES = {
   ia_programas: () => PROGRAMAS, ia_ligar: ({ id, sim }) => { PROGRAMAS.find(p => p.id === id).ligado = sim; return true; }, ia_prompt: () => 'Prompt de exemplo',
   ia_gravacoes: () => GRAVACOES, ia_entradas: () => [{ id: 'a', nome: 'Microfone (Realtek Audio)', do_fone: false }, { id: 'f', nome: 'Headset (Buds4 Pro)', do_fone: true }],
   ia_voz: () => ({ vozes: [{ id: 'maria', nome: 'Microsoft Maria', lingua: 'pt-BR' }], ouve: ['pt-BR'], consentiu: false }),
-  ia_catalogo: () => ({ categorias: [{ id: 'rock', nome: 'Rock' }, { id: 'filme', nome: 'Cinema' }], estilos: ESTILOS }),
+  ia_catalogo: async () => ({ categorias: [{ id: 'rock', nome: 'Rock' }, { id: 'filme', nome: 'Cinema' }], estilos: estilos = await (await fetch(new URL('../sons/estilos.json', import.meta.url))).json() }),
   janela: () => {},
   comeca: () => ({ atualiza: new URLSearchParams(location.search).has('atualiza'), versao: '0.0.0' }),
   instalar: async () => { for (const n of [6, 21, 44, 67, 88, 100]) { emite('progresso', n); await new Promise(r => setTimeout(r, 420)); } return !new URLSearchParams(location.search).has('falha'); },

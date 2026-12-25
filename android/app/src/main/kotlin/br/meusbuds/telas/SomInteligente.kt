@@ -14,17 +14,20 @@ import br.meusbuds.config.Config
 import br.meusbuds.momento.Ouvido
 import br.meusbuds.momento.SomDoMomento
 import br.meusbuds.nucleo.CATEGORIAS
+import br.meusbuds.nucleo.ESTILOS
 import br.meusbuds.nucleo.Etapa
 import br.meusbuds.nucleo.Fonte
 import br.meusbuds.nucleo.OUTRO
 import br.meusbuds.nucleo.SomInteligente
 import br.meusbuds.pecas.Botao
 import br.meusbuds.pecas.Escolha
+import br.meusbuds.pecas.EscolhaComBusca
 import br.meusbuds.pecas.Linha
 import br.meusbuds.pecas.Quando
 import br.meusbuds.pecas.Secao
 import br.meusbuds.pecas.bandasDe
 import br.meusbuds.permissao.liberadoAgora
+import br.meusbuds.poeEDevolve
 import br.meusbuds.visual.EQ
 import br.meusbuds.visual.Letra
 import br.meusbuds.visual.LocalCores
@@ -53,6 +56,7 @@ fun SomInteligente() {
     ) { v -> muda { copy(pelaMusica = v) } }
     Quando(i.pelaMusica) { PelaMusica(i) }
     Secao(tr("Volume e hora")) { VolumeEHora(i) }
+    Secao(tr("Imitar outro fone")) { ImitarOutroFone() }
     Text(tr("Perfis e chamadas valem mais. Se você mudar o equalizador à mão, ele fica até o tipo de som mudar."), Modifier.padding(top = 20.dp), LocalCores.current.apagado, style = Letra.nota)
 }
 
@@ -102,6 +106,15 @@ private fun OQueToca() {
             fone.avisa(tr("Curva guardada para este tipo"))
         }
     }
+}
+
+@Composable
+private fun ImitarOutroFone() {
+    val poeEDevolve = LocalContext.current.poeEDevolve
+    EscolhaComBusca(
+        tr("Soar parecido com"), tr("Procurar fone"), tr("Meu fone, sem imitar"), ESTILOS.map { it to it.nome }, estiloDeAgora(), estadoDoFone().sincronizado,
+        tr("Aproximação feita com medições públicas de DHRME, no mesmo aparelho em que o Buds4 Pro foi medido"),
+    ) { poeEDevolve.imita(it) }
 }
 
 @Composable

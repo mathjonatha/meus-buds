@@ -59,6 +59,7 @@ Alerts when connected, a quick panel, a notification with the modes and a subtle
 | Save equalizer curves and send them as a link | ✓ | ✓ | ✓ |
 | Ambient sounds without interruption: rain, sea, fireplace, noise, with your own mixes and a timer | ✓ | ✓ | ✓ |
 | Smart sound: the curve changes with the music, the volume and the time of day | ✓ | ✓ | |
+| Sound similar to other earbuds: 78 models, with search | ✓ | ✓ | |
 | Sound that switches devices when you press play, or only with the button if you prefer | ✓ | ✓ | |
 | Separate mode and equalizer for each device | ✓ | ✓ | ✓ |
 | "Bring here": move the sound to any of your devices with one tap | ✓ | ✓ | ✓ |
@@ -129,5 +130,6 @@ Use one app at a time on each device: close Galaxy Wearable or any other earbuds
 
 - 3D model: “SUMSUNG Buds 4 Pro”, by zhe_kan, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), adjusted for this project. Non-commercial use.
 - Ambient sounds: CC0 or public domain recordings, with the authors listed in [web/sons/CREDITS.md](web/sons/CREDITS.md).
+- Earbuds imitation: measurements by [DHRME](https://dhrme.squig.link/), most of them through [AutoEq](https://github.com/jaakkopasanen/AutoEq) (MIT, © Jaakko Pasanen). It is an approximation.
 - Projects that paved the way: [GalaxyBudsClient](https://github.com/timschneeb/GalaxyBudsClient), Pods4, BudsBar, buds-connect, BudsSwitch and galaxy-buds-multipoint.
 - Code under the [GPL-3.0](LICENSE) license. The 3D model follows its own license.

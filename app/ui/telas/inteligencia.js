@@ -76,7 +76,7 @@ const conexao = {
 };
 
 const som = {
-  titulo: tr('Som com IA'), resumo: v => v.ia.foco ? tr('Modo foco') : tr('Reconhecer mais, foco e imitar outro fone'),
+  titulo: tr('Som com IA'), resumo: v => v.ia.foco ? tr('Modo foco') : tr('Reconhecer mais e modo foco'),
   html: `<section>
     <b4-chave config="ia_perguntar" titulo="${tr('Perguntar à IA quando o catálogo não souber')}" descricao="${tr('Envia só título, artista, álbum, programa e site')}"></b4-chave>
     <div class="linha"><span class="rotulo">${tr('Som inteligente')}<small id="r-auto"></small></span><button type="button" class="botao" data-ir="som/automatico">${tr('Abrir')}</button></div></section>
@@ -84,30 +84,16 @@ const som = {
     <div class="linha"><span class="rotulo">${tr('ANC e som calmo por um tempo')}<small id="r-foco"></small></span><button type="button" class="botao" id="foco"></button></div>
     <b4-nivel config="ia_foco_minutos" min="5" max="180" passo="5" formato=" min" titulo="${tr('Duração')}"></b4-nivel>
     <b4-chave config="ia_foco_som" titulo="${tr('Tocar o som de ambiente junto')}" descricao="${tr('O que estiver escolhido no Início')}"></b4-chave>
-    <b4-chave config="ia_foco_pausa" titulo="${tr('Pausar a música no fim')}"></b4-chave></section>
-  <section><h2 class="parte">${tr('Imitar outro fone')}</h2>
-    <div class="linha"><span class="rotulo">${tr('Soar parecido com')}<small>${tr('Aproximação feita com medições públicas de DHRME, no mesmo aparelho em que o Buds4 Pro foi medido')}</small></span><select id="estilo" aria-label="${tr('Soar parecido com')}"></select></div></section>`,
+    <b4-chave config="ia_foco_pausa" titulo="${tr('Pausar a música no fim')}"></b4-chave></section>`,
   liga(el) {
-    const estilo = $('#estilo', el);
-    let estilos = null, solta = () => {};
     const mostra = v => {
       const f = v.ia.foco;
       $('#r-auto', el).textContent = v.config.auto_conteudo ? tr('Ligado. A IA ajuda no que o catálogo não conhece') : tr('Desligado. Ligue na aba Som para a curva mudar com a música');
       $('#foco', el).textContent = f ? tr('Encerrar') : tr('Começar');
       $('#r-foco', el).textContent = f ? tr('Até {0}', new Date(f.fim * 1000).toLocaleTimeString(REGIAO, { hour: '2-digit', minute: '2-digit' })) : '';
-      const curva = JSON.stringify(v.fone.ajustes.eq === 7 ? v.fone.ajustes.eq_bandas : null);
-      if (!estilo.matches(':open')) estilo.value = estilos.find(e => JSON.stringify(e.curva) === curva)?.id ?? '';
-      estilo.disabled = !v.fone.sincronizado;
     };
-    chama('ia_catalogo').then(c => {
-      if (!el.isConnected) return;
-      estilos = c.estilos;
-      estilo.innerHTML = opcoesHtml([['', tr('Meu fone, sem imitar')], ...estilos.map(x => [x.id, x.nome])]);
-      solta = ouve(mostra);
-    });
-    estilo.onchange = () => age('estilo:' + estilo.value);
     $('#foco', el).onclick = () => { const v = atual(); age('foco:' + (v.ia.foco ? 0 : v.config.ia_foco_minutos)); };
-    return () => solta();
+    return ouve(mostra);
   },
 };
 

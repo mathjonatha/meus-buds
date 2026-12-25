@@ -1,0 +1,23 @@
+b4-procura{display:flex;min-width:0;max-width:60%}
+b4-procura>button{display:inline-flex;align-items:center;gap:8px;min-width:0;min-height:36px;padding:6px 8px;margin-right:-8px;border-radius:var(--r-p);color:var(--cor)}
+b4-procura>button:hover:enabled,b4-procura>button:has(+:popover-open){background:var(--toque)}
+b4-procura>button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+b4-procura>button::after{content:"";flex:none;width:7px;height:7px;margin:-4px 4px 0 auto;border:solid var(--apagado);border-width:0 1.6px 1.6px 0;transform:rotate(45deg);transition:transform var(--normal) var(--mola),margin var(--normal)}
+b4-procura>button:has(+:popover-open)::after{transform:rotate(225deg);margin-top:4px}
+b4-procura [popover]{width:min(340px,calc(100vw - 32px));margin:auto;padding:6px;border:0;border-radius:var(--r-m);background:var(--alto);color:var(--tinta);box-shadow:var(--sombra);
+  opacity:0;transform:translateY(-8px) scale(.97);transition:opacity .16s,transform .26s var(--sai),display .26s allow-discrete,overlay .26s allow-discrete}
+b4-procura :popover-open{opacity:1;transform:none}
+@starting-style{b4-procura :popover-open{opacity:0;transform:translateY(-8px) scale(.97)}}
+@supports (position-area:block-end){
+  b4-procura [popover]{inset:auto;margin:6px 0;position-area:block-end span-inline-start;position-try-fallbacks:flip-block}
+}
+b4-procura label{position:relative;display:block;padding:4px}
+b4-procura label svg{position:absolute;left:14px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:var(--apagado);pointer-events:none}
+b4-procura input[type=text]{height:40px;padding-left:36px}
+b4-procura ul{max-height:min(288px,38vh);margin:4px 0 0;padding:0;overflow:auto;overscroll-behavior:contain;list-style:none;scrollbar-width:thin;scrollbar-color:var(--toque) transparent}
+b4-procura li{display:flex;align-items:center;min-height:36px;padding:4px 12px;border-radius:var(--r-p);cursor:pointer}
+b4-procura li:hover{background:color-mix(in srgb,var(--toque) 55%,transparent)}
+b4-procura li.ativa{background:var(--toque)}
+b4-procura [aria-selected=true]{font-weight:600;color:var(--cor)}
+b4-procura .nota{margin:0;padding:10px 12px}
+b4-procura .nota:empty{display:none}

@@ -8,6 +8,7 @@ $('#cores').innerHTML = ['fundo', 'alto', 'toque', 'fio', 'tinta', 'apagado', 'c
 const PECAS = [
   ['Escolha principal', '<b4-segmento campo="modo" opcoes="modos" grande aria-label="Modo de ruído"></b4-segmento>'],
   ['Escolha de uma opção', '<b4-menu config="tema" opcoes="temas" titulo="Tema"></b4-menu>'],
+  ['Escolha com pesquisa', '<b4-procura titulo="Fone" dica="Procurar"></b4-procura>'],
   ['Escolha de cor', '<b4-menu amostra config="cor" opcoes="cores" titulo="Cor de destaque"></b4-menu>'],
   ['Pausar depois de um tempo', '<b4-pausa opcoes="pausas" titulo="Pausar depois de"></b4-pausa>'],
   ['Nível', '<b4-nivel campo="nivel_anc" titulo="Intensidade do ANC"></b4-nivel>'],

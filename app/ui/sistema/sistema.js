@@ -3,6 +3,7 @@ import './componentes/pausa/pausa.js';
 import './componentes/nivel/nivel.js';
 import './componentes/chave/chave.js';
 import './componentes/menu/menu.js';
+import './componentes/procura/procura.js';
 import './componentes/bateria/bateria.js';
 import './componentes/equalizador/equalizador.js';
 import './componentes/campo/campo.js';

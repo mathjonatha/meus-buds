@@ -9,6 +9,10 @@ import br.meusbuds.config.Config
 import br.meusbuds.fone.Fone
 import br.meusbuds.nucleo.Campo
 import br.meusbuds.nucleo.Estado
+import br.meusbuds.nucleo.Estilo
+import br.meusbuds.nucleo.Item
+import br.meusbuds.nucleo.estilo
+import br.meusbuds.nucleo.valores
 import br.meusbuds.pecas.Chave
 import br.meusbuds.pecas.Escolha
 import br.meusbuds.pecas.Nivel
@@ -27,8 +31,16 @@ fun estadoDoFone(): Estado {
 
 @Composable
 fun equalizadores(): List<Pair<Int, String>> {
-    val automatico by LocalContext.current.poeEDevolve.naCurva.collectAsState()
-    return if (automatico) EQ.map { (n, nome) -> n to if (n == 7) tr("Automático") else nome } else EQ
+    val automatica by LocalContext.current.poeEDevolve.automatica.collectAsState()
+    val eq = estadoDoFone().ajustes.valores().getValue(Item.Equalizador)
+    val dono = if (automatica.naCurva) tr("Automático") else if (eq.estilo() != null) tr("Imitação") else return EQ
+    return EQ.map { (n, nome) -> n to if (n == 7) dono else nome }
+}
+
+@Composable
+fun estiloDeAgora(): Estilo? {
+    val automatica by LocalContext.current.poeEDevolve.automatica.collectAsState()
+    return automatica.base(estadoDoFone().ajustes.valores().getValue(Item.Equalizador)).estilo()
 }
 
 @Composable

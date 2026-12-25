@@ -1217,7 +1217,6 @@
  "Perfis e chamadas valem mais. Se você mudar o equalizador à mão, ele fica até o tipo de som mudar.": "Los perfiles y las llamadas tienen prioridad. Si cambias el ecualizador a mano, se queda hasta que cambie el tipo de sonido.",
  "A que eu estiver usando": "La que esté usando",
  "Som com IA": "Sonido con IA",
- "Reconhecer mais, foco e imitar outro fone": "Reconocer más, concentración e imitar otros auriculares",
  "Ligado. A IA ajuda no que o catálogo não conhece": "Encendido. La IA ayuda con lo que el catálogo no conoce",
  "Desligado. Ligue na aba Som para a curva mudar com a música": "Apagado. Enciéndelo en la pestaña Sonido para que la curva cambie con la música",
  "Reconhecer o que o catálogo não souber": "Reconocer lo que el catálogo no sepa",
@@ -1271,5 +1270,9 @@
  "Sem isso, a curva não acompanha a música": "Sin eso, la curva no sigue la música",
  "Sons": "Sonidos",
  "Nenhum som escolhido": "Ningún sonido elegido",
- "São até {0} perfis de som. Apague um para salvar outro.": "Hasta {0} perfiles de sonido. Borra uno para guardar otro."
+ "São até {0} perfis de som. Apague um para salvar outro.": "Hasta {0} perfiles de sonido. Borra uno para guardar otro.",
+ "Reconhecer mais e modo foco": "Reconocer más y modo concentración",
+ "Imitação": "Imitación",
+ "Procurar fone": "Buscar audífonos",
+ "Nada encontrado": "No se encontró nada"
 }

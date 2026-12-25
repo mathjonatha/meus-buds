@@ -23,9 +23,11 @@ export const AUTOMATICO = {
     <b4-chave config="auto_hora" titulo="${tr('Pela hora')}" descricao="${tr('Som mais suave à noite')}"></b4-chave>
     <b4-menu config="auto_hora_inicio" quando="config.auto_hora" opcoes="horas" titulo="${tr('A noite começa')}"></b4-menu>
     <b4-menu config="auto_hora_fim" quando="config.auto_hora" opcoes="horas" titulo="${tr('A noite termina')}"></b4-menu></section>
+  <section><h2 class="parte">${tr('Imitar outro fone')}</h2>
+    <div class="linha"><span class="rotulo">${tr('Soar parecido com')}<small>${tr('Aproximação feita com medições públicas de DHRME, no mesmo aparelho em que o Buds4 Pro foi medido')}</small></span><b4-procura id="estilo" titulo="${tr('Soar parecido com')}" dica="${tr('Procurar fone')}"></b4-procura></div></section>
   <p class="nota">${tr('Perfis e chamadas valem mais. Se você mudar o equalizador à mão, ele fica até o tipo de som mudar.')}</p>`,
   liga(el) {
-    const tipo = $('#tipo', el), reserva = $('#reserva', el);
+    const tipo = $('#tipo', el), reserva = $('#reserva', el), estilo = $('#estilo', el);
     let cat = null, opcoes = '', solta = () => {};
     const mostra = v => {
       const c = v.config, t = v.tocando, a = v.ia.conteudo, jogo = v.ia.em_uso.jogo, conhece = a && cat.categorias.some(x => x.id === a.categoria);
@@ -38,14 +40,18 @@ export const AUTOMATICO = {
       const lista = opcoesHtml([['', tr('A que eu estiver usando')], ...EQ.filter(([n]) => n !== 7).map(([n, x]) => [`eq:${n}`, x]), ...c.eq_salvos.map(s => [`curva:${s.nome}`, s.nome])]);
       if (lista !== opcoes) { opcoes = lista; reserva.innerHTML = lista; }
       if (!reserva.matches(':open')) { reserva.value = c.auto_reserva; if (reserva.selectedIndex < 0) reserva.selectedIndex = 0; }
+      estilo.valor = v.ia.estilo ?? '';
+      estilo.disabled = !v.fone.sincronizado;
     };
     chama('ia_catalogo').then(c => {
       if (!el.isConnected) return;
       cat = c;
       tipo.innerHTML = opcoesHtml([...c.categorias.map(x => [x.id, x.nome]), ['outro', tr('Outro')]]);
+      estilo.opcoes = [['', tr('Meu fone, sem imitar')], ...c.estilos.map(x => [x.id, x.nome])];
       solta = ouve(mostra);
     });
     tipo.onchange = () => age('classificar:' + tipo.value);
+    estilo.onchange = () => age('estilo:' + estilo.valor);
     reserva.onchange = () => configura({ auto_reserva: reserva.value });
     $('#guarda', el).onclick = () => {
       const v = atual();

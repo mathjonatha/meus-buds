@@ -36,7 +36,7 @@ pub fn chama(nome: &str, p: &Value, a: &dyn Acesso) -> Option<Resposta> {
         "apagar_curva" => sem(json!(v.config.eq_salvos), &s("nome")).and_then(|l| a.ordena(Ordem::Configurar(um("eq_salvos", l)))),
         "salvar_curva" => salva_curva(&v, p, &s("nome"), a),
         "estilos" => match s("usar") {
-            x if x.is_empty() => Ok(json!(ESTILOS)),
+            x if x.is_empty() => Ok(json!(*ESTILOS)),
             x if x == "normal" => a.ordena(Ordem::Agir("estilo:".into())),
             x if ESTILOS.iter().any(|e| e.id == x) => a.ordena(Ordem::Agir(format!("estilo:{x}"))),
             x => Err(format!("{x}: {}", texto("chave_desconhecida"))),

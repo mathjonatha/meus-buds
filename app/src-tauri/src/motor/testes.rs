@@ -144,11 +144,14 @@ fn a_curva_diz_se_e_da_ia_ou_da_pessoa() {
     toca(&mut m, "rock");
     passa(&mut m, 0);
     assert_eq!(m.dono_da_curva(), Some("ia"));
-    for a in ["estilo:sony-xm5", "estilo:"] {
+    m.config.auto_conteudo = false;
+    for (a, dono) in [("estilo:sony-xm5", Some("estilo")), ("estilo:", None)] {
         m.atende(Pedido::Agir(a.into()));
         aceita(&mut m);
-        assert_eq!(m.dono_da_curva().is_some(), a != "estilo:", "{a}");
+        assert_eq!(m.dono_da_curva(), dono, "{a}");
     }
+    pede(&mut m, Ordem::Agir("estilo:sony-xm5".into()));
+    assert_eq!(m.dono_da_curva(), Some("ia"));
 }
 
 #[test]
@@ -165,8 +168,59 @@ fn parar_de_imitar_volta_ao_som_de_antes() {
     let mut m = com_fone();
     m.atende(Pedido::Agir("estilo:sony-xm5".into()));
     m.memoria.sem_estilo = None;
+    m.memoria.ajustes = [("eq".into(), json!(2))].into();
     m.atende(Pedido::Agir("estilo:".into()));
     assert_eq!(m.estado.ajustes.eq, 2, "quem já imitava na versão de teste anterior também volta");
+}
+
+#[test]
+fn imitar_funciona_sem_ia_e_fica_quando_ela_desliga() {
+    let xm5 = crate::ia::ESTILOS.iter().find(|e| e.id == "sony-xm5").map(|e| e.curva);
+    let mut m = com_fone();
+    m.atende(Pedido::Agir("estilo:sony-xm5".into()));
+    aceita(&mut m);
+    m.configura(json!({"ia_ativa": false}));
+    volta(&mut m);
+    assert_eq!((m.estado.ajustes.eq_bandas, m.estilo_agora()), (xm5, Some("sony-xm5")), "escolha da pessoa não é da IA");
+    m.atende(Pedido::Agir("estilo:ie-200".into()));
+    aceita(&mut m);
+    m.atende(Pedido::Agir("estilo:".into()));
+    assert_eq!((m.estado.ajustes.eq, m.memoria.vazia()), (2, true));
+    let mut m = com_fone();
+    m.atende(Pedido::Agir("estilo:sony-xm5".into()));
+    aceita(&mut m);
+    pede(&mut m, Ordem::Agir("estilo:ie-200".into()));
+    m.configura(json!({"ia_ativa": false}));
+    volta(&mut m);
+    assert_eq!(m.estado.ajustes.eq_bandas, xm5, "o que a IA imitou volta ao que a pessoa imitava");
+    m.atende(Pedido::Agir("estilo:".into()));
+    assert_eq!(m.estado.ajustes.eq, 2);
+}
+
+#[test]
+fn quem_ja_imitava_com_a_curva_antiga_continua_e_tem_volta() {
+    let mut m = com_fone();
+    (m.estado.ajustes.eq, m.estado.ajustes.eq_bandas) = (7, Some([-3, 0, 1, 1, -2, 1, -1, -2, -1]));
+    m.memoria.sem_estilo = Some((json!(2), Value::Null));
+    assert_eq!(m.estilo_agora(), Some("sony-xm5"));
+    m.atende(Pedido::Agir("estilo:".into()));
+    assert_eq!(m.estado.ajustes.eq, 2);
+}
+
+#[test]
+fn imitar_por_baixo_do_som_inteligente() {
+    let mut m = sem_ia("");
+    m.atende(Pedido::Agir("estilo:sony-xm5".into()));
+    aceita(&mut m);
+    toca(&mut m, "rock");
+    passa(&mut m, 0);
+    assert_eq!((m.dono_da_curva(), m.estilo_agora()), (Some("auto"), Some("sony-xm5")));
+    let rock = m.estado.ajustes.eq_bandas;
+    m.atende(Pedido::Agir("estilo:".into()));
+    assert_eq!((m.estado.ajustes.eq_bandas, m.estilo_agora()), (rock, None), "a música continua com a curva dela");
+    m.configura(json!({"auto_conteudo": false}));
+    passa(&mut m, 200);
+    assert_eq!(m.estado.ajustes.eq, 2);
 }
 
 #[test]
@@ -392,7 +446,6 @@ fn desligada_recusa_ordens_e_nao_mexe_em_nada() {
     let antes = m.estado.ajustes.clone();
     assert!(pede(&mut m, Ordem::Ajustar(mapa(json!({"modo": 1})))).unwrap().is_err());
     m.atende(Pedido::Agir("foco:25".into()));
-    m.atende(Pedido::Agir("estilo:sony-xm5".into()));
     toca(&mut m, "rock");
     passa(&mut m, 0);
     assert_eq!(m.estado.ajustes, antes);

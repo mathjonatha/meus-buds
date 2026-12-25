@@ -86,6 +86,7 @@ Todos são elementos HTML próprios com prefixo `b4-`. **A tela só declara; o c
 |---|---|---|
 | `b4-segmento` | Só o modo de ruído | `opcoes`, `grande` |
 | `b4-menu` | Escolher 1 opção, com qualquer quantidade | `opcoes`; `amostra` mostra a bolinha da cor |
+| `b4-procura` | Escolher 1 opção em lista longa, com campo de busca. A lista entra por `opcoes`, a escolha por `valor`, e avisa com `change`. A busca ignora acentos, espaços e hifens. No Android, `EscolhaComBusca`, em uma folha | `titulo`, `dica` |
 | `b4-chave` | Ligar e desligar | – |
 | `b4-nivel` | Valor em uma escala. No formato `de`, conta de 1 a 5 e mostra as marcas | `min`, `max`, `passo`, `formato` (`de`, `lados`, `%`, `°`), `solto` |
 | `b4-ciclo` | Modos que o toque longo percorre | – |
@@ -191,9 +192,9 @@ Dentro de `.duas`, `b4-nivel` e `b4-ciclo` se arrumam em duas linhas quando a co
 - Tocar em um som já o ouve. Até cinco juntos.
 - Nomes e temas em `nucleo/sons.js`; arquivos em `web/sons`, com os créditos em `CREDITS.md`; lista e perfis prontos em `ui/sons`. Um teste confere tudo.
 
-**Dono da curva no equalizador** (`DONOS`, em `textos.js`): a opção "Meu" aparece como "IA" com o modo com IA ligado, ou "Automático" quando quem mudou foi o Som inteligente sozinho. Mexeu à mão, volta a "Meu".
+**Dono da curva no equalizador** (`DONOS`, em `textos.js`): a opção "Meu" aparece como "IA" com o modo com IA ligado, "Automático" quando quem mudou foi o Som inteligente sozinho ou "Imitação" quando a curva é a de outro fone. Mexeu à mão, volta a "Meu".
 
-**Som inteligente** (`telas/automatico.js` no Windows, `telas/SomInteligente.kt` no Android): página de Som que funciona sem IA. Com ela, Som tem oito linhas, uma a mais que o limite das outras abas.
+**Som inteligente** (`telas/automatico.js` no Windows, `telas/SomInteligente.kt` no Android): página de Som que funciona sem IA. Com ela, Som tem oito linhas, uma a mais que o limite das outras abas. Tem também **Imitar outro fone**, que é escolha da pessoa e não depende de IA. Lista em `ui/sons/estilos.json`, igual nos dois apps.
 
 **No Android** (`telas/SonsDeAmbiente.kt`): no Início, a mesma `Escolha` de perfil e o link "Escolher sons", que abre uma página. No alto dela ficam o que está escolhido, Tocar ou Parar, duração e volume; embaixo, as categorias em `Fileira` e os sons em `Ficha` com `varias = true`, que o leitor de tela lê como caixa de marcar. A página pertence ao Início e não aparece na lista de Som.
 

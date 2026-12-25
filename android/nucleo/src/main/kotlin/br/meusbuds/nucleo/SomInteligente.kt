@@ -62,12 +62,12 @@ data class SomInteligente(
         }
         val nome = listOfNotNull(c ?: RESERVA.takeIf { guarda != null }, "noite".takeIf { noite }, "baixo".takeIf { baixo }).joinToString("+")
         val rapido = if (c == FILME || c == JOGO) mapOf(Item.BaixaLatencia to JsonPrimitive(true)) else emptyMap()
-        return Alvo(nome, mapOf(Item.Equalizador to JsonArray(curva.map(::JsonPrimitive))) + rapido)
+        return Alvo(nome, mapOf(Item.Equalizador to curva.emJson()) + rapido)
     }
 
     private fun curvaReserva(salvas: Map<String, List<Int>>): JsonElement? = when {
         reserva.startsWith("eq:") -> reserva.drop(3).toIntOrNull()?.takeIf { it in PRONTOS.indices }?.let(::JsonPrimitive)
-        reserva.startsWith("curva:") -> salvas[reserva.drop(6)]?.let { JsonArray(it.map(::JsonPrimitive)) }
+        reserva.startsWith("curva:") -> salvas[reserva.drop(6)]?.let { it.emJson() }
         else -> null
     }
 
@@ -85,6 +85,8 @@ fun deNoite(hora: Int, de: Int, ate: Int) = if (de <= ate) hora in de until ate 
 fun volumeBaixo(porcento: Int, estava: Boolean) = porcento < if (estava) ACIMA else ABAIXO
 
 private fun soma(a: List<Int>, b: List<Int>) = a.zip(b) { x, y -> (x + y).coerceIn(-10, 10) }
+
+fun List<Int>.emJson() = JsonArray(map(::JsonPrimitive))
 
 fun JsonElement.bandas(): List<Int>? = when (this) {
     is JsonArray -> mapNotNull { (it as? JsonPrimitive)?.intOrNull }.takeIf { it.size == 9 }
@@ -117,6 +119,8 @@ data class Automatico(val nome: String? = null, val postas: Map<Item, Posta> = e
         val faltam = (escritos.keys - confirmados).mapNotNull { i -> (postas[i]?.copy(falta = true) ?: anterior.postas[i])?.let { i to it } }
         return copy(postas = postas + faltam)
     }
+
+    fun base(eq: JsonElement) = postas[Item.Equalizador]?.takeIf { it.posto == eq }?.antes ?: eq
 
     fun porBaixo(pedido: Map<Item, JsonElement>): Pair<Automatico, Map<Item, JsonElement>> {
         val meus = pedido.filterKeys { it in postas }

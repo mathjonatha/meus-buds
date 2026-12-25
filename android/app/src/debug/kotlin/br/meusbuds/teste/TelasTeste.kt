@@ -19,6 +19,7 @@ import br.meusbuds.fone.Demonstracao
 import br.meusbuds.lugar.LugaresSalvos
 import br.meusbuds.nucleo.CATALOGO_DE_SONS
 import br.meusbuds.nucleo.Campos
+import br.meusbuds.nucleo.ESTILOS
 import br.meusbuds.nucleo.ETAPAS_DO_COMECO
 import br.meusbuds.nucleo.NotificacaoFixa
 import br.meusbuds.nucleo.Perfil
@@ -204,9 +205,21 @@ class TelasTeste {
         val hora = LocalTime.now().hour
         prefere { copy(inteligente = SomInteligente(pelaHora = true, noiteDe = hora, noiteAte = (hora + 2) % 24)) }
         fone.ajusta(Campos.eq, 1)
-        espera("a curva não entrou", 8000) { ctx.poeEDevolve.naCurva.value }
+        espera("a curva não entrou", 8000) { ctx.poeEDevolve.automatica.value.naCurva }
         prefere { copy(inteligente = SomInteligente()) }
-        espera("não voltou ao que era", 8000) { fone.estado.value.ajustes.eq == 1 && !ctx.poeEDevolve.naCurva.value }
+        espera("não voltou ao que era", 8000) { fone.estado.value.ajustes.eq == 1 && !ctx.poeEDevolve.automatica.value.naCurva }
+    }
+
+    @Test fun imitarOutroFoneTemVolta() {
+        prefere { copy(inteligente = SomInteligente()) }
+        fone.ajusta(Campos.eq, 1)
+        vai("Som", "Som inteligente")
+        desceAte("Meu fone, sem imitar").click()
+        toca("Sony WF-1000XM5")
+        espera("a curva não entrou") { fone.estado.value.ajustes.eqBandas == ESTILOS.first { it.id == "sony-xm5" }.curva }
+        toca("Sony WF-1000XM5")
+        toca("Meu fone, sem imitar")
+        espera("não voltou ao que era") { fone.estado.value.ajustes.eq == 1 }
     }
 
     @Test fun modoMudaComONivelDele() {

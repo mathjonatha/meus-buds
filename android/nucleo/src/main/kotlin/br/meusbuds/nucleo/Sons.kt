@@ -9,9 +9,9 @@ const val NOME_DA_MISTURA = 30
 const val DESPEDIDA_DO_SOM = 30_000L
 val MINUTOS_DO_SOM = listOf(0, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 480)
 
-private val leitor = Json { ignoreUnknownKeys = true }
+internal val leitor = Json { ignoreUnknownKeys = true }
 
-private fun recurso(nome: String) = checkNotNull(Mistura::class.java.getResourceAsStream("/sons/$nome")) { nome }.use { it.readBytes().decodeToString() }
+internal fun recurso(nome: String) = checkNotNull(Mistura::class.java.getResourceAsStream("/sons/$nome")) { nome }.use { it.readBytes().decodeToString() }
 
 @Serializable
 data class SomGravado(val id: String, val tema: String, val bytes: Long? = null)

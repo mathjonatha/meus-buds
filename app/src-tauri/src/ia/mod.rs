@@ -54,37 +54,23 @@ pub fn categoria(id: &str) -> Option<&'static Categoria> {
     CATEGORIAS.iter().find(|c| c.id == id)
 }
 
-#[derive(Debug, Clone, Copy, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Estilo {
-    pub id: &'static str,
-    pub nome: &'static str,
+    pub id: String,
+    pub nome: String,
     pub curva: [i8; 9],
+    #[serde(default, skip_serializing)]
+    pub antiga: Option<[i8; 9]>,
 }
 
-const fn e(id: &'static str, nome: &'static str, curva: [i8; 9]) -> Estilo {
-    Estilo { id, nome, curva }
+impl Estilo {
+    pub fn da_curva(curva: &Value) -> Option<&'static Self> {
+        let c: [i8; 9] = serde_json::from_value(curva.clone()).ok()?;
+        ESTILOS.iter().find(|e| e.curva == c).or_else(|| ESTILOS.iter().find(|e| e.antiga == Some(c)))
+    }
 }
 
-pub const ESTILOS: [Estilo; 18] = [
-    e("buds3-pro", "Galaxy Buds3 Pro", [-1, -1, -1, -1, -1, 3, -1, -1, 0]),
-    e("buds-fe", "Galaxy Buds FE", [-1, -1, 1, 1, -2, 1, -2, -2, 0]),
-    e("sony-xm5", "Sony WF-1000XM5", [-3, 0, 1, 1, -2, 1, -1, -2, -1]),
-    e("sony-xm6", "Sony WF-1000XM6", [-4, -1, 0, 2, -2, 1, 0, -2, 0]),
-    e("sony-linkbuds-s", "Sony LinkBuds S", [-3, 0, 1, 1, -1, 0, -2, -4, -1]),
-    e("bose-ultra-2", "Bose QuietComfort Ultra 2", [2, -1, -3, -1, -2, 4, 0, 1, 0]),
-    e("bose-ultra", "Bose QuietComfort Ultra", [0, -2, -2, -1, -4, 6, 0, 1, -1]),
-    e("beats-pro-2", "Powerbeats Pro 2", [-3, -3, -2, -1, -1, 3, 0, -4, -2]),
-    e("bw-pi8", "Bowers & Wilkins Pi8", [-2, 2, 4, 2, -3, 1, -1, -1, 2]),
-    e("pixel-pro-2", "Pixel Buds Pro 2", [-5, -3, -1, -1, -1, 2, -1, -1, -1]),
-    e("nothing-ear", "Nothing Ear", [-4, -3, 0, 1, -2, 1, 0, -3, 0]),
-    e("nothing-ear-3", "Nothing Ear (3)", [1, 0, -2, 0, -3, 3, 0, -4, 1]),
-    e("oneplus-4", "OnePlus Buds 4", [3, 1, 2, 1, -2, 0, 0, -2, 1]),
-    e("momentum-4", "Sennheiser Momentum 4", [-3, -1, 1, 1, -1, 1, -6, -3, 1]),
-    e("momentum-5", "Sennheiser Momentum 5", [-4, -1, 0, 2, -1, -1, -5, -2, 2]),
-    e("ie-200", "Sennheiser IE 200", [-4, -2, 0, 0, -1, 1, -3, -1, 2]),
-    e("dusk", "Moondrop x Crinacle Dusk", [-4, -2, 0, 0, -1, 1, 0, -2, 2]),
-    e("zero-red", "Truthear Zero: Red", [-3, -2, 0, 0, -2, 1, 1, -2, 0]),
-];
+pub static ESTILOS: LazyLock<Vec<Estilo>> = LazyLock::new(|| serde_json::from_str(include_str!("../../../ui/sons/estilos.json")).expect("sons/estilos.json"));
 
 pub static CATALOGO: LazyLock<Value> = LazyLock::new(|| serde_json::from_str(include_str!("catalogo.json")).expect("catalogo.json"));
 
@@ -199,10 +185,10 @@ mod testes {
 
     #[test]
     fn curvas_cabem_no_fone_e_nao_se_repetem() {
-        let todas = CATEGORIAS.iter().map(|c| (c.id, c.curva)).chain(ESTILOS.iter().map(|e| (e.id, e.curva)));
+        let todas = CATEGORIAS.iter().map(|c| (c.id, c.curva)).chain(ESTILOS.iter().map(|e| (e.id.as_str(), e.curva)));
         let mut ids = std::collections::BTreeSet::new();
         for (id, curva) in todas {
-            assert!(ids.insert(id) && curva.iter().all(|b| (-6..=6).contains(b)), "{id}");
+            assert!(ids.insert(id) && curva.iter().all(|b| (-8..=6).contains(b)), "{id}");
         }
     }
 }

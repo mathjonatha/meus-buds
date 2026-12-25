@@ -187,7 +187,7 @@ pub fn ia_nomear(id: String, nome: String) {
 #[tauri::command]
 pub fn ia_catalogo() -> Value {
     let categorias: Vec<_> = ia::CATEGORIAS.iter().map(|c| json!({ "id": c.id, "nome": b4_idioma::tr(c.nome) })).collect();
-    json!({ "categorias": categorias, "estilos": ia::ESTILOS })
+    json!({ "categorias": categorias, "estilos": *ia::ESTILOS })
 }
 
 #[tauri::command(async)]

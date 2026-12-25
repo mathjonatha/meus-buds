@@ -3,7 +3,7 @@ use crate::config::Config;
 use crate::ia::cerebro::{json_da, Cerebro, Papel};
 use crate::ia::conteudo::{self, Achado};
 use crate::ia::conversa::{self, Fase, Ligacao, Passo};
-use crate::ia::{gancho, texto, Ordem, Sugestao, CATALOGO, ESTILOS};
+use crate::ia::{gancho, texto, Ordem, Sugestao, CATALOGO, ESTILOS, Estilo};
 use b4_idioma::{com, tr};
 use b4_windows::midia::Tecla;
 use serde::{Deserialize, Serialize};
@@ -47,6 +47,7 @@ pub struct Situacao {
     pub pensando: bool,
     pub mudou: bool,
     pub curva: Option<&'static str>,
+    pub estilo: Option<&'static str>,
     pub devolvendo: bool,
 }
 
@@ -92,6 +93,7 @@ impl Motor {
             pensando: self.ia.pensando,
             mudou: self.memoria.da_ia(),
             curva: self.dono_da_curva(),
+            estilo: self.estilo_agora(),
             devolvendo: self.memoria.devolver,
         }
     }
@@ -291,8 +293,11 @@ impl Motor {
         let chaves: Vec<String> = json!(self.estado.ajustes).as_object().map(|o| o.keys().cloned().collect()).unwrap_or_default();
         let antes: Vec<_> = chaves.into_iter().map(|k| (self.valor(&k), self.base(&k), k)).collect();
         self.age(a);
-        if matches!(nome, "foco" | "estilo") {
+        if nome == "foco" {
             return;
+        }
+        if nome == "estilo" && self.estilo_agora().is_some() {
+            self.memoria.curva = Some(self.valor("eq_bandas"));
         }
         for (era, base, k) in antes {
             if self.valor(&k) != era {
@@ -302,29 +307,49 @@ impl Motor {
         self.memoria.salva();
     }
 
+    pub(super) fn estilo_agora(&self) -> Option<&'static str> {
+        (self.base("eq") == json!(7)).then(|| Estilo::da_curva(&self.base("eq_bandas"))).flatten().map(|e| e.id.as_str())
+    }
+
     pub(super) fn imita(&mut self, id: &str) {
-        if !self.config.ia_ativa {
-            return self.erro("estilo", tr("Ligue o modo com IA na aba Inteligência primeiro."));
+        if !self.estado.sincronizado {
+            return self.erro("estilo", tr("O fone não está conectado."));
         }
+        let agora = self.estilo_agora();
         if id.is_empty() {
-            return self.para_de_imitar();
+            return if agora.is_some() { self.para_de_imitar() };
         }
         let Some(e) = ESTILOS.iter().find(|e| e.id == id) else { return };
-        let imitando = ESTILOS.iter().any(|e| self.base("eq") == json!(7) && self.base("eq_bandas") == json!(e.curva));
-        if !imitando {
+        if agora.is_none() {
             self.memoria.sem_estilo = Some((self.base("eq"), self.base("eq_bandas")));
         }
-        self.ajusta_pela_ia("eq_bandas", &json!(e.curva));
+        self.memoria.salva();
+        self.usuario_mudou("eq_bandas");
+        self.ajusta("eq_bandas", &json!(e.curva));
     }
 
     fn para_de_imitar(&mut self) {
         let original = |k: &str| self.memoria.ajustes.get(k).cloned().unwrap_or(Value::Null);
         let (eq, bandas) = self.memoria.sem_estilo.take().unwrap_or_else(|| (original("eq"), original("eq_bandas")));
-        if !bandas.is_null() {
-            self.ajusta_pela_ia("eq_bandas", &bandas);
-        }
-        self.ajusta_pela_ia("eq", &if eq.is_null() { json!(0) } else { eq });
+        let eq = if eq.is_null() { json!(0) } else { eq };
         self.memoria.curva = None;
+        let tem = |k: &str| self.memoria.camada.iter().any(|p| p.chave == k);
+        if tem("eq") && (tem("eq_bandas") || eq != json!(7)) {
+            for p in &mut self.memoria.camada {
+                match p.chave.as_str() {
+                    "eq" => p.antes = eq.clone(),
+                    "eq_bandas" if !bandas.is_null() => p.antes = bandas.clone(),
+                    _ => {}
+                }
+            }
+            self.mudou = true;
+            return self.memoria.salva();
+        }
+        self.usuario_mudou("eq");
+        if !bandas.is_null() {
+            self.ajusta("eq_bandas", &bandas);
+        }
+        self.ajusta("eq", &eq);
         self.memoria.salva();
     }
 

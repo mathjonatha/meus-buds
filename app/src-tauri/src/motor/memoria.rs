@@ -59,11 +59,11 @@ impl Memoria {
     }
 
     pub fn da_ia(&self) -> bool {
-        !(self.ajustes.is_empty() && self.config.is_empty() && self.itens.is_empty() && self.novos.is_empty() && self.sem_estilo.is_none())
+        !(self.ajustes.is_empty() && self.config.is_empty() && self.itens.is_empty() && self.novos.is_empty())
     }
 
     pub fn vazia(&self) -> bool {
-        !self.da_ia() && self.camada.is_empty()
+        !self.da_ia() && self.camada.is_empty() && self.sem_estilo.is_none()
     }
 
     pub fn salva(&self) {
@@ -159,7 +159,7 @@ impl Motor {
         if a.eq != 7 {
             return None;
         }
-        da_ia.then_some("ia").or_else(|| da_camada.then_some("auto"))
+        da_ia.then_some("ia").or_else(|| da_camada.then_some("auto")).or_else(|| crate::ia::Estilo::da_curva(&agora).map(|_| "estilo"))
     }
 
     pub(super) fn ajusta_pela_ia(&mut self, chave: &str, v: &Value) {
@@ -199,7 +199,6 @@ impl Motor {
         for (k, v) in std::mem::take(&mut self.memoria.novos) {
             self.memoria.ajustes.entry(k).or_insert(v);
         }
-        self.memoria.sem_estilo = None;
         self.memoria.curva = None;
         self.sintonia = Default::default();
         let nova = self.memoria.config_de_antes(&self.config);
@@ -234,6 +233,9 @@ impl Motor {
             diario::escreve(if agora.is_empty() { "IA: tudo voltou ao que era" } else { "IA: o fone recusou parte da volta" });
             self.memoria.devolver = false;
             self.memoria.ajustes = std::mem::take(&mut self.memoria.novos);
+            if self.estilo_agora().is_none() {
+                self.memoria.sem_estilo = None;
+            }
             self.memoria.salva();
             self.refaz_haste();
             self.mudou = true;

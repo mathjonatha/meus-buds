@@ -59,6 +59,7 @@ Avisos al conectar, panel rápido, notificación con los modos y un aviso discre
 | Guardar curvas del ecualizador y enviarlas por enlace | ✓ | ✓ | ✓ |
 | Sonidos de ambiente sin interrupción: lluvia, mar, chimenea, ruidos, con tus combinaciones y temporizador | ✓ | ✓ | ✓ |
 | Sonido inteligente: la curva cambia con la música, el volumen y la hora | ✓ | ✓ | |
+| Sonar parecido a otros audífonos: 78 modelos, con búsqueda | ✓ | ✓ | |
 | Sonido que cambia de dispositivo al reproducir, o solo con el botón si prefieres | ✓ | ✓ | |
 | Modo y ecualizador propios para cada dispositivo | ✓ | ✓ | ✓ |
 | "Traer aquí": pasar el sonido a cualquiera de tus dispositivos con un toque | ✓ | ✓ | ✓ |
@@ -129,5 +130,6 @@ Usa una app a la vez en cada dispositivo: cierra Galaxy Wearable u otra app de l
 
 - Modelo 3D: “SUMSUNG Buds 4 Pro”, de zhe_kan, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es), ajustado para este proyecto. Uso no comercial.
 - Sonidos de ambiente: grabaciones CC0 o de dominio público, con los autores en [web/sons/CREDITS.md](web/sons/CREDITS.md).
+- Imitación de otros audífonos: mediciones de [DHRME](https://dhrme.squig.link/), la mayoría por [AutoEq](https://github.com/jaakkopasanen/AutoEq) (MIT, © Jaakko Pasanen). Es una aproximación.
 - Proyectos que abrieron el camino: [GalaxyBudsClient](https://github.com/timschneeb/GalaxyBudsClient), Pods4, BudsBar, buds-connect, BudsSwitch y galaxy-buds-multipoint.
 - Código bajo la licencia [GPL-3.0](LICENSE). El modelo 3D sigue su propia licencia.

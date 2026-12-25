@@ -1217,7 +1217,6 @@
  "Perfis e chamadas valem mais. Se você mudar o equalizador à mão, ele fica até o tipo de som mudar.": "Profiles and calls take priority. If you change the equalizer by hand, it stays until the type of sound changes.",
  "A que eu estiver usando": "The one I'm using",
  "Som com IA": "Sound with AI",
- "Reconhecer mais, foco e imitar outro fone": "Recognize more, focus and imitate other earbuds",
  "Ligado. A IA ajuda no que o catálogo não conhece": "On. The AI helps with what the catalog doesn't know",
  "Desligado. Ligue na aba Som para a curva mudar com a música": "Off. Turn it on in the Sound tab so the curve changes with the music",
  "Reconhecer o que o catálogo não souber": "Recognize what the catalog doesn't know",
@@ -1271,5 +1270,9 @@
  "Sem isso, a curva não acompanha a música": "Without it, the curve doesn't follow the music",
  "Sons": "Sounds",
  "Nenhum som escolhido": "No sound chosen",
- "São até {0} perfis de som. Apague um para salvar outro.": "Up to {0} sound profiles. Delete one to save another."
+ "São até {0} perfis de som. Apague um para salvar outro.": "Up to {0} sound profiles. Delete one to save another.",
+ "Reconhecer mais e modo foco": "Recognize more and focus mode",
+ "Imitação": "Imitation",
+ "Procurar fone": "Search earbuds",
+ "Nada encontrado": "Nothing found"
 }

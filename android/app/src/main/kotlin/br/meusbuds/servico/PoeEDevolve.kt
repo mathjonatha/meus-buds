@@ -18,6 +18,7 @@ import br.meusbuds.nucleo.Camadas
 import br.meusbuds.nucleo.Campo
 import br.meusbuds.nucleo.Campos
 import br.meusbuds.nucleo.Estado
+import br.meusbuds.nucleo.Estilo
 import br.meusbuds.nucleo.Guardado
 import br.meusbuds.nucleo.Item
 import br.meusbuds.nucleo.Momento
@@ -29,6 +30,8 @@ import br.meusbuds.nucleo.Quem
 import br.meusbuds.nucleo.bandas
 import br.meusbuds.nucleo.cabe
 import br.meusbuds.nucleo.depois
+import br.meusbuds.nucleo.emJson
+import br.meusbuds.nucleo.estilo
 import br.meusbuds.nucleo.noLugar
 import br.meusbuds.nucleo.valores
 import br.meusbuds.nucleo.volumeBaixo
@@ -101,8 +104,8 @@ class PoeEDevolve(private val ctx: Context, private val fone: Fone) {
 
     private var baixo = false
     private var regras = config.inteligente
-    private val _naCurva = MutableStateFlow(real.automatico.naCurva)
-    val naCurva = _naCurva.asStateFlow()
+    private val _automatica = MutableStateFlow(real.automatico)
+    val automatica = _automatica.asStateFlow()
 
     init {
         escopo.launch {
@@ -195,6 +198,23 @@ class PoeEDevolve(private val ctx: Context, private val fone: Fone) {
         passo { camadas, agora -> camadas.doAparelho(resto, agora) }
     }
 
+    fun imita(estilo: Estilo?) = naVez {
+        val cena = cena()
+        if (!cena.estado.sincronizado) return@naVez
+        val eq = agora(cena).valores.getValue(Item.Equalizador)
+        val g = guardado(cena.demo)
+        val base = g.automatico.base(eq)
+        if (estilo != null) {
+            if (base.estilo() == null) guarda(cena.demo, g.copy(semEstilo = base))
+            escreve(Item.Equalizador, estilo.curva.emJson(), cena.demo)
+        } else if (base.estilo() != null) {
+            val antes = g.semEstilo ?: JsonPrimitive(0)
+            val porBaixo = base != eq
+            guarda(cena.demo, g.copy(semEstilo = null, automatico = if (porBaixo) g.automatico.porBaixo(mapOf(Item.Equalizador to antes)).first else g.automatico))
+            if (!porBaixo) escreve(Item.Equalizador, antes, cena.demo)
+        }
+    }
+
     fun doMomento(categoria: String?) = naVez {
         val cena = cena()
         val e = cena.estado
@@ -208,8 +228,7 @@ class PoeEDevolve(private val ctx: Context, private val fone: Fone) {
         baixo = volumeNosFones()?.let { volumeBaixo(it, baixo) } ?: false
         val livre = g.perfil == null && e.multiponto?.aqui != false
         val eq = agora(cena).valores.getValue(Item.Equalizador)
-        val minha = g.automatico.postas[Item.Equalizador]?.takeIf { it.posto == eq }?.antes ?: eq
-        val momento = Momento(categoria, LocalTime.now().hour, baixo, minha.bandas())
+        val momento = Momento(categoria, LocalTime.now().hour, baixo, g.automatico.base(eq).bandas())
         automatico(cena, if (livre) c.inteligente.alvo(momento, c.curvas.associate { it.nome to it.bandas }) else null)
     }
 
@@ -347,7 +366,7 @@ class PoeEDevolve(private val ctx: Context, private val fone: Fone) {
     private fun publica() {
         val g = guardado(fone.demonstrando.value)
         _emUso.value = g.perfil
-        _naCurva.value = g.automatico.naCurva
+        _automatica.value = g.automatico
     }
 
     private fun guarda(demo: Boolean, g: Guardado) {

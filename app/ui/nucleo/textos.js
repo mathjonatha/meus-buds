@@ -3,7 +3,7 @@ import { tr } from './idioma.js';
 
 export const MODOS = [[0, tr('Desligado')], [1, 'ANC'], [2, tr('Ambiente')], [3, tr('Adaptativo')]];
 export const EQ = [[0, tr('Equilibrado')], [1, tr('Mais graves')], [2, tr('Suave')], [3, tr('Dinâmico')], [4, tr('Nítido')], [5, tr('Mais agudos')], [7, tr('Meu')]];
-export const DONOS = { ia: tr('IA'), auto: tr('Automático') };
+export const DONOS = { ia: tr('IA'), auto: tr('Automático'), estilo: tr('Imitação') };
 export const minhaCurva = v => DONOS[v?.ia?.curva] ?? tr('Meu');
 export const TEMPOS = [[0, '5 s'], [1, '10 s'], [2, '15 s']];
 export const PAUSAS = [[0, tr('Desligado')], [15, '15 min'], [30, '30 min'], [60, '60 min']];

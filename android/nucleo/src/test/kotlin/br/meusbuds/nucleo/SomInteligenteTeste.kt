@@ -8,6 +8,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 class SomInteligenteTeste {
     private val minha = listOf(1, 2, 3, 0, 0, 0, 0, 0, 0)
@@ -155,6 +156,42 @@ class SomInteligenteTeste {
         f.a = f.a.porBaixo(mapOf(Item.Equalizador to JsonPrimitive(7))).first
         f.vai(null)
         assertEquals("a minha continua sendo a minha", j(minha), f.eq)
+    }
+
+    @Test fun `imitacao fica por baixo da curva da musica`() {
+        val f = Fones(ESTILOS.first { it.id == "sony-xm5" }.curva.emJson())
+        assertEquals("sony-xm5", f.a.base(f.eq).estilo()?.id)
+        f.vai(alvo("rock"))
+        assertNull(f.eq.estilo())
+        assertEquals("sony-xm5", f.a.base(f.eq).estilo()?.id)
+        f.a = f.a.porBaixo(mapOf(Item.Equalizador to JsonPrimitive(2))).first
+        assertNull(f.a.base(f.eq).estilo())
+        f.vai(null)
+        assertEquals(JsonPrimitive(2), f.eq)
+        assertNull(JsonPrimitive(7).estilo())
+    }
+
+    @Test fun `curvas iguais as do computador`() {
+        val rust = File("../../app/src-tauri/src/ia/mod.rs").readText()
+        fun lista(funcao: String) = Regex("""\b$funcao\("([^"]+)", [^\[]+\[([^]]+)]\)""").findAll(rust).associate { m -> m.groupValues[1] to m.groupValues[2].split(", ").map(String::toInt) }
+        assertEquals(lista("c"), CATEGORIAS.toMap())
+    }
+
+    @Test fun `lista de fones confere`() {
+        assertTrue(ESTILOS.size > 70)
+        assertTrue(ESTILOS.all { e -> e.nome.isNotBlank() && e.curva.size == 9 && e.curva.all { it in -10..10 } })
+        listOf<(Estilo) -> Any>({ it.id }, { it.nome }, { it.curva }).forEach { por -> assertEquals(ESTILOS.size, ESTILOS.distinctBy(por).size) }
+        assertEquals(ESTILOS.map { it.nome.lowercase() }.sorted(), ESTILOS.map { it.nome.lowercase() })
+    }
+
+    @Test fun `procura aceita junto separado e com acento`() {
+        fun nomes(t: String) = ESTILOS.filter { acha(it.nome, t) }.map { it.nome }
+        assertEquals(listOf("Sony WF-1000XM5"), nomes("xm5"))
+        assertEquals(listOf("Sony WF-1000XM6"), nomes("WF1000 xm6"))
+        assertEquals(listOf("Sennheiser Momentum 5"), nomes("MÔMENTUM 5"))
+        assertEquals(listOf("Sennheiser IE 200"), nomes("ie200"))
+        assertEquals(emptyList<String>(), nomes("nao existe"))
+        assertEquals(ESTILOS.size, nomes("").size)
     }
 
     @Test fun `guardado torto e arrumado`() {
