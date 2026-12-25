@@ -20,6 +20,7 @@ export const html = `
     <div class="pilha"><b4-nivel solto campo="nivel_anc" quando="modo=1" titulo="${tr('Intensidade do ANC')}"></b4-nivel>
     <b4-nivel solto campo="volume_ambiente" quando="modo=2" titulo="${tr('Volume do ambiente')}"></b4-nivel>
     <b4-nivel solto campo="nivel_adaptativo" quando="modo=3" titulo="${tr('Resposta adaptativa')}"></b4-nivel></div>
+    <p class="poupa nota" hidden>${tr('Economizando bateria')} · <button type="button" class="elo">${tr('Desligar por agora')}</button></p>
   </div>
   <div class="ausente" hidden><h1></h1><p class="apagado"></p><div class="acoes"></div></div>
 </div>
@@ -43,6 +44,8 @@ export function liga(el) {
   $('#buscar', el).onclick = abreBusca;
   const aus = $('.ausente', el), mostraPerfil = ligaPerfil($('#perfil', el)), mostraAmbiente = ligaAmbiente(el);
   aus.onclick = e => { const a = e.target.dataset.acao; if (a) age(a); };
+  const poupa = $('.poupa', el);
+  $('button', poupa).onclick = () => age('economia:nao');
   let antes;
   return ouve(v => {
     const onde = ondeEsta(v), aqui = onde === AQUI, t = $('#trazer', el);
@@ -50,6 +53,8 @@ export function liga(el) {
     $('#host-nota', el).textContent = notaDoLugar(v);
     t.disabled = aqui || v.chamando || onde === NENHUM && v.situacao !== 'desconectado';
     t.textContent = v.chamando ? tr('Conectando…') : aqui ? tr('Já está aqui') : tr('Trazer para cá');
+    poupa.hidden = !v.economia?.ativa || !v.fone.sincronizado;
+    if (v.economia) poupa.title = v.economia.itens;
     mostraPerfil(v);
     mostraAmbiente(v);
     $('#buscar', el).disabled = !v.fone.sincronizado;

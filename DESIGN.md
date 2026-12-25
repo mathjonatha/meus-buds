@@ -166,7 +166,7 @@ Dentro de `.duas`, `b4-nivel` e `b4-ciclo` se arrumam em duas linhas quando a co
 |---|---|---|
 | Início | | Fones, baterias, modo e nível, onde o som está e "Trazer áudio para cá", troca, perfil, equalizador, estojo, achar os fones |
 | Som | Ouvir | Equalizador · Som inteligente · Ruído e som ambiente · Chamadas e vídeos · Ouvir pelo microfone |
-| | Automação | Troca entre aparelhos (com ajustes deste celular) · Perfis e lugares (com onde os fones ficaram) · Pausar a música (por tempo e ao tirar os fones) |
+| | Automação | Troca entre aparelhos (com ajustes deste celular) · Perfis e lugares (com onde os fones ficaram) · Bateria e pausa (economia de bateria e pausar a música; vira Rotinas quando elas chegarem) |
 | Ajustes | Controles | Toques na haste (com a demonstração em 3D e apertar e segurar) · Cabeça e voz |
 | | Geral | Avisos e widgets · Aplicativo (aparência, permissões, exportar e importar) · Testes e restauração · Sobre |
 | | *(sem grupo, no fim)* | Idioma, com a escolha na própria linha |
@@ -197,6 +197,15 @@ Dentro de `.duas`, `b4-nivel` e `b4-ciclo` se arrumam em duas linhas quando a co
 **Som inteligente** (`telas/automatico.js` no Windows, `telas/SomInteligente.kt` no Android): página de Som que funciona sem IA. Com ela, Som tem oito linhas, uma a mais que o limite das outras abas. Tem também **Imitar outro fone**, que é escolha da pessoa e não depende de IA. Lista em `ui/sons/estilos.json`, igual nos dois apps.
 
 **No Android** (`telas/SonsDeAmbiente.kt`): no Início, a mesma `Escolha` de perfil e o link "Escolher sons", que abre uma página. No alto dela ficam o que está escolhido, Tocar ou Parar, duração e volume; embaixo, as categorias em `Fileira` e os sons em `Ficha` com `varias = true`, que o leitor de tela lê como caixa de marcar. A página pertence ao Início e não aparece na lista de Som.
+
+## 4b-6. Economia de bateria (Windows e Android)
+
+- **Seção da página Bateria e pausa** (`telas/economia.js`, `telas/EconomiaDeBateria.kt`): chave, nível de 10% a 50% e "O que desligar", com uma `Chave` por item. Nível e itens só aparecem com a chave ligada.
+- **Detectar sirenes nasce desmarcado**, com o motivo na descrição: é segurança.
+- **Enquanto economiza**, o Início mostra "Economizando bateria" com "Desligar por agora", logo abaixo do modo de ruído. No Windows é uma linha de texto com `elo` (classe `poupa`); no Android, uma `Linha`. A mesma linha aparece no alto da página, com o que foi desligado.
+- **Aviso:** o cartão de bateria, com o texto trocado por "Economia ligada. Desligado: …". Só lista o que estava ligado de verdade. A cápsula de modo não aparece junto.
+- `grupo` é o rótulo pequeno que separa itens dentro de uma seção.
+- **Nenhuma promessa de minutos** na tela sem medição.
 
 ## 4b-4. Aba Inteligência (só no Windows)
 

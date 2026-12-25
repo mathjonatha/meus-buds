@@ -76,7 +76,9 @@ class ServicoFone : LifecycleService() {
         }
         ContextCompat.registerReceiver(this, eventos, f, ContextCompat.RECEIVER_EXPORTED)
         ReageAMusica(this, fone).observa(lifecycleScope)
-        ReageAoFone(this, fone, notificacao).observa(lifecycleScope)
+        val economizador = Economizador(this, fone)
+        economizador.observa(lifecycleScope)
+        ReageAoFone(this, fone, notificacao, economizador).observa(lifecycleScope)
         AjustesDoMomento(this, fone).observa(lifecycleScope)
         SomDoMomento(this, fone).observa(lifecycleScope)
         AvisoDeModo(this, fone).observa(lifecycleScope)

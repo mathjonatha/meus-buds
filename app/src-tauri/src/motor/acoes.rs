@@ -82,6 +82,11 @@ impl Motor {
             "painel" | "janela" | "sair" => self.saida.janela(nome),
             "ambiente" => self.ambiente(arg),
             "mistura" => self.toca_mistura(arg),
+            "economia" => {
+                if arg == "nao" {
+                    self.adia_economia();
+                }
+            }
             "foco" => self.poe_foco(arg),
             "conversar" => self.conversa(false),
             "traduzir" => self.conversa(true),

@@ -6,6 +6,7 @@ const visao = {
   situacao: 'conectado', nome: 'Galaxy Buds4 Pro', perto: null, chamando: false, perfil: null, perfil_fixo: false, microfone_mudo: false, buscando: false, ouvindo: false, pausa: null, troca_ocupada: false, tem_original: true, versao: '0.0.0', atualizacao: { fase: 'parada' },
   tocando: { titulo: 'Faixa de exemplo', artista: 'Artista', tocando: true },
   ia: { conteudo: { categoria: 'rock', genero: 'Hard rock', fonte: 'catalogo' }, som: null, foco: null, conversa: null, em_uso: { programa: 'chrome.exe', site: 'YouTube', jogo: false }, gravador: { gravando: null, desde: 0, nivel: 0, transcrevendo: null, pensando: null, baixando: null, pronta: true }, sugestoes: [], pensando: false, mudou: false, curva: null, devolvendo: false },
+  economia: { ativa: false, itens: '' },
   ambiente: { ligado: false, carregando: false, esperando: false, fim: null },
   fone: {
     bateria_e: 82, bateria_d: 79, bateria_estojo: 64, lugar_e: 'no_ouvido', lugar_d: 'no_ouvido', carregando_e: false, carregando_d: false, carregando_estojo: false,
@@ -21,7 +22,7 @@ const visao = {
   },
   config: {
     tema: 'dark', cor: 'pessego', cor_fone: 'auto', bandeja_bateria: false, aviso_de_modo: true, aviso_de_microfone: true, atualizar_sozinho: true, daqui_ligado: false, daqui_modo: null, daqui_eq: null, botoes_na_miniatura: true, paleta: true, widget: true, iniciar_com_windows: false, fechar_para_bandeja: true, cartao_ao_conectar: true, estilo_aviso: 'cartao', posicao_cartao: 'baixo_direita',
-    alerta_bateria: 15, aviso_de_carga: true, proximidade: true, alcance: 'sala', conectar_sozinho: false, avisar_no_celular: false, troca_automatica: true, chamar_ao_tocar: true, pausar_ao_perder: true, tirar_bloqueia: false, tirar_pausa: false, colocar_retoma: false,
+    alerta_bateria: 15, aviso_de_carga: true, economia_ligada: false, economia_nivel: 20, economia_itens: ['ruido', 'voz', 'volume', 'espacial', 'sensor'], proximidade: true, alcance: 'sala', conectar_sozinho: false, avisar_no_celular: false, troca_automatica: true, chamar_ao_tocar: true, pausar_ao_perder: true, tirar_bloqueia: false, tirar_pausa: false, colocar_retoma: false,
     postura: false, postura_graus: 25, gestos_cabeca: false, gesto_sim: 'tocar', gesto_nao: 'proxima', segurar_e: 'microfone', segurar_d: 'microfone', bixby_acao: 'nada', atalhos: { ruido: 'Ctrl+Alt+N' }, perfis_voltam: true,
     eq_salvos: [{ nome: 'Podcast', bandas: [-4, -3, 0, 2, 4, 4, 2, 0, -1] }], escuta_microfone: '', escuta_volume: 100, eixo_sim: null, eixo_nao: null, endereco: 1, dono: 1,
     ambiente_sons: ['chuva_telhado'], ambiente_perfis: [{ nome: 'Noite no brejo', sons: ['chuva_leve', 'vento_arvores', 'sapos'] }, { nome: 'Cabana na chuva', sons: ['lareira', 'chuva_telhado', 'trovao_longe'] }, { nome: 'Acampamento', sons: ['fogueira', 'grilos', 'riacho'] }, { nome: 'Praia ao entardecer', sons: ['mar', 'vento_suave'] }], ambiente_minutos: 0, ambiente_volume: 40, ia_foco_som: false,
@@ -48,6 +49,7 @@ function ajusta({ chave, valor }) {
 const ACOES = {
   mistura: n => { visao.config.ambiente_sons = visao.config.ambiente_perfis.find(p => p.nome === n).sons; ACOES.ambiente('sim'); },
   ambiente: q => { const a = visao.ambiente, m = visao.config.ambiente_minutos; a.ligado = q ? q === 'sim' : !a.ligado; a.fim = a.ligado && m ? Math.floor(Date.now() / 1000) + m * 60 : null; muda(); },
+  economia: () => { visao.economia = { ativa: false, itens: '' }; muda(); },
   ruido: () => ajusta({ chave: 'modo', valor: (visao.fone.ajustes.modo + 1) % 4 }),
   modo: n => ajusta({ chave: 'modo', valor: +n }),
   trazer: () => { visao.fone.multiponto.aqui = true; muda(); },

@@ -76,6 +76,7 @@ fun Ajustes.valores(): Map<Item, JsonElement> = mapOf(
     Item.Sirene to JsonPrimitive(sirene),
     Item.VolumeAdaptativo to JsonPrimitive(volumeAdaptativo),
     Item.BaixaLatencia to JsonPrimitive(baixaLatencia),
+    Item.Espacial to JsonPrimitive(espacial),
 )
 
 fun Estado.cabe(item: Item, valor: JsonElement) = item != Item.Modo || valor.jsonPrimitive.int.let { it == 0 || aceitaModo(it) }

@@ -6,7 +6,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 
 enum class Item(val pedeFones: Boolean = true) {
-    Modo, NivelAnc, NivelAmbiente, Equalizador, Conversa, PropriaVoz, Sirene, VolumeAdaptativo, BaixaLatencia, VolumeMusica,
+    Modo, NivelAnc, NivelAmbiente, Equalizador, Conversa, PropriaVoz, Sirene, VolumeAdaptativo, BaixaLatencia, Espacial, VolumeMusica,
     TrocaAutomatica(false), PausaAoTirar(false)
 }
 

@@ -15,10 +15,12 @@ import br.meusbuds.nucleo.Agora
 import br.meusbuds.nucleo.Camada
 import br.meusbuds.nucleo.Campo
 import br.meusbuds.nucleo.Campos
+import br.meusbuds.nucleo.Economizando
 import br.meusbuds.nucleo.Estado
 import br.meusbuds.nucleo.Estilo
 import br.meusbuds.nucleo.Guardado
 import br.meusbuds.nucleo.Item
+import br.meusbuds.nucleo.ItemDaEconomia
 import br.meusbuds.nucleo.Momento
 import br.meusbuds.nucleo.Mudanca
 import br.meusbuds.nucleo.Onde
@@ -27,11 +29,13 @@ import br.meusbuds.nucleo.PeloLugar
 import br.meusbuds.nucleo.Perfil
 import br.meusbuds.nucleo.Pilha
 import br.meusbuds.nucleo.Quem
+import br.meusbuds.nucleo.VigiaDaCarga
 import br.meusbuds.nucleo.bandas
 import br.meusbuds.nucleo.cabe
 import br.meusbuds.nucleo.depois
 import br.meusbuds.nucleo.emJson
 import br.meusbuds.nucleo.estilo
+import br.meusbuds.nucleo.menorCarga
 import br.meusbuds.nucleo.noLugar
 import br.meusbuds.nucleo.valores
 import br.meusbuds.nucleo.volumeBaixo
@@ -64,6 +68,7 @@ import java.io.File
 import java.time.LocalTime
 
 private const val ASSENTA = 1_500L
+private const val ECONOMIA = "economia"
 
 private class NoFone<T>(val campo: Campo<T>, private val valor: T) {
     fun manda(fone: Fone) {
@@ -82,6 +87,7 @@ private fun noFone(item: Item, v: JsonElement): NoFone<*> = when (item) {
     Item.Sirene -> NoFone(Campos.sirene, v.jsonPrimitive.boolean)
     Item.VolumeAdaptativo -> NoFone(Campos.volumeAdaptativo, v.jsonPrimitive.boolean)
     Item.BaixaLatencia -> NoFone(Campos.baixaLatencia, v.jsonPrimitive.boolean)
+    Item.Espacial -> NoFone(Campos.espacial, v.jsonPrimitive.boolean)
     Item.VolumeMusica, Item.TrocaAutomatica, Item.PausaAoTirar -> error("não é do fone: $item")
 }
 
@@ -106,6 +112,9 @@ class PoeEDevolve(private val ctx: Context, private val fone: Fone) {
     private var regras = config.inteligente
     private val _pilha = MutableStateFlow(real.pilha)
     val pilha = _pilha.asStateFlow()
+    private var carga = VigiaDaCarga()
+    private val _economia = MutableStateFlow(real.economia)
+    val economia = _economia.asStateFlow()
 
     init {
         escopo.launch {
@@ -121,6 +130,7 @@ class PoeEDevolve(private val ctx: Context, private val fone: Fone) {
                 naVez {
                     if (!demo) {
                         ensaio = Guardado()
+                        carga = VigiaDaCarga()
                         doEnsaio = null
                     }
                     publica()
@@ -188,6 +198,29 @@ class PoeEDevolve(private val ctx: Context, private val fone: Fone) {
     fun reuniao(modo: Int?) = naVez {
         val pedido = modo?.let { mapOf(Item.Modo to JsonPrimitive(it), Item.PropriaVoz to JsonPrimitive(true)) }.orEmpty()
         passo { pilha, agora -> pilha.poe(agora, Mudanca(Camada.Chamada, pedido)) }
+    }
+
+    suspend fun economiza(t: Long): Long? {
+        naVez {
+            val cena = cena()
+            if (!cena.estado.sincronizado) return@naVez
+            val antes = guardado(cena.demo).economia
+            val c = config.economia
+            economiza(cena, carga.passo(antes, c, cena.estado.menorCarga(), cena.estado.multiponto?.emChamada == true, t))
+            if (!cena.demo && !antes.ativa && guardado(false).economia.ativa) fone.avisa(Aviso.Economizando)
+        }.join()
+        return carga.falta(t)
+    }
+
+    fun adiaEconomia() = naVez { economiza(cena(), Economizando(adiada = true)) }
+
+    private suspend fun economiza(cena: Cena, e: Economizando) {
+        val antes = guardado(cena.demo)
+        if (e.ativa != antes.economia.ativa) fone.diario.escreve(if (e.ativa) "economia ligada" else "economia desligada")
+        if (!cena.demo) fone.poupaSensor(e.ativa && ItemDaEconomia.Sensor in config.economia.itens)
+        if (!e.ativa && !antes.pilha.tem(Camada.Economia)) return guarda(cena.demo, antes.copy(economia = e))
+        val pedido = if (e.ativa) config.economia.pedido() else emptyMap()
+        passo(cena, { it.copy(economia = e) }) { pilha, agora -> pilha.poe(agora, Mudanca(Camada.Economia, pedido, ECONOMIA.takeIf { pedido.isNotEmpty() })) }
     }
 
     fun doAparelho(pedido: Map<Item, JsonElement>) = naVez { passo { pilha, agora -> pilha.doAparelho(pedido, agora) } }
@@ -351,6 +384,7 @@ class PoeEDevolve(private val ctx: Context, private val fone: Fone) {
         val g = guardado(fone.demonstrando.value)
         _emUso.value = g.perfil
         _pilha.value = g.pilha
+        _economia.value = g.economia
     }
 
     private fun guarda(demo: Boolean, g: Guardado) {

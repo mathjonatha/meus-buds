@@ -17,7 +17,7 @@ const TIPOS = {
     acoes: [['conectar', c.em_uso ? tr('Trazer para cá') : tr('Conectar')], ['agora_nao', tr('Agora não')]], dura: 16_000, cena: 'convite',
   }),
   conectado: c => ({ titulo: tr('Buds4 Pro conectado'), texto: '', niveis: c, dura: 6500, cena: 'chegada' }),
-  bateria: c => ({ titulo: tr('Bateria acabando'), texto: tr('Coloque os fones no estojo quando puder.'), niveis: c, dura: 9000, cena: 'par' }),
+  bateria: c => ({ titulo: tr('Bateria acabando'), texto: c.economia ?? tr('Coloque os fones no estojo quando puder.'), niveis: c, dura: 9000, cena: 'par' }),
   estojo: c => ({ titulo: tr('Estojo com pouca carga'), texto: tr('Carregue o estojo quando puder.'), niveis: c, dura: 9000, cena: 'estojo' }),
   carregado: c => ({
     titulo: c.e == null ? tr('Fone direito carregado') : c.d == null ? tr('Fone esquerdo carregado') : tr('Fones carregados'),

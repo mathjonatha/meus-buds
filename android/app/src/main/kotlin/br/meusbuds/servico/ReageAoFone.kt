@@ -16,7 +16,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-class ReageAoFone(private val ctx: Context, private val fone: Fone, private val notificacao: Notificacao) {
+class ReageAoFone(private val ctx: Context, private val fone: Fone, private val notificacao: Notificacao, private val economizador: Economizador) {
     private val audio = ctx.getSystemService(AudioManager::class.java)
     private var pausei = false
 
@@ -26,8 +26,10 @@ class ReageAoFone(private val ctx: Context, private val fone: Fone, private val 
         val c = fone.preferencias.config.value
         when (a) {
             Aviso.Conectou -> if (fone.avisados.primeiraVez(JaAvisado.Conexao) && c.cartaoAoConectar && !JanelaPrincipal.naTela) JanelaCartao.mostra(ctx, Cartao.Conectado)
-            Aviso.BateriaBaixa -> if (!JanelaCartao.mostra(ctx, Cartao.Bateria)) {
-                notificacao.mostra(3, tr("Bateria do fone acabando"), tr("Coloque os fones no estojo quando puder."))
+            Aviso.BateriaBaixa -> launch { if (!economizador.entraNoLugarDoAviso()) bateria(Cartao.Bateria) }
+            Aviso.Economizando -> {
+                fone.avisados.primeiraVez(JaAvisado.Bateria)
+                bateria(Cartao.Economia)
             }
             Aviso.EstojoBaixo -> naVez(Cartao.Estojo, 6)
             Aviso.Postura -> if (c.postura) naVez(Cartao.Postura, 8)
@@ -45,6 +47,10 @@ class ReageAoFone(private val ctx: Context, private val fone: Fone, private val 
             is Aviso.Cabeca -> if (c.gestosCabeca) fone.age(if (a.gesto == Gesto.Sim) c.gestoSim else c.gestoNao)
             else -> Unit
         }
+    }
+
+    private fun bateria(cartao: Cartao) {
+        if (!JanelaCartao.mostra(ctx, cartao)) notificacao.mostra(3, tr("Bateria do fone acabando"), cartao.frase(ctx).orEmpty())
     }
 
     private fun CoroutineScope.naVez(cartao: Cartao, id: Int, calada: Boolean = false) = launch {

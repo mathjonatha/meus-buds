@@ -98,6 +98,7 @@ private fun Config.nosLimites(antes: Config) = copy(
     eixoNao = eixoNao?.takeIf { it.size == 3 } ?: antes.eixoNao,
     inteligente = inteligente.certo(),
     sons = sons.certo(),
+    economia = economia.certo(),
 )
 
 private fun perfil(e: JsonElement) = runCatching { leveza.decodeFromJsonElement(Perfil.serializer(), e) }.getOrNull()

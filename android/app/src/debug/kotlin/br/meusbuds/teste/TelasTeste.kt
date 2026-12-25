@@ -20,6 +20,8 @@ import br.meusbuds.lugar.LugaresSalvos
 import br.meusbuds.nucleo.CATALOGO_DE_SONS
 import br.meusbuds.nucleo.Campos
 import br.meusbuds.nucleo.ESTILOS
+import br.meusbuds.nucleo.Economia
+import br.meusbuds.nucleo.ItemDaEconomia
 import br.meusbuds.nucleo.ETAPAS_DO_COMECO
 import br.meusbuds.nucleo.NotificacaoFixa
 import br.meusbuds.nucleo.Perfil
@@ -307,13 +309,27 @@ class TelasTeste {
     }
 
     @Test fun pausaPorTempoLigaEDesliga() {
-        vai("Som", "Pausar a música")
+        vai("Som", "Bateria e pausa")
         desceAte("Desligado").click()
         toca("30 min")
         espera("a contagem não ligou") { PausaDaMusica.minutos.value == 30 && PausaDaMusica.fim.value != null }
         toca("30 min")
         toca("Desligado")
         espera("a contagem não parou") { PausaDaMusica.fim.value == null }
+    }
+
+    @Test fun economiaDesligaOQueGastaEDevolve() {
+        fone.ajusta(Campos.modo, 1)
+        prefere { copy(economia = Economia(ligada = true, nivel = 20)) }
+        fone.encena(Demonstracao.Cena.PoucaCarga)
+        espera("a economia não entrou", 20_000) { modo == 0 && !fone.estado.value.ajustes.conversa }
+        toca("Início")
+        desceAte("Desligar por agora").click()
+        espera("não voltou ao que era", 8000) { modo == 1 && fone.estado.value.ajustes.conversa }
+        fone.encena(Demonstracao.Cena.NoOuvido)
+        vai("Som", "Bateria e pausa")
+        desceAte("Detectar sirenes").click()
+        espera("não guardou o item") { ItemDaEconomia.Sirene in fone.preferencias.config.value.economia.itens }
     }
 
     @Test fun avisoDeModoLigaEDesliga() {

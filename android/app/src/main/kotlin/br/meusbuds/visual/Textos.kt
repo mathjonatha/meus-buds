@@ -3,6 +3,7 @@ package br.meusbuds.visual
 import br.meusbuds.config.Curva
 import br.meusbuds.nucleo.Aparelho
 import br.meusbuds.nucleo.Estado
+import br.meusbuds.nucleo.ItemDaEconomia
 import br.meusbuds.nucleo.Lado
 import br.meusbuds.nucleo.Lugar
 import br.meusbuds.nucleo.Perfil
@@ -27,6 +28,15 @@ fun Lado.situacao(conectado: Boolean) = when {
         Lugar.EstojoFechado -> tr("Estojo fechado")
         Lugar.Desconhecido -> tr("Sem sinal")
     }
+}
+
+val ItemDaEconomia.nome get() = when (this) {
+    ItemDaEconomia.Ruido -> tr("Controle de ruído")
+    ItemDaEconomia.Voz -> tr("Detectar minha voz")
+    ItemDaEconomia.Volume -> tr("Volume adaptativo")
+    ItemDaEconomia.Espacial -> tr("Áudio 360")
+    ItemDaEconomia.Sensor -> tr("Gestos de cabeça e postura")
+    ItemDaEconomia.Sirene -> tr("Detectar sirenes")
 }
 
 fun nomeDoOutro(e: Estado) = when (e.outro) {

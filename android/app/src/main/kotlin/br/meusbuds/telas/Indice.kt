@@ -68,7 +68,7 @@ private fun Miolo(p: Pagina) = when (p) {
     Pagina.Ambiente -> SonsDeAmbiente()
     Pagina.Ruido -> Ruido()
     Pagina.Chamadas -> Chamadas()
-    Pagina.Pausa -> PausarAMusica()
+    Pagina.Pausa -> BateriaEPausa()
     Pagina.Escuta -> OuvirMicrofone()
     Pagina.Haste -> ToquesNaHaste()
     Pagina.Cabeca -> Cabeca()

@@ -39,6 +39,9 @@ pub struct Config {
     pub posicao_cartao: String,
     pub alerta_bateria: u8,
     pub aviso_de_carga: bool,
+    pub economia_ligada: bool,
+    pub economia_nivel: u8,
+    pub economia_itens: Vec<String>,
     pub proximidade: bool,
     pub alcance: String,
     pub conectar_sozinho: bool,
@@ -133,6 +136,9 @@ impl Default for Config {
             posicao_cartao: s("baixo_direita"),
             alerta_bateria: 15,
             aviso_de_carga: true,
+            economia_ligada: false,
+            economia_nivel: 20,
+            economia_itens: crate::motor::economia_padrao(),
             proximidade: true,
             alcance: s("sala"),
             conectar_sozinho: false,
@@ -250,6 +256,8 @@ impl Config {
         }
         let mut c: Self = serde_json::from_value(v).map_err(|e| e.to_string())?;
         c.alerta_bateria = c.alerta_bateria.clamp(5, 50);
+        c.economia_nivel = c.economia_nivel.clamp(10, 50);
+        c.economia_itens = crate::motor::economia_certa(&c.economia_itens);
         c.postura_graus = c.postura_graus.clamp(10, 60);
         c.escuta_volume = c.escuta_volume.clamp(50, 800);
         c.ambiente_sons = crate::motor::sons_conhecidos(&c.ambiente_sons);

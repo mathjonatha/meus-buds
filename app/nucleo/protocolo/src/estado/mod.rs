@@ -66,6 +66,11 @@ pub struct Estado {
 }
 
 impl Estado {
+    pub fn menor_carga(&self) -> Option<u8> {
+        let lados = [(self.bateria_e, self.carregando_e, self.lugar_e), (self.bateria_d, self.carregando_d, self.lugar_d)];
+        lados.iter().filter(|(_, carregando, l)| !carregando && !l.no_estojo()).filter_map(|(b, _, _)| *b).min()
+    }
+
     pub fn desconecta(&mut self) {
         let info = std::mem::take(&mut self.info);
         let ajustes = std::mem::take(&mut self.ajustes);

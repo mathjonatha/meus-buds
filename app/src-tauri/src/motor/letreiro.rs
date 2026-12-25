@@ -1,3 +1,4 @@
+use super::pilha::Camada;
 use super::Motor;
 use b4_protocolo::Lugar;
 use std::time::{Duration, Instant};
@@ -27,7 +28,8 @@ impl Motor {
         let e = &self.estado;
         let modo = e.sincronizado.then_some(e.ajustes.modo);
         if let Some(antes) = self.letreiro.passo(modo, [e.lugar_e, e.lugar_d], agora) {
-            if self.config.aviso_de_modo {
+            let economia = modo == Some(0) && self.memoria.pilha.dona("modo") == Some(Camada::Economia);
+            if self.config.aviso_de_modo && !economia {
                 self.saida.modo_mudou(antes, &self.estado.ajustes, &self.config);
             }
         }

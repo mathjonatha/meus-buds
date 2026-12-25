@@ -7,6 +7,7 @@ mod cartoes;
 mod conexao;
 mod conteudo;
 mod daqui;
+mod economia;
 mod envio;
 mod escuta;
 mod estojo;
@@ -36,6 +37,7 @@ mod visao;
 pub use ambiente::{conhecidos as sons_conhecidos, misturas_certas, misturas_prontas, valida as sons_validos, Mistura};
 pub use atualizacao::Achado;
 pub use cartoes::Cartao;
+pub use economia::{itens_certos as economia_certa, itens_padrao as economia_padrao};
 pub use historico::Amostra;
 pub use ia::AvisoDeFora;
 pub use saude::resultado as saude;
@@ -122,6 +124,7 @@ pub struct Motor {
     atualizacao: atualizacao::Controle,
     ia: ia::Ia,
     memoria: memoria::Memoria,
+    vigia: economia::Vigia,
     sintonia: sintonia::Sintonia,
     conteudo: conteudo::Conteudo,
     foco: foco::Foco,
@@ -162,6 +165,7 @@ impl Motor {
             atualizacao: atualizacao::Controle::novo(),
             ia: Default::default(),
             memoria: memoria::Memoria::carrega(),
+            vigia: Default::default(),
             sintonia: Default::default(),
             conteudo: Default::default(),
             foco: Default::default(),
@@ -211,6 +215,7 @@ impl Motor {
                 self.tique_uso();
                 self.tique_ia();
                 self.tique_gravador();
+                self.tique_economia(agora);
                 self.tique_pilha();
                 self.tique_memoria();
             }
@@ -281,6 +286,7 @@ impl Motor {
             self.saida.configurou(&antes, &self.config);
             self.ambiente_configurou(&antes);
             self.sintonia_configurou(&antes);
+            self.economia_configurou(&antes);
             self.escuta_configurou(antes.escuta_microfone != self.config.escuta_microfone);
         }
         self.mudou = true;

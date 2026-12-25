@@ -7,7 +7,7 @@ use std::time::Instant;
 pub enum Cartao {
     Perto { sinal: i16, em_uso: bool },
     Conectado { e: Option<u8>, d: Option<u8>, estojo: Option<u8> },
-    Bateria { e: Option<u8>, d: Option<u8>, estojo: Option<u8> },
+    Bateria { e: Option<u8>, d: Option<u8>, estojo: Option<u8>, economia: Option<String> },
     Estojo { estojo: u8 },
     Carregado {
         #[serde(skip_serializing_if = "Option::is_none")]

@@ -1,11 +1,10 @@
-use super::{Cartao, Motor};
+use super::Motor;
 use b4_protocolo::Estado;
 use b4_windows::{midia::Tecla, sistema};
-use std::time::Instant;
 
 #[derive(Default)]
 pub struct Regras {
-    avisou_bateria: bool,
+    pub avisou_bateria: bool,
     pausou: bool,
 }
 
@@ -38,15 +37,12 @@ impl Motor {
     }
 
     pub(super) fn confere_bateria(&mut self) {
-        let e = &self.estado;
-        let lados = [(e.bateria_e, e.carregando_e, e.lugar_e), (e.bateria_d, e.carregando_d, e.lugar_d)];
-        let menor = lados.iter().filter(|(_, c, l)| !c && !l.no_estojo()).filter_map(|(b, _, _)| *b).min();
+        let menor = self.estado.menor_carga();
         let baixa = menor.is_some_and(|b| b <= self.config.alerta_bateria);
         if baixa && !self.regras.avisou_bateria {
-            self.regras.avisou_bateria = true;
-            let c = Cartao::Bateria { e: e.bateria_e, d: e.bateria_d, estojo: e.bateria_estojo };
-            self.saida.cartao(&c, &self.config);
-            self.fila.ocupa(&c, Instant::now());
+            if !self.economia_vai_entrar() {
+                self.avisa_bateria();
+            }
         } else if menor.is_some_and(|b| b > self.config.alerta_bateria.saturating_add(5)) {
             self.regras.avisou_bateria = false;
         }

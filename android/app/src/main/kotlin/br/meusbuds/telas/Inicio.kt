@@ -158,6 +158,7 @@ private fun Resumo(e: Estado) {
     val emUso by ctx.poeEDevolve.emUso.collectAsState()
     val pausa by PausaDaMusica.fim.collectAsState()
     var busca by remember { mutableStateOf(false) }
+    Economizando()
     OndeToca(e, e.sincronizado)
     Entrada(Pagina.Troca.nome, resumoDa(Pagina.Troca)) { abre(Pagina.Troca) }
     if (perfis.isNotEmpty()) Escolha(tr("Perfil"), listOf(null to tr("Nenhum")) + perfis.map { it.nome to it.nome }, emUso) { nome ->

@@ -60,6 +60,9 @@
     "estilo_aviso": "'cartao' ou 'windows'",
     "posicao_cartao": "baixo_direita, cima_direita, cima_centro, baixo_centro ou baixo_esquerda",
     "alerta_bateria": "Avisar bateria em, 5 a 50 (%)",
+    "economia_ligada": "true/false. Economizar bateria: abaixo do nível, desliga o que gasta mais e devolve quando a carga sobe",
+    "economia_nivel": "Economizar a partir de, 10 a 50 (%)",
+    "economia_itens": "O que a economia desliga: lista com ruido, voz (detectar voz), volume (volume adaptativo), espacial (áudio 360), sensor (gestos de cabeça e postura) e sirene. Sirene é segurança: só inclua se a pessoa pedir",
     "aviso_de_carga": "true/false. Avisar ao terminar de carregar",
     "proximidade": "true/false. Perceber o fone por perto",
     "alcance": "perto, sala ou longe",
@@ -136,6 +139,7 @@
     "verificar_atualizacao": "Procura versão nova do app",
     "ambiente": "ambiente:sim toca os sons de ambiente escolhidos; ambiente:nao para. Escolha antes em ambiente_sons e ambiente_minutos",
     "mistura": "mistura:Nome toca um perfil de som de ambiente salvo",
+    "economia": "economia:nao desliga a economia de bateria por agora, até a carga subir",
     "foco": "foco:50 liga o modo foco por 50 minutos; foco:0 desliga",
     "estilo": "estilo:id imita outro fone; estilo: sem id volta ao som de antes da imitação. Veja a ferramenta estilos"
   },

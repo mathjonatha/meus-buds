@@ -2,6 +2,7 @@ import { WEB } from '../nucleo/plataforma.js';
 import { nomeDoPerfil } from '../nucleo/textos.js';
 import { horaDaPausa } from '../sistema/componentes/pausa/pausa.js';
 import { DAQUI } from './daqui.js';
+import { ECONOMIA, ligaEconomia } from './economia.js';
 import { tr } from '../nucleo/idioma.js';
 
 const PAUSA_DO_FONE = `<b4-chave campo="pausa_auto" titulo="${tr('Pausar ao tirar um fone')}" descricao="${tr('Feito pelo próprio fone, em qualquer aparelho')}"></b4-chave>`;
@@ -23,10 +24,12 @@ export const PERFIS = {
     <b4-chave config="perfis_voltam" titulo="${WEB ? tr('Voltar ao que era ao parar de usar o perfil') : tr('Voltar ao que era ao sair do programa')}"></b4-chave></section>`,
 };
 export const PAUSA = {
-  titulo: tr('Pausar a música'), resumo: v => v.pausa ? horaDaPausa(v.pausa) : tr('Por tempo ou ao tirar os fones'),
-  html: `<section><b4-pausa opcoes="pausas" titulo="${tr('Pausar depois de')}"></b4-pausa>
+  titulo: tr('Bateria e pausa'), resumo: v => v.pausa ? horaDaPausa(v.pausa) : v.economia.ativa ? tr('Economizando bateria') : tr('Economia e pausar a música'),
+  html: `${ECONOMIA}
+  <section><h2 class="parte">${tr('Pausar a música')}</h2><b4-pausa opcoes="pausas" titulo="${tr('Pausar depois de')}"></b4-pausa>
     ${PAUSA_DO_FONE}
     <b4-chave config="tirar_pausa" titulo="${tr('Pausar tudo no computador ao tirar os dois')}"></b4-chave>
     <b4-chave config="colocar_retoma" quando="config.tirar_pausa" titulo="${tr('Retomar ao colocar de volta')}"></b4-chave>
     <b4-chave config="tirar_bloqueia" titulo="${tr('Bloquear a tela ao tirar os dois')}"></b4-chave></section>`,
+  liga: ligaEconomia,
 };

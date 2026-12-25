@@ -414,6 +414,95 @@ fn perfil_manda_mais_e_desligar_no_meio_devolve() {
     assert_eq!(m.estado.ajustes, fone);
 }
 
+fn economizando(menor: u8) -> Motor {
+    let mut m = com_fone();
+    m.config = Config { economia_ligada: true, perfis: m.config.perfis.clone(), ..Config::default() };
+    m.estado.ajustes = Ajustes { modo: 1, conversa: true, volume_adaptativo: true, sirene: true, ..Default::default() };
+    (m.estado.bateria_e, m.estado.bateria_d) = (Some(menor), Some(80));
+    m
+}
+
+fn passa_a_economia(m: &mut Motor, segundos: u64) {
+    m.tique_economia(m.inicio + Duration::from_secs(segundos));
+    aceita(m);
+}
+
+#[test]
+fn economia_desliga_o_que_gasta_e_devolve_tudo() {
+    let mut m = economizando(20);
+    let fone = m.estado.ajustes.clone();
+    passa_a_economia(&mut m, 0);
+    assert_eq!(m.estado.ajustes, fone, "espera dez segundos");
+    assert!(!m.regras.avisou_bateria);
+    passa_a_economia(&mut m, 10);
+    assert_eq!(m.estado.ajustes, Ajustes { modo: 0, conversa: false, volume_adaptativo: false, ..fone.clone() }, "sirenes ficam");
+    assert_eq!(m.frase_da_economia().unwrap(), "Economia ligada. Desligado: Controle de ruído, Detectar minha voz, Volume adaptativo");
+    assert!(m.regras.avisou_bateria, "um cartão só");
+    m.troca_perfil(Some("Música".into()));
+    aceita(&mut m);
+    assert_eq!(m.estado.ajustes.modo, 0, "vale mais que o perfil");
+    m.troca_perfil(None);
+    aceita(&mut m);
+    m.estado.bateria_e = Some(31);
+    passa_a_economia(&mut m, 60);
+    assert_eq!(m.estado.ajustes, fone);
+    assert!(m.memoria.vazia());
+}
+
+#[test]
+fn economia_respeita_a_mao_e_o_desligar_por_agora() {
+    let mut m = economizando(15);
+    passa_a_economia(&mut m, 0);
+    passa_a_economia(&mut m, 10);
+    m.atende(Pedido::Ajustar("modo".into(), json!(2)));
+    aceita(&mut m);
+    for t in 11..20 {
+        passa_a_economia(&mut m, t);
+    }
+    assert_eq!((m.estado.ajustes.modo, m.estado.ajustes.conversa), (2, false));
+    m.configura(json!({"economia_itens": ["ruido", "voz", "sirene"]}));
+    aceita(&mut m);
+    assert_eq!((m.estado.ajustes.modo, m.estado.ajustes.sirene, m.estado.ajustes.volume_adaptativo), (2, false, true));
+    m.atende(Pedido::Agir("economia:nao".into()));
+    aceita(&mut m);
+    assert_eq!((m.estado.ajustes.modo, m.estado.ajustes.conversa, m.estado.ajustes.sirene), (2, true, true));
+    for t in 30..60 {
+        passa_a_economia(&mut m, t);
+    }
+    assert!(!m.memoria.economia.ativa && m.estado.ajustes.conversa);
+}
+
+#[test]
+fn economia_continua_quando_o_fone_volta_e_o_app_reabre() {
+    let mut m = economizando(12);
+    let fone = m.estado.ajustes.clone();
+    passa_a_economia(&mut m, 0);
+    passa_a_economia(&mut m, 10);
+    m.estado.sincronizado = false;
+    m.pilha_sem_fone();
+    let guardada = json!(m.memoria);
+    let mut m = economizando(12);
+    m.memoria = serde_json::from_value(guardada).unwrap();
+    m.estado.ajustes = Ajustes { modo: 0, conversa: false, volume_adaptativo: false, ..fone.clone() };
+    pilha_ate_assentar(&mut m);
+    passa_a_economia(&mut m, 5);
+    assert!(m.memoria.economia.ativa && !m.estado.ajustes.conversa);
+    m.estado.bateria_e = Some(90);
+    passa_a_economia(&mut m, 6);
+    assert_eq!(m.estado.ajustes, fone);
+}
+
+#[test]
+fn economia_poupa_o_sensor_sem_mudar_a_preferencia() {
+    let mut m = economizando(12);
+    m.config.postura = true;
+    passa_a_economia(&mut m, 0);
+    assert!(!m.poupa_sensor());
+    passa_a_economia(&mut m, 10);
+    assert!(m.poupa_sensor() && m.config.postura);
+    assert!(m.frase_da_economia().unwrap().ends_with("Gestos de cabeça e postura"));
+}
+
 fn pilha_ate_assentar(m: &mut Motor) {
     for _ in 0..4 {
         aceita(m);

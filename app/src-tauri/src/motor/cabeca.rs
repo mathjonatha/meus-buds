@@ -45,7 +45,7 @@ impl Motor {
             crate::diario::escreve(&format!("teste de gestos {}: {} leituras", self.cabeca.testes % 6, g.len()));
         }
         let usando = self.estado.lugar_e.no_ouvido() || self.estado.lugar_d.no_ouvido();
-        let quer = self.estado.sincronizado && usando && (testa || self.cabeca.ensino.is_some() || self.config.gestos_cabeca || self.config.postura);
+        let quer = self.estado.sincronizado && usando && (testa || self.cabeca.ensino.is_some() || !self.poupa_sensor() && (self.config.gestos_cabeca || self.config.postura));
         match (quer, self.cabeca.inicio) {
             (true, None) => {
                 self.cabeca.detector = DetectorCabeca::novo(self.eixos());

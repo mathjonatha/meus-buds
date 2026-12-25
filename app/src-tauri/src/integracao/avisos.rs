@@ -28,7 +28,12 @@ pub fn mostra(app: &AppHandle, c: &Cartao) {
         Cartao::Perto { em_uso: false, .. } => (tr("Seus Buds4 Pro estão por perto"), tr("Quer conectar a este computador?").into(), "perto", conectar),
         Cartao::Perto { .. } => (tr("Seus Buds4 Pro estão por perto"), tr("Estão em uso em outro aparelho. Quer trazer para cá?").into(), "perto", conectar),
         Cartao::Conectado { e, d, estojo } => (tr("Buds4 Pro conectado"), baterias(e, d, estojo), "conexao", &[][..]),
-        Cartao::Bateria { e, d, estojo } => (tr("Bateria do fone acabando"), baterias(e, d, estojo), "bateria", &[][..]),
+        Cartao::Bateria { e, d, estojo, ref economia } => (
+            tr("Bateria do fone acabando"),
+            economia.iter().cloned().chain([baterias(e, d, estojo)]).collect::<Vec<_>>().join("\n"),
+            "bateria",
+            &[][..],
+        ),
         Cartao::Estojo { .. } => (tr("Estojo com pouca carga"), tr("Carregue o estojo quando puder.").into(), "estojo", &[][..]),
         Cartao::Carregado { e, d } => (
             match (e, d) {

@@ -119,6 +119,9 @@ impl Pilha {
     pub fn vazia(&self) -> bool {
         self.camadas.is_empty() && self.presos.is_empty()
     }
+    pub fn pede(&self, c: Camada, pedido: &Itens) -> bool {
+        self.camadas.get(&c).map_or(pedido.is_empty(), |l| l == pedido)
+    }
     pub fn falta(&self) -> bool {
         self.presos.values().any(|p| p.falta)
     }

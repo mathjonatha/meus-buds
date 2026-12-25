@@ -1,3 +1,4 @@
+use super::economia::Economizando;
 use super::pilha::{Agora, Camada, Mudanca, Pilha};
 use super::Motor;
 use crate::config::Config;
@@ -29,6 +30,7 @@ pub struct Memoria {
     pub itens: BTreeMap<String, BTreeMap<String, Value>>,
     pub ordem: BTreeMap<String, Vec<String>>,
     pub pilha: Pilha,
+    pub economia: Economizando,
     #[serde(skip_serializing)]
     camada: Vec<Posta>,
     pub novos: BTreeMap<String, Value>,
@@ -79,7 +81,7 @@ impl Memoria {
     }
 
     pub fn vazia(&self) -> bool {
-        !self.da_ia() && self.pilha.vazia() && self.sem_estilo.is_none()
+        !self.da_ia() && self.pilha.vazia() && self.economia == Economizando::default() && self.sem_estilo.is_none()
     }
 
     pub fn salva(&self) {

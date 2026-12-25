@@ -10,7 +10,7 @@ enum class Quem { Mao, PorLugar }
 private val arquivo = Json { ignoreUnknownKeys = true }
 
 @Serializable
-data class Guardado(val perfil: String? = null, val quem: Quem = Quem.Mao, val pilha: Pilha = Pilha(), val decidido: Decidido? = null, val semEstilo: JsonElement? = null) {
+data class Guardado(val perfil: String? = null, val quem: Quem = Quem.Mao, val pilha: Pilha = Pilha(), val decidido: Decidido? = null, val semEstilo: JsonElement? = null, val economia: Economizando = Economizando()) {
     fun escrito() = arquivo.encodeToString(serializer(), this)
 
     companion object {

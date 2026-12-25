@@ -26,6 +26,7 @@ import br.meusbuds.nucleo.Novidade
 import br.meusbuds.nucleo.Quadro
 import br.meusbuds.nucleo.contaParaSeguir
 import br.meusbuds.nucleo.ligados
+import br.meusbuds.nucleo.menorCarga
 import br.meusbuds.nucleo.outroAparelho
 import br.meusbuds.nucleo.recebe
 import br.meusbuds.visual.APARELHO
@@ -97,6 +98,7 @@ class Fone(private val ctx: Context) {
     private val original = Original(ctx).also { _temOriginal.value = it.ajustes != null }
     private val movimento = Movimento(escopo, ::poe)
     private var sensorPedido = false
+    private var poupando = false
     private val som = Som(ctx)
 
     private val marcado = MutableStateFlow(false)
@@ -149,7 +151,7 @@ class Fone(private val ctx: Context) {
         escopo.launch { preferencias.config.map { it.postura }.distinctUntilChanged().collect { confereSensor() } }
     }
 
-    private fun avisa(a: Aviso) { _avisos.tryEmit(a) }
+    fun avisa(a: Aviso) { _avisos.tryEmit(a) }
 
     fun avisa(texto: String) = avisa(Aviso.Erro(texto))
     private fun poe(c: Comando) = envio.poe(c)
@@ -306,7 +308,7 @@ class Fone(private val ctx: Context) {
             avisa(Aviso.FoneColocado)
             if (_buscando.value) buscar(false)
         }
-        val menor = listOf(e.esquerdo, e.direito).filter { !it.carregando && !it.lugar.noEstojo }.mapNotNull { it.bateria }.minOrNull()
+        val menor = e.menorCarga()
         if (menor != null && menor <= config.alertaBateria) {
             if (avisados.primeiraVez(JaAvisado.Bateria)) avisa(Aviso.BateriaBaixa)
         } else if (menor != null && menor > config.alertaBateria + 5) {
@@ -400,13 +402,18 @@ class Fone(private val ctx: Context) {
     fun restauraFabrica(c: Confirmacao) = escopo.launch { envia(Comando.RestauraFabrica(c)) }
 
     fun sensor(liga: Boolean) = escopo.launch { sensorPedido = liga; confereSensor() }
+    fun poupaSensor(sim: Boolean) = escopo.launch {
+        if (poupando == sim) return@launch
+        poupando = sim
+        confereSensor()
+    }
     suspend fun aprendeMovimento() = movimento.aprende()
     fun centraliza() = escopo.launch { movimento.centraliza() }
 
     private fun confereSensor() {
         if (_demonstrando.value) return movimento.esquece()
         val e = _estado.value
-        if (e.sincronizado) movimento.liga(e.noOuvido > 0 && (sensorPedido || config.gestosCabeca || config.postura))
+        if (e.sincronizado) movimento.liga(e.noOuvido > 0 && (sensorPedido || !poupando && (config.gestosCabeca || config.postura)))
     }
 
     fun age(a: Acao) = escopo.launch { Acoes(ctx, this@Fone).faz(a) }

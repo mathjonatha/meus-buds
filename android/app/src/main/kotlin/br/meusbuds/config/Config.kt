@@ -2,6 +2,7 @@ package br.meusbuds.config
 
 import androidx.datastore.core.CorruptionException
 import androidx.datastore.core.Serializer
+import br.meusbuds.nucleo.Economia
 import br.meusbuds.nucleo.NotificacaoFixa
 import br.meusbuds.nucleo.Perfil
 import br.meusbuds.nucleo.SomInteligente
@@ -68,6 +69,7 @@ data class Config(
     val perfis: List<Perfil> = emptyList(),
     val inteligente: SomInteligente = SomInteligente(),
     val sons: SonsDeAmbiente = SonsDeAmbiente(),
+    val economia: Economia = Economia(),
 ) {
     val chamaAoTocar get() = trocaAutomatica && chamarAoTocar
     val escutaPorPerto get() = proximidade || chamaAoTocar

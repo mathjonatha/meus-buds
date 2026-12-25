@@ -10,6 +10,7 @@ sealed interface Aviso {
     data object Desconectou : Aviso
     data object BateriaBaixa : Aviso
     data object EstojoBaixo : Aviso
+    data object Economizando : Aviso
     data class Carregado(val e: Boolean, val d: Boolean) : Aviso
     data object FonesTirados : Aviso
     data object FoneColocado : Aviso

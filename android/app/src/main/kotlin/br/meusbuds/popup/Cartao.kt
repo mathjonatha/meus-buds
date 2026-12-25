@@ -1,5 +1,6 @@
 package br.meusbuds.popup
 
+import android.content.Context
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -32,6 +33,8 @@ import br.meusbuds.nucleo.Lado
 import br.meusbuds.pecas.Botao
 import br.meusbuds.pecas.Carga
 import br.meusbuds.pecas.Porcento
+import br.meusbuds.poeEDevolve
+import br.meusbuds.servico.fraseDaEconomia
 import br.meusbuds.tresd.Controle3d
 import br.meusbuds.tresd.Fone3d
 import br.meusbuds.tresd.Pose
@@ -45,13 +48,13 @@ import br.meusbuds.visual.tr
 import kotlinx.coroutines.delay
 
 enum class Cartao(val dura: Long, val saiE: Boolean = false, val saiD: Boolean = false, val curto: Boolean = false) {
-    Conectado(6500, saiE = true, saiD = true), PertoLivre(16_000), PertoEmUso(16_000), SemPar(16_000), Bateria(9000), Estojo(9000),
+    Conectado(6500, saiE = true, saiD = true), PertoLivre(16_000), PertoEmUso(16_000), SemPar(16_000), Bateria(9000), Economia(9000), Estojo(9000),
     EsquerdoCarregado(6500, saiE = true), DireitoCarregado(6500, saiD = true), Carregados(6500, saiE = true, saiD = true),
     Postura(12_000, curto = true);
 
     val titulo get() = when (this) {
         Conectado -> tr("Buds4 Pro conectado")
-        Bateria -> tr("Bateria acabando")
+        Bateria, Economia -> tr("Bateria acabando")
         Estojo -> tr("Estojo com pouca carga")
         EsquerdoCarregado -> tr("Fone esquerdo carregado")
         DireitoCarregado -> tr("Fone direito carregado")
@@ -64,18 +67,20 @@ enum class Cartao(val dura: Long, val saiE: Boolean = false, val saiD: Boolean =
         PertoEmUso -> tr("Em uso em outro aparelho. Trazer?")
         PertoLivre -> tr("Quer conectar a este {0}?", APARELHO)
         SemPar -> tr("Ainda não estão pareados com este {0}.", APARELHO)
-        Bateria -> tr("Coloque os fones no estojo quando puder.")
+        Bateria, Economia -> tr("Coloque os fones no estojo quando puder.")
         Estojo -> tr("Carregue o estojo quando puder.")
         EsquerdoCarregado, DireitoCarregado, Carregados -> tr("Já pode voltar a usar.")
         Postura -> tr("Sua cabeça está inclinada há alguns minutos.")
         Conectado -> null
     }
+
+    fun frase(ctx: Context) = if (this == Economia) fraseDaEconomia(ctx.poeEDevolve.pilha.value, ctx.fone.preferencias.config.value) else detalhe
 }
 
 private val SO_ESTOJO = Pose(e = false, d = false, estojo = true, aberto = false)
 
 private suspend fun Controle3d.encena(c: Cartao) {
-    if (c == Cartao.Bateria) {
+    if (c == Cartao.Bateria || c == Cartao.Economia) {
         arruma(Pose(e = true, d = true, estojo = false, aberto = false), jaNoLugar = true)
         return gira()
     }
@@ -93,10 +98,12 @@ private suspend fun Controle3d.encena(c: Cartao) {
 @Composable
 fun ConteudoCartao(cartao: Cartao, aceita: () -> Unit, fecha: () -> Unit, modifier: Modifier = Modifier) {
     val c = LocalCores.current
-    val fone = LocalContext.current.fone
+    val ctx = LocalContext.current
+    val fone = ctx.fone
     val e by fone.estado.collectAsState()
     val config by fone.preferencias.config.collectAsState()
     val controle = remember { Controle3d() }
+    val frase = remember(cartao) { cartao.frase(ctx) }
     LaunchedEffect(cartao) { if (!cartao.curto) controle.encena(cartao) }
 
     Column(
@@ -104,14 +111,14 @@ fun ConteudoCartao(cartao: Cartao, aceita: () -> Unit, fecha: () -> Unit, modifi
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(cartao.titulo, style = Letra.titulo, textAlign = TextAlign.Center)
-        cartao.detalhe?.let { Text(it, Modifier.padding(top = 4.dp), c.apagado, textAlign = TextAlign.Center) }
+        frase?.let { Text(it, Modifier.padding(top = 4.dp), c.apagado, textAlign = TextAlign.Center) }
         if (!cartao.curto) {
             val cabe = if (cartao == Cartao.Estojo) 160.dp else 230.dp
             Fone3d(controle, corReal(config.corDoFone, e.cor), Modifier.fillMaxWidth().padding(top = 10.dp).height(cabe).wrapContentHeight(Alignment.Bottom, unbounded = true).height(230.dp))
         }
         if (cartao == Cartao.Estojo) {
             Nivel(tr("Estojo"), e.estojo, config.alertaBateria, 1200)
-        } else if (cartao == Cartao.Conectado || cartao == Cartao.Bateria) {
+        } else if (cartao == Cartao.Conectado || cartao == Cartao.Bateria || cartao == Cartao.Economia) {
             Row(Modifier.fillMaxWidth(), Arrangement.SpaceEvenly) {
                 Nivel(tr("Esquerdo"), e.esquerdo, config.alertaBateria, 1200)
                 Nivel(tr("Estojo"), e.estojo, config.alertaBateria, 1400)

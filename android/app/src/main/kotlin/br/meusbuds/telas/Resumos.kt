@@ -56,7 +56,8 @@ private fun resumoDaVersao(): String {
 @Composable
 private fun resumoDaPausa(): String {
     val fim by PausaDaMusica.fim.collectAsState()
-    return fim?.let { tr("Pausa às {0}", hora(LocalContext.current, it)) } ?: tr("Por tempo ou ao tirar os fones")
+    val economia by LocalContext.current.poeEDevolve.economia.collectAsState()
+    return fim?.let { tr("Pausa às {0}", hora(LocalContext.current, it)) } ?: if (economia.ativa) tr("Economizando bateria") else tr("Economia e pausar a música")
 }
 
 @Composable

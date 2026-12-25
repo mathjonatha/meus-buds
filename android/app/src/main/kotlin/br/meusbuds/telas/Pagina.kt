@@ -12,7 +12,7 @@ enum class Pagina(internal val frase: String, val dentroDe: Pagina? = null) {
     Escuta(marca("Ouvir pelo microfone")),
     Troca(marca("Troca entre aparelhos")),
     Perfis(marca("Perfis e lugares")),
-    Pausa(marca("Pausar a música")),
+    Pausa(marca("Bateria e pausa")),
     Inteligente(marca("Som inteligente")),
     Ambiente(marca("Som de ambiente")),
     Haste(marca("Toques na haste")),

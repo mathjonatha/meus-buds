@@ -25,6 +25,7 @@ pub struct Visao {
     pub config: Config,
     pub ia: super::ia::Situacao,
     pub ambiente: super::ambiente::Situacao,
+    pub economia: super::economia::Situacao,
 }
 
 impl Motor {
@@ -49,6 +50,7 @@ impl Motor {
             config: self.config.clone(),
             ia: self.situacao_da_ia(),
             ambiente: self.situacao_do_ambiente(),
+            economia: self.situacao_da_economia(),
         }
     }
 }
