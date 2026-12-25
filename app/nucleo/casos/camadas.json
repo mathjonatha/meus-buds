@@ -1,0 +1,45 @@
+[
+  {"nome": "economia vale mais que o perfil e devolve para ele", "inicio": {"modo": 1, "conversa": true}, "passos": [
+    {"perfil": {"modo": 3, "conversa": true}}, {"economia": {"modo": 0, "conversa": false}}, {"vale": {"modo": 0, "conversa": false}},
+    {"economia": {}}, {"vale": {"modo": 3, "conversa": true}}, {"perfil": {}}, {"vale": {"modo": 1, "conversa": true}}, {"limpa": true}]},
+  {"nome": "perfil que entra na economia espera ela sair", "inicio": {"modo": 1}, "passos": [
+    {"economia": {"modo": 0}}, {"perfil": {"modo": 2}}, {"vale": {"modo": 0}}, {"economia": {}}, {"vale": {"modo": 2}}, {"perfil": {}}, {"vale": {"modo": 1}}, {"limpa": true}]},
+  {"nome": "perfil que sai na economia nao liga nada", "inicio": {"modo": 1}, "passos": [
+    {"perfil": {"modo": 2}}, {"economia": {"modo": 0}}, {"perfil": {}}, {"vale": {"modo": 0}}, {"economia": {}}, {"vale": {"modo": 1}}, {"limpa": true}]},
+  {"nome": "mao no ruido durante a economia fica depois dela", "inicio": {"modo": 2, "conversa": true}, "passos": [
+    {"economia": {"modo": 0, "conversa": false}}, {"mao": {"modo": 1}}, {"economia": {"modo": 0, "conversa": false}, "mesma": true}, {"vale": {"modo": 1, "conversa": false}},
+    {"economia": {}}, {"vale": {"modo": 1, "conversa": true}}, {"limpa": true}]},
+  {"nome": "economia que entra de novo volta a valer", "inicio": {"modo": 2}, "passos": [
+    {"economia": {"modo": 0}}, {"mao": {"modo": 1}}, {"economia": {}}, {"economia": {"modo": 0}}, {"vale": {"modo": 0}}, {"economia": {}}, {"vale": {"modo": 1}}]},
+  {"nome": "economia segura o que ja estava desligado", "inicio": {"modo": 0}, "passos": [
+    {"economia": {"modo": 0}}, {"aparelho": {"modo": 1}}, {"vale": {"modo": 0}}, {"economia": {}}, {"vale": {"modo": 1}}, {"limpa": true}]},
+  {"nome": "rotina fica abaixo do perfil e acima do som inteligente", "inicio": {"eq": 0, "modo": 1}, "passos": [
+    {"automatico": {"eq": 3}}, {"vale": {"eq": 3}}, {"rotina": {"eq": 2, "modo": 2}}, {"vale": {"eq": 2, "modo": 2}},
+    {"perfil": {"eq": 4}}, {"vale": {"eq": 4, "modo": 2}}, {"perfil": {}}, {"vale": {"eq": 2}}, {"rotina": {}}, {"vale": {"eq": 3, "modo": 1}},
+    {"automatico": {}}, {"vale": {"eq": 0}}, {"limpa": true}]},
+  {"nome": "som inteligente que muda por baixo da rotina so aparece depois", "inicio": {"eq": 0}, "passos": [
+    {"rotina": {"eq": 2}}, {"automatico": {"eq": 3}}, {"vale": {"eq": 2}}, {"automatico": {"eq": 5}}, {"vale": {"eq": 2}},
+    {"rotina": {}}, {"vale": {"eq": 5}}, {"automatico": {}}, {"vale": {"eq": 0}}, {"limpa": true}]},
+  {"nome": "as cinco camadas voltam uma a uma", "inicio": {"modo": 1, "conversa": false}, "passos": [
+    {"rotina": {"modo": 2}}, {"perfil": {"modo": 3}}, {"economia": {"modo": 0}}, {"chamada": {"modo": 2}}, {"vale": {"modo": 2}},
+    {"chamada": {}}, {"vale": {"modo": 0}}, {"economia": {}}, {"vale": {"modo": 3}}, {"perfil": {}}, {"vale": {"modo": 2}}, {"rotina": {}}, {"vale": {"modo": 1}}, {"limpa": true}]},
+  {"nome": "sem fone a economia sai e devolve na volta", "inicio": {"modo": 1, "conversa": true}, "passos": [
+    {"economia": {"modo": 0, "conversa": false}}, {"desconecta": true}, {"economia": {}}, {"conecta": true}, {"vale": {"modo": 1, "conversa": true}}, {"limpa": true}]},
+  {"nome": "economia com queda no meio continua", "inicio": {"modo": 1, "conversa": true}, "passos": [
+    {"economia": {"modo": 0, "conversa": false}}, {"desconecta": true}, {"conecta": true}, {"vale": {"modo": 0, "conversa": false}}, {"economia": {}}, {"vale": {"modo": 1, "conversa": true}}, {"limpa": true}]},
+  {"nome": "ruido so volta com os fones no ouvido", "inicio": {"modo": 1, "conversa": true}, "passos": [
+    {"economia": {"modo": 0, "conversa": false}}, {"ouvido": 0}, {"economia": {}}, {"vale": {"modo": 0, "conversa": true}}, {"ouvido": 2}, {"vale": {"modo": 1}}, {"limpa": true}]},
+  {"nome": "perfil pede ruido fora do ouvido e espera", "inicio": {"modo": 0}, "passos": [
+    {"ouvido": 0}, {"perfil": {"modo": 1}}, {"vale": {"modo": 0}}, {"ouvido": 2}, {"vale": {"modo": 1}}, {"perfil": {}}, {"vale": {"modo": 0}}, {"limpa": true}]},
+  {"nome": "recusa nao vira mudanca a mao", "inicio": {"modo": 1}, "passos": [
+    {"recusa": "modo"}, {"perfil": {"modo": 2}}, {"vale": {"modo": 1}}, {"aceita": true}, {"perfil": {"modo": 3}}, {"vale": {"modo": 3}}, {"perfil": {}}, {"vale": {"modo": 1}}, {"limpa": true}]},
+  {"nome": "volta recusada tenta de novo", "inicio": {"conversa": true}, "passos": [
+    {"economia": {"conversa": false}}, {"recusa": "conversa"}, {"economia": {}}, {"vale": {"conversa": false}}, {"aceita": true}, {"passa": true}, {"vale": {"conversa": true}}, {"limpa": true}]},
+  {"nome": "ajuste do aparelho so muda para onde se volta", "inicio": {"modo": 1, "eq": 0}, "passos": [
+    {"rotina": {"modo": 2}}, {"aparelho": {"modo": 3, "eq": 4}}, {"vale": {"modo": 2, "eq": 4}}, {"rotina": {}}, {"vale": {"modo": 3}}, {"limpa": true}]},
+  {"nome": "mao durante a chamada nao se perde quando o perfil sai", "inicio": {"modo": 1}, "passos": [
+    {"chamada": {"modo": 2}}, {"mao": {"modo": 3}}, {"perfil": {"modo": 0}}, {"mao": {"modo": 1}}, {"perfil": {}}, {"chamada": {}}, {"vale": {"modo": 1}}, {"limpa": true}]},
+  {"nome": "reabrir no meio guarda tudo", "inicio": {"modo": 1, "conversa": true}, "passos": [
+    {"perfil": {"modo": 3}}, {"economia": {"modo": 0, "conversa": false}}, {"reabre": true}, {"vale": {"modo": 0, "conversa": false}},
+    {"economia": {}}, {"vale": {"modo": 3, "conversa": true}}, {"perfil": {}}, {"vale": {"modo": 1}}, {"limpa": true}]}
+]

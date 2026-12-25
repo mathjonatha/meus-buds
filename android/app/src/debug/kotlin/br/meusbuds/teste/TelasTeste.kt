@@ -205,9 +205,9 @@ class TelasTeste {
         val hora = LocalTime.now().hour
         prefere { copy(inteligente = SomInteligente(pelaHora = true, noiteDe = hora, noiteAte = (hora + 2) % 24)) }
         fone.ajusta(Campos.eq, 1)
-        espera("a curva não entrou", 8000) { ctx.poeEDevolve.automatica.value.naCurva }
+        espera("a curva não entrou", 8000) { ctx.poeEDevolve.pilha.value.naCurva }
         prefere { copy(inteligente = SomInteligente()) }
-        espera("não voltou ao que era", 8000) { fone.estado.value.ajustes.eq == 1 && !ctx.poeEDevolve.automatica.value.naCurva }
+        espera("não voltou ao que era", 8000) { fone.estado.value.ajustes.eq == 1 && !ctx.poeEDevolve.pilha.value.naCurva }
     }
 
     @Test fun imitarOutroFoneTemVolta() {

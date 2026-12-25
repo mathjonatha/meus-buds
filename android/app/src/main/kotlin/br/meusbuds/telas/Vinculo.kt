@@ -31,16 +31,16 @@ fun estadoDoFone(): Estado {
 
 @Composable
 fun equalizadores(): List<Pair<Int, String>> {
-    val automatica by LocalContext.current.poeEDevolve.automatica.collectAsState()
+    val pilha by LocalContext.current.poeEDevolve.pilha.collectAsState()
     val eq = estadoDoFone().ajustes.valores().getValue(Item.Equalizador)
-    val dono = if (automatica.naCurva) tr("Automático") else if (eq.estilo() != null) tr("Imitação") else return EQ
+    val dono = if (pilha.naCurva) tr("Automático") else if (eq.estilo() != null) tr("Imitação") else return EQ
     return EQ.map { (n, nome) -> n to if (n == 7) dono else nome }
 }
 
 @Composable
 fun estiloDeAgora(): Estilo? {
-    val automatica by LocalContext.current.poeEDevolve.automatica.collectAsState()
-    return automatica.base(estadoDoFone().ajustes.valores().getValue(Item.Equalizador)).estilo()
+    val pilha by LocalContext.current.poeEDevolve.pilha.collectAsState()
+    return pilha.base(Item.Equalizador, estadoDoFone().ajustes.valores().getValue(Item.Equalizador)).estilo()
 }
 
 @Composable

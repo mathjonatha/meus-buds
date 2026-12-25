@@ -17,18 +17,28 @@ class SomInteligenteTeste {
 
     private inner class Fones(var eq: JsonElement = j(minha)) {
         var latencia = false
-        var a = Automatico()
+        var a = Pilha()
         var recusa = false
         var ligado = true
 
         fun vai(alvo: Alvo?): Set<Item> {
             val antes = a
             val valores = mapOf(Item.Equalizador to eq, Item.BaixaLatencia to JsonPrimitive(latencia))
-            val p = a.passa(alvo, Agora(if (ligado) valores else emptyMap()))
+            val agora = Agora(if (ligado) valores else emptyMap())
+            val p = a.poe(agora, Mudanca(Camada.Automatico, alvo?.ajustes.orEmpty(), alvo?.nome))
             if (!recusa) p.escreve.forEach { (i, v) -> if (i == Item.Equalizador) eq = v else latencia = v == JsonPrimitive(true) }
-            a = p.automatico.ficou(antes, p.escreve, if (recusa) emptySet() else p.escreve.keys)
+            a = p.pilha.ficou(antes, p.escreve, Agora(mapOf(Item.Equalizador to eq, Item.BaixaLatencia to JsonPrimitive(latencia))))
             return p.escreve.keys
         }
+
+        fun aparelho(vararg pedido: Pair<Item, JsonElement>): Set<Item> {
+            val valores = mapOf(Item.Equalizador to eq, Item.BaixaLatencia to JsonPrimitive(latencia), Item.Modo to JsonPrimitive(0))
+            val p = a.doAparelho(mapOf(*pedido), Agora(valores))
+            a = p.pilha
+            return p.escreve.keys
+        }
+
+        fun base() = a.base(Item.Equalizador, eq)
     }
 
     private val tudo = SomInteligente(pelaMusica = true, soMusica = false)
@@ -77,7 +87,7 @@ class SomInteligenteTeste {
         assertFalse(f.latencia)
         f.vai(null)
         assertEquals(j(minha), f.eq)
-        assertEquals(Automatico(), f.a)
+        assertEquals(Pilha(), f.a)
     }
 
     @Test fun `a mao vale ate o tipo mudar`() {
@@ -100,7 +110,7 @@ class SomInteligenteTeste {
         f.vai(alvo(null, r))
         f.vai(alvo(null, r.copy(reserva = "eq:2")))
         assertEquals("sem avisar que a regra mudou, a mão vale", JsonPrimitive(3), f.eq)
-        f.a = f.a.copy(solta = null)
+        f.a = f.a.prende(Camada.Automatico)
         f.vai(alvo(null, r.copy(reserva = "eq:2")))
         assertEquals(JsonPrimitive(2), f.eq)
         f.vai(null)
@@ -120,7 +130,7 @@ class SomInteligenteTeste {
         f.vai(alvo("rock"))
         f.ligado = false
         assertTrue(f.vai(null).isEmpty())
-        val lido = Guardado.le(Guardado(automatico = f.a).escrito()).automatico
+        val lido = Guardado.le(Guardado(pilha = f.a).escrito()).pilha
         assertEquals(f.a, lido)
         f.ligado = true
         f.vai(null)
@@ -146,26 +156,24 @@ class SomInteligenteTeste {
     @Test fun `ajuste deste aparelho entra por baixo`() {
         val f = Fones()
         f.vai(alvo("rock"))
-        val (novo, resto) = f.a.porBaixo(mapOf(Item.Equalizador to JsonPrimitive(1), Item.Modo to JsonPrimitive(2)))
-        assertEquals(setOf(Item.Modo), resto.keys)
-        f.a = novo
+        assertEquals(setOf(Item.Modo), f.aparelho(Item.Equalizador to JsonPrimitive(1), Item.Modo to JsonPrimitive(2)))
         f.vai(null)
         assertEquals(JsonPrimitive(1), f.eq)
         f.eq = j(minha)
         f.vai(alvo("rock"))
-        f.a = f.a.porBaixo(mapOf(Item.Equalizador to JsonPrimitive(7))).first
+        f.aparelho(Item.Equalizador to JsonPrimitive(7))
         f.vai(null)
         assertEquals("a minha continua sendo a minha", j(minha), f.eq)
     }
 
     @Test fun `imitacao fica por baixo da curva da musica`() {
         val f = Fones(ESTILOS.first { it.id == "sony-xm5" }.curva.emJson())
-        assertEquals("sony-xm5", f.a.base(f.eq).estilo()?.id)
+        assertEquals("sony-xm5", f.base().estilo()?.id)
         f.vai(alvo("rock"))
         assertNull(f.eq.estilo())
-        assertEquals("sony-xm5", f.a.base(f.eq).estilo()?.id)
-        f.a = f.a.porBaixo(mapOf(Item.Equalizador to JsonPrimitive(2))).first
-        assertNull(f.a.base(f.eq).estilo())
+        assertEquals("sony-xm5", f.base().estilo()?.id)
+        f.aparelho(Item.Equalizador to JsonPrimitive(2))
+        assertNull(f.base().estilo())
         f.vai(null)
         assertEquals(JsonPrimitive(2), f.eq)
         assertNull(JsonPrimitive(7).estilo())

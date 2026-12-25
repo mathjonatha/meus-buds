@@ -12,9 +12,7 @@ import br.meusbuds.lugar.LigacoesSalvas
 import br.meusbuds.lugar.LugaresSalvos
 import br.meusbuds.lugar.VigiaDoLugar
 import br.meusbuds.nucleo.Agora
-import br.meusbuds.nucleo.Alvo
 import br.meusbuds.nucleo.Camada
-import br.meusbuds.nucleo.Camadas
 import br.meusbuds.nucleo.Campo
 import br.meusbuds.nucleo.Campos
 import br.meusbuds.nucleo.Estado
@@ -22,10 +20,12 @@ import br.meusbuds.nucleo.Estilo
 import br.meusbuds.nucleo.Guardado
 import br.meusbuds.nucleo.Item
 import br.meusbuds.nucleo.Momento
+import br.meusbuds.nucleo.Mudanca
 import br.meusbuds.nucleo.Onde
 import br.meusbuds.nucleo.Passo
 import br.meusbuds.nucleo.PeloLugar
 import br.meusbuds.nucleo.Perfil
+import br.meusbuds.nucleo.Pilha
 import br.meusbuds.nucleo.Quem
 import br.meusbuds.nucleo.bandas
 import br.meusbuds.nucleo.cabe
@@ -104,15 +104,15 @@ class PoeEDevolve(private val ctx: Context, private val fone: Fone) {
 
     private var baixo = false
     private var regras = config.inteligente
-    private val _automatica = MutableStateFlow(real.automatico)
-    val automatica = _automatica.asStateFlow()
+    private val _pilha = MutableStateFlow(real.pilha)
+    val pilha = _pilha.asStateFlow()
 
     init {
         escopo.launch {
             fone.situacao.filter { it == Situacao.Desconectado }.collect {
                 naVez {
                     escolheuNaBusca = false
-                    guarda(false, real.copy(camadas = real.camadas.desligou()))
+                    guarda(false, real.copy(pilha = real.pilha.desligou()))
                 }
             }
         }
@@ -133,8 +133,7 @@ class PoeEDevolve(private val ctx: Context, private val fone: Fone) {
             combine(fones, audio.saidas(), fone.demonstrando) { _, _, _ -> }.collectLatest {
                 delay(ASSENTA)
                 naVez {
-                    if (guardado(fone.demonstrando.value).perfil != null) automatico(cena(), null)
-                    passo { camadas, agora -> camadas.passa(agora) }
+                    passo { pilha, agora -> pilha.passa(agora) }
                 }
             }
         }
@@ -188,30 +187,25 @@ class PoeEDevolve(private val ctx: Context, private val fone: Fone) {
 
     fun reuniao(modo: Int?) = naVez {
         val pedido = modo?.let { mapOf(Item.Modo to JsonPrimitive(it), Item.PropriaVoz to JsonPrimitive(true)) }.orEmpty()
-        passo { camadas, agora -> camadas.poe(Camada.Chamada, pedido, agora) }
+        passo { pilha, agora -> pilha.poe(agora, Mudanca(Camada.Chamada, pedido)) }
     }
 
-    fun doAparelho(pedido: Map<Item, JsonElement>) = naVez {
-        val demo = fone.demonstrando.value
-        val (novo, resto) = guardado(demo).automatico.porBaixo(pedido)
-        guarda(demo, guardado(demo).copy(automatico = novo))
-        passo { camadas, agora -> camadas.doAparelho(resto, agora) }
-    }
+    fun doAparelho(pedido: Map<Item, JsonElement>) = naVez { passo { pilha, agora -> pilha.doAparelho(pedido, agora) } }
 
     fun imita(estilo: Estilo?) = naVez {
         val cena = cena()
         if (!cena.estado.sincronizado) return@naVez
         val eq = agora(cena).valores.getValue(Item.Equalizador)
         val g = guardado(cena.demo)
-        val base = g.automatico.base(eq)
+        val base = g.pilha.base(Item.Equalizador, eq)
         if (estilo != null) {
             if (base.estilo() == null) guarda(cena.demo, g.copy(semEstilo = base))
             escreve(Item.Equalizador, estilo.curva.emJson(), cena.demo)
         } else if (base.estilo() != null) {
             val antes = g.semEstilo ?: JsonPrimitive(0)
-            val porBaixo = base != eq
-            guarda(cena.demo, g.copy(semEstilo = null, automatico = if (porBaixo) g.automatico.porBaixo(mapOf(Item.Equalizador to antes)).first else g.automatico))
-            if (!porBaixo) escreve(Item.Equalizador, antes, cena.demo)
+            guarda(cena.demo, g.copy(semEstilo = null))
+            if (base == eq) escreve(Item.Equalizador, antes, cena.demo)
+            else passo(cena) { pilha, agora -> pilha.doAparelho(mapOf(Item.Equalizador to antes), agora) }
         }
     }
 
@@ -221,15 +215,17 @@ class PoeEDevolve(private val ctx: Context, private val fone: Fone) {
         val c = config
         if (c.inteligente != regras) {
             regras = c.inteligente
-            guarda(cena.demo, guardado(cena.demo).let { it.copy(automatico = it.automatico.copy(solta = null)) })
+            guarda(cena.demo, guardado(cena.demo).let { it.copy(pilha = it.pilha.prende(Camada.Automatico)) })
         }
         val g = guardado(cena.demo)
-        if (!e.sincronizado || e.multiponto?.emChamada == true || !c.inteligente.ligado && g.automatico.postas.isEmpty()) return@naVez
+        if (!e.sincronizado || e.multiponto?.emChamada == true || !c.inteligente.ligado && !g.pilha.tem(Camada.Automatico)) return@naVez
         baixo = volumeNosFones()?.let { volumeBaixo(it, baixo) } ?: false
         val livre = g.perfil == null && e.multiponto?.aqui != false
         val eq = agora(cena).valores.getValue(Item.Equalizador)
-        val momento = Momento(categoria, LocalTime.now().hour, baixo, g.automatico.base(eq).bandas())
-        automatico(cena, if (livre) c.inteligente.alvo(momento, c.curvas.associate { it.nome to it.bandas }) else null)
+        val momento = Momento(categoria, LocalTime.now().hour, baixo, g.pilha.base(Item.Equalizador, eq).bandas())
+        val alvo = if (livre) c.inteligente.alvo(momento, c.curvas.associate { it.nome to it.bandas }) else null
+        if (alvo?.nome != g.pilha.nomes[Camada.Automatico]) fone.diario.escreve("som do momento: ${alvo?.nome ?: "nenhum"}")
+        passo(cena) { pilha, agora -> pilha.poe(agora, Mudanca(Camada.Automatico, alvo?.ajustes.orEmpty(), alvo?.nome)) }
     }
 
     fun doJeitoQueEsta(nome: String): Perfil {
@@ -271,41 +267,29 @@ class PoeEDevolve(private val ctx: Context, private val fone: Fone) {
     }
 
     private suspend fun troca(perfil: Perfil?, quem: Quem, dada: Cena? = null) {
-        var cena = dada ?: cena()
+        val cena = dada ?: cena()
         val como = if (quem == Quem.PorLugar) "por lugar" else "à mão"
         fone.diario.escreve(if (perfil == null) "um perfil saiu, $como" else "um perfil entrou, $como")
         if (perfil != null) anuncia(perfil, cena.estado.ajustes.modo)
-        if (perfil != null && automatico(cena, null)) cena = cena()
-        passo(cena, { it.copy(perfil = perfil?.nome, quem = quem) }) { camadas, agora ->
-            camadas.poe(Camada.Perfil, perfil?.itens(degraus()).orEmpty(), agora)
+        val entra = Mudanca(Camada.Perfil, perfil?.itens(degraus()).orEmpty())
+        passo(cena, { it.copy(perfil = perfil?.nome, quem = quem) }) { pilha, agora ->
+            if (perfil == null) pilha.poe(agora, entra) else pilha.poe(agora, Mudanca(Camada.Automatico), entra)
         }
     }
 
-    private suspend fun passo(dada: Cena? = null, anota: (Guardado) -> Guardado = { it }, faz: (Camadas, Agora) -> Passo) {
+    private suspend fun passo(dada: Cena? = null, anota: (Guardado) -> Guardado = { it }, faz: (Pilha, Agora) -> Passo) {
         val cena = dada ?: cena()
         val antes = guardado(cena.demo)
-        val p = faz(antes.camadas, agora(cena))
-        val novo = anota(antes).copy(camadas = p.camadas)
+        val p = faz(antes.pilha, agora(cena))
+        val novo = anota(antes).copy(pilha = p.pilha)
         guarda(cena.demo, novo)
         if (p.escreve.isEmpty()) return
         val confirmados = p.escreve.filter { (item, v) -> escreve(item, v, cena.demo) }
+        fone.estado.chegaA({ e -> e.ajustes.valores().let { lidos -> confirmados.all { (i, v) -> lidos[i] == v } } })
         val depois = cena()
         if (depois.demo != cena.demo) return
         val lidos = agora(depois)
-        guarda(cena.demo, novo.copy(camadas = p.camadas.ficou(antes.camadas, p.escreve, Agora(lidos.valores + confirmados, lidos.cabe))))
-    }
-
-    private suspend fun automatico(cena: Cena, alvo: Alvo?): Boolean {
-        val g = guardado(cena.demo)
-        val antes = g.automatico
-        val p = antes.passa(alvo, agora(cena))
-        guarda(cena.demo, g.copy(automatico = p.automatico))
-        if (p.automatico.nome != antes.nome) fone.diario.escreve("som do momento: ${p.automatico.nome ?: "nenhum"}")
-        if (p.escreve.isEmpty()) return false
-        val aceitos = p.escreve.filter { (item, v) -> escreve(item, v, cena.demo) }
-        fone.estado.chegaA({ e -> e.ajustes.valores().let { lidos -> aceitos.all { (i, v) -> lidos[i] == v } } })
-        if (fone.demonstrando.value == cena.demo) guarda(cena.demo, guardado(cena.demo).copy(automatico = p.automatico.ficou(antes, p.escreve, aceitos.keys)))
-        return true
+        guarda(cena.demo, novo.copy(pilha = p.pilha.ficou(antes.pilha, p.escreve, Agora(lidos.valores + confirmados, lidos.cabe))))
     }
 
     private fun volumeNosFones() = if (audio.saiPelosFones(ctx)) audio.getStreamVolume(AudioManager.STREAM_MUSIC) * 100 / degraus().coerceAtLeast(1) else null
@@ -366,7 +350,7 @@ class PoeEDevolve(private val ctx: Context, private val fone: Fone) {
     private fun publica() {
         val g = guardado(fone.demonstrando.value)
         _emUso.value = g.perfil
-        _automatica.value = g.automatico
+        _pilha.value = g.pilha
     }
 
     private fun guarda(demo: Boolean, g: Guardado) {
@@ -379,7 +363,7 @@ class PoeEDevolve(private val ctx: Context, private val fone: Fone) {
 
     private fun le(): Guardado {
         val g = runCatching { Guardado.le(arquivo.readFully().decodeToString()) }.getOrDefault(Guardado())
-        return g.copy(camadas = g.camadas.aoAbrir())
+        return g.copy(pilha = g.pilha.aoAbrir())
     }
 
     private fun grava(g: Guardado) {

@@ -17,7 +17,7 @@ private fun mapa(vararg itens: Pair<Item, Any>) = itens.associate { (i, v) -> i 
 
 private class Mesa(vararg inicio: Pair<Item, Any>) {
     private val valores = mapa(*inicio).toMutableMap()
-    var camadas = Camadas()
+    var pilha = Pilha()
     var ligado = true
     var noOuvido = 2
     val enviados = mutableListOf<Pair<Item, JsonElement>>()
@@ -40,8 +40,8 @@ private class Mesa(vararg inicio: Pair<Item, Any>) {
     fun aceita() = recusados.clear()
 
     private fun faz(p: Passo) {
-        val anterior = camadas
-        camadas = p.camadas
+        val anterior = pilha
+        pilha = p.pilha
         enviados += p.escreve.toList()
         if (p.escreve.isEmpty()) return
         if (saiAoMandar && Item.Modo in p.escreve) {
@@ -54,21 +54,21 @@ private class Mesa(vararg inicio: Pair<Item, Any>) {
         } else {
             for ((i, v) in p.escreve) if (i !in recusados) valores[i] = limite?.takeIf { i == Item.VolumeMusica }?.let(::j) ?: v
         }
-        camadas = camadas.ficou(anterior, p.escreve, agora())
+        pilha = pilha.ficou(anterior, p.escreve, agora())
     }
 
-    fun perfil(vararg pedido: Pair<Item, Any>) = faz(camadas.poe(Camada.Perfil, mapa(*pedido), agora()))
-    fun chamada(vararg pedido: Pair<Item, Any>) = faz(camadas.poe(Camada.Chamada, mapa(*pedido), agora()))
-    fun aparelho(vararg pedido: Pair<Item, Any>) = faz(camadas.doAparelho(mapa(*pedido), agora()))
-    fun passa() = faz(camadas.passa(agora()))
+    fun perfil(vararg pedido: Pair<Item, Any>) = faz(pilha.poe(agora(), Mudanca(Camada.Perfil, mapa(*pedido))))
+    fun chamada(vararg pedido: Pair<Item, Any>) = faz(pilha.poe(agora(), Mudanca(Camada.Chamada, mapa(*pedido))))
+    fun aparelho(vararg pedido: Pair<Item, Any>) = faz(pilha.doAparelho(mapa(*pedido), agora()))
+    fun passa() = faz(pilha.passa(agora()))
     fun reabre() {
-        camadas = Guardado.le(Guardado(camadas = camadas).escrito()).camadas.aoAbrir()
+        pilha = Guardado.le(Guardado(pilha = pilha).escrito()).pilha.aoAbrir()
         passa()
     }
 
     fun desconecta() {
         ligado = false
-        camadas = camadas.desligou()
+        pilha = pilha.desligou()
     }
 
     fun conecta() {
@@ -93,7 +93,7 @@ private class Mesa(vararg inicio: Pair<Item, Any>) {
         enviados.clear()
     }
 
-    fun limpa() = assertTrue(camadas.presos.toString(), camadas.presos.isEmpty())
+    fun limpa() = assertTrue(pilha.presos.toString(), pilha.presos.isEmpty())
 }
 
 class CamadasTeste {
@@ -460,10 +460,10 @@ class CamadasTeste {
     @Test fun `guardado no meio e lido de volta continua igual`() = with(mesa()) {
         perfil(modo to 3, eq to curva)
         chamada(modo to 2, voz to true)
-        val antes = Guardado("Casa", Quem.PorLugar, camadas)
+        val antes = Guardado("Casa", Quem.PorLugar, pilha)
         val lido = Guardado.le(antes.escrito())
         assertEquals(antes, lido)
-        camadas = lido.camadas
+        pilha = lido.pilha
         enviados.clear()
         chamada()
         mandou(modo to 3, voz to false)
