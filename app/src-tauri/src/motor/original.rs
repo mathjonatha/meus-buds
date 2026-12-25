@@ -1,4 +1,5 @@
 use b4_idioma::tr;
+use super::pilha::Camada;
 use super::Motor;
 use crate::{arquivos, diario};
 use b4_protocolo::{Ajustes, Comando, Confirmacao};
@@ -29,6 +30,7 @@ impl Motor {
         let cs = o.comandos_desde(&self.estado.ajustes);
         diario::escreve(&format!("desfazer tudo: {} comandos", cs.len()));
         self.perfis.desligou();
+        self.memoria.pilha.esquece(Camada::Perfil);
         self.estado.ajustes.assume_silenciosos(&o);
         self.mudou = true;
         for c in cs {

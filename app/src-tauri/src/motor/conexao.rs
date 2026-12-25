@@ -186,6 +186,7 @@ impl Motor {
         self.troca.desligou();
         self.cabeca.desligou();
         self.perfis.desligou();
+        self.pilha_sem_fone();
         self.daqui.desligou();
         self.regras.desligou();
         self.carga = Default::default();
@@ -297,6 +298,7 @@ impl Motor {
                 if canal == Canal::Ajustes {
                     self.estado.sincronizado = false;
                     self.envio.limpa();
+                    self.canal_caiu();
                     self.situacao(Situacao::Conectando);
                 }
             }

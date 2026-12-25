@@ -1,20 +1,23 @@
+use super::pilha::{Agora, Camada, Mudanca, Pilha};
 use super::Motor;
 use crate::config::Config;
 use crate::{arquivos, diario};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
 use std::collections::BTreeMap;
+use std::time::Duration;
 
 const ARQUIVO: &str = "antes_da_ia.json";
 const LISTAS: [&str; 4] = ["ambiente_perfis", "perfis", "eq_salvos", "atalhos"];
 const DO_APARELHO: [&str; 3] = ["endereco", "porta_troca", "dono"];
 const TENTATIVAS: u8 = 4;
+const ASSENTA: Duration = Duration::from_secs(6);
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct Posta {
-    pub chave: String,
-    pub antes: Value,
-    pub posto: Value,
+struct Posta {
+    chave: String,
+    antes: Value,
+    posto: Value,
 }
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
@@ -25,12 +28,16 @@ pub struct Memoria {
     pub config: BTreeMap<String, Value>,
     pub itens: BTreeMap<String, BTreeMap<String, Value>>,
     pub ordem: BTreeMap<String, Vec<String>>,
-    pub camada: Vec<Posta>,
+    pub pilha: Pilha,
+    #[serde(skip_serializing)]
+    camada: Vec<Posta>,
     pub novos: BTreeMap<String, Value>,
     pub sem_estilo: Option<(Value, Value)>,
     pub curva: Option<Value>,
     #[serde(skip)]
     tentativas: u8,
+    #[serde(skip)]
+    enviado: Option<(Pilha, Vec<(String, Value)>)>,
 }
 
 fn itens(v: &Value) -> Vec<(String, Value)> {
@@ -55,7 +62,16 @@ fn objeto(c: &Config) -> Map<String, Value> {
 
 impl Memoria {
     pub fn carrega() -> Self {
-        arquivos::le(ARQUIVO).unwrap_or_default()
+        arquivos::le::<Self>(ARQUIVO).unwrap_or_default().ao_abrir()
+    }
+
+    fn ao_abrir(mut self) -> Self {
+        let antigas = std::mem::take(&mut self.camada);
+        if !antigas.is_empty() {
+            self.pilha = Pilha::das_antigas(antigas.into_iter().map(|p| (p.chave, p.antes, p.posto)));
+        }
+        self.pilha.recomeca(&[Camada::Chamada, Camada::Perfil]);
+        self
     }
 
     pub fn da_ia(&self) -> bool {
@@ -63,7 +79,7 @@ impl Memoria {
     }
 
     pub fn vazia(&self) -> bool {
-        !self.da_ia() && self.camada.is_empty() && self.sem_estilo.is_none()
+        !self.da_ia() && self.pilha.vazia() && self.sem_estilo.is_none()
     }
 
     pub fn salva(&self) {
@@ -140,8 +156,71 @@ impl Memoria {
 
 impl Motor {
     pub(super) fn base(&self, chave: &str) -> Value {
-        let da_camada = self.memoria.camada.iter().find(|p| p.chave == chave).map(|p| p.antes.clone());
-        da_camada.or_else(|| self.perfis.antes_de(chave)).unwrap_or_else(|| self.valor(chave))
+        self.memoria.pilha.base(chave).unwrap_or_else(|| self.valor(chave))
+    }
+
+    pub(super) fn usuario_mudou(&mut self, chave: &str, v: &Value) {
+        let juntas = matches!(chave, "eq" | "eq_bandas");
+        let mesma = |k: &str| if juntas { matches!(k, "eq" | "eq_bandas") } else { k == chave };
+        if self.memoria.devolver {
+            self.memoria.ajustes.retain(|k, _| !mesma(k));
+        }
+        if let Some((_, l)) = &mut self.memoria.enviado {
+            l.retain(|(k, _)| !mesma(k));
+        }
+        let antes = self.memoria.pilha.clone();
+        self.memoria.pilha.mao(chave, v);
+        if self.memoria.pilha != antes {
+            self.memoria.salva();
+        }
+    }
+
+    pub(super) fn empilha(&mut self, mudancas: Vec<Mudanca>) {
+        self.mexe_na_pilha(|p, agora| p.poe(agora, mudancas));
+    }
+
+    pub(super) fn mexe_na_pilha(&mut self, faz: impl FnOnce(&mut Pilha, &Agora) -> Vec<(String, Value)>) {
+        self.assenta();
+        let antes = self.memoria.pilha.clone();
+        let escreve = faz(&mut self.memoria.pilha, &Agora::de(&self.estado));
+        for (k, v) in &escreve {
+            self.ajusta(k, v);
+        }
+        if self.memoria.pilha != antes {
+            self.memoria.enviado = (!escreve.is_empty()).then_some((antes, escreve));
+            self.memoria.salva();
+        }
+    }
+
+    fn assenta(&mut self) {
+        let Some((antes, escritos)) = self.memoria.enviado.take() else { return };
+        let era = self.memoria.pilha.clone();
+        self.memoria.pilha.ficou(&antes, &escritos, &Agora::de(&self.estado));
+        if self.memoria.pilha != era {
+            self.memoria.salva();
+        }
+    }
+
+    pub(super) fn pilha_sem_fone(&mut self) {
+        self.assenta();
+        self.memoria.pilha.recomeca(&[Camada::Perfil]);
+        self.memoria.salva();
+    }
+
+    pub(super) fn canal_caiu(&mut self) {
+        self.assenta();
+        self.memoria.pilha.desligou();
+    }
+
+    pub(super) fn tique_pilha(&mut self) {
+        if !self.estado.sincronizado || self.envio.tem_fila() || self.envio.ocupado_por_ajuste() {
+            return;
+        }
+        self.assenta();
+        let assentou = self.conexao.ligado_desde.is_none_or(|t| t.elapsed() > ASSENTA);
+        if self.memoria.pilha.falta() && assentou {
+            self.mexe_na_pilha(Pilha::passa);
+        }
     }
 
     pub(super) fn curva_da_pessoa(&self) -> Option<[i8; 9]> {
@@ -154,7 +233,7 @@ impl Motor {
     pub(super) fn dono_da_curva(&self) -> Option<&'static str> {
         let a = &self.estado.ajustes;
         let agora = json!(a.eq_bandas);
-        let da_camada = self.memoria.camada.iter().any(|p| p.chave == "eq_bandas" && p.posto == agora);
+        let da_camada = self.memoria.pilha.vale(Camada::Automatico, "eq_bandas", &agora);
         let da_ia = self.config.ia_ativa && (da_camada || self.memoria.curva.as_ref() == Some(&agora));
         if a.eq != 7 {
             return None;
@@ -171,7 +250,7 @@ impl Motor {
             }
             self.memoria.salva();
         }
-        self.usuario_mudou(chave);
+        self.usuario_mudou(chave, v);
         if chave == "eq_bandas" {
             self.memoria.curva = Some(v.clone());
             self.memoria.salva();
@@ -193,8 +272,8 @@ impl Motor {
             return;
         }
         diario::escreve("IA: devolvendo as configurações de antes");
-        for p in std::mem::take(&mut self.memoria.camada) {
-            self.memoria.ajustes.entry(p.chave).or_insert(p.antes);
+        for (k, v) in self.memoria.pilha.entrega(Camada::Automatico) {
+            self.memoria.ajustes.entry(k).or_insert(v);
         }
         for (k, v) in std::mem::take(&mut self.memoria.novos) {
             self.memoria.ajustes.entry(k).or_insert(v);
@@ -219,7 +298,7 @@ impl Motor {
         }
         let do_perfil: Vec<_> = self.memoria.ajustes.iter().map(|(k, v)| (k.clone(), v.clone())).collect();
         for (k, v) in do_perfil {
-            if self.perfis.segura(&k, &v) {
+            if self.memoria.pilha.segura(&k, &v) {
                 self.memoria.ajustes.remove(&k);
             }
         }
@@ -299,5 +378,19 @@ mod testes {
         assert!(m.vazia());
         let n = mexe(&mut m, &c, json!({"auto_hora": true, "auto_tabela": {"rock": [1, 1, 1, 1, 1, 1, 1, 1, 1]}}));
         assert_eq!(m.config_de_antes(&n), c);
+    }
+
+    #[test]
+    fn arquivo_da_0_1_11_vira_pilha_e_devolve() {
+        let velho = json!({"ajustes": {"modo": 2}, "camada": [{"chave": "eq", "antes": 3, "posto": 7}, {"chave": "eq_bandas", "antes": null, "posto": [1, 1, 1, 1, 1, 1, 1, 1, 1]}]});
+        let mut m = serde_json::from_value::<Memoria>(velho).unwrap().ao_abrir();
+        assert_eq!(m.ajustes["modo"], json!(2));
+        assert_eq!((m.pilha.base("eq"), m.pilha.tem(Camada::Automatico), m.pilha.falta()), (Some(json!(3)), true, false));
+        let de_novo: Memoria = serde_json::from_value(json!(m)).unwrap();
+        assert_eq!(de_novo, m);
+        let ajustes = b4_protocolo::Ajustes { eq: 7, eq_bandas: Some([1; 9]), ..Default::default() };
+        let e = b4_protocolo::Estado { sincronizado: true, ajustes, ..Default::default() };
+        assert_eq!(m.pilha.poe(&Agora::de(&e), vec![Mudanca::sai(Camada::Automatico)]), [("eq".to_string(), json!(3))]);
+        assert!(m.pilha.vazia());
     }
 }

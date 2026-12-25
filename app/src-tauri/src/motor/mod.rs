@@ -20,6 +20,7 @@ mod memoria;
 mod original;
 mod pausa;
 mod perfis;
+mod pilha;
 mod proximidade;
 mod recebimento;
 mod regras;
@@ -210,6 +211,7 @@ impl Motor {
                 self.tique_uso();
                 self.tique_ia();
                 self.tique_gravador();
+                self.tique_pilha();
                 self.tique_memoria();
             }
             let demora = agora.elapsed();
@@ -246,7 +248,7 @@ impl Motor {
     fn atende(&mut self, p: Pedido) {
         match p {
             Pedido::Ajustar(k, v) => {
-                self.usuario_mudou(&k);
+                self.usuario_mudou(&k, &v);
                 self.ajusta(&k, &v);
             }
             Pedido::Agir(a) => self.age(&a),

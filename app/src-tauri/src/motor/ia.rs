@@ -1,3 +1,4 @@
+use super::pilha::Camada;
 use super::{Cartao, Evento, Motor};
 use crate::config::Config;
 use crate::ia::cerebro::{json_da, Cerebro, Papel};
@@ -324,8 +325,9 @@ impl Motor {
             self.memoria.sem_estilo = Some((self.base("eq"), self.base("eq_bandas")));
         }
         self.memoria.salva();
-        self.usuario_mudou("eq_bandas");
-        self.ajusta("eq_bandas", &json!(e.curva));
+        let curva = json!(e.curva);
+        self.usuario_mudou("eq_bandas", &curva);
+        self.ajusta("eq_bandas", &curva);
     }
 
     fn para_de_imitar(&mut self) {
@@ -333,19 +335,16 @@ impl Motor {
         let (eq, bandas) = self.memoria.sem_estilo.take().unwrap_or_else(|| (original("eq"), original("eq_bandas")));
         let eq = if eq.is_null() { json!(0) } else { eq };
         self.memoria.curva = None;
-        let tem = |k: &str| self.memoria.camada.iter().any(|p| p.chave == k);
+        let tem = |k: &str| self.memoria.pilha.dona(k) == Some(Camada::Automatico);
         if tem("eq") && (tem("eq_bandas") || eq != json!(7)) {
-            for p in &mut self.memoria.camada {
-                match p.chave.as_str() {
-                    "eq" => p.antes = eq.clone(),
-                    "eq_bandas" if !bandas.is_null() => p.antes = bandas.clone(),
-                    _ => {}
-                }
+            self.memoria.pilha.segura("eq", &eq);
+            if !bandas.is_null() {
+                self.memoria.pilha.segura("eq_bandas", &bandas);
             }
             self.mudou = true;
             return self.memoria.salva();
         }
-        self.usuario_mudou("eq");
+        self.usuario_mudou("eq", &eq);
         if !bandas.is_null() {
             self.ajusta("eq_bandas", &bandas);
         }

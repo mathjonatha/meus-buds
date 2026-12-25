@@ -118,7 +118,7 @@ impl Motor {
     }
 
     fn usuario(&mut self, chave: &str, v: Value) {
-        self.usuario_mudou(chave);
+        self.usuario_mudou(chave, &v);
         self.ajusta(chave, &v);
     }
 

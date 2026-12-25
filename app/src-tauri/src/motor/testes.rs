@@ -350,7 +350,7 @@ fn reabrir_o_app_sem_ia_nao_desfaz_o_som_automatico() {
     let mut m = sem_ia("eq:1");
     passa(&mut m, 0);
     m.tique_ia();
-    assert!(!m.memoria.devolver && !m.memoria.camada.is_empty() && !m.situacao_da_ia().mudou);
+    assert!(!m.memoria.devolver && m.memoria.pilha.tem(pilha::Camada::Automatico) && !m.situacao_da_ia().mudou);
 }
 
 #[test]
@@ -412,6 +412,81 @@ fn perfil_manda_mais_e_desligar_no_meio_devolve() {
     volta(&mut m);
     passa(&mut m, 60);
     assert_eq!(m.estado.ajustes, fone);
+}
+
+fn pilha_ate_assentar(m: &mut Motor) {
+    for _ in 0..4 {
+        aceita(m);
+        m.tique_pilha();
+    }
+}
+
+#[test]
+fn perfil_com_o_fone_caindo_no_meio_ainda_volta_ao_que_era() {
+    let mut m = com_fone();
+    let fone = m.estado.ajustes.clone();
+    m.config.auto_conteudo = false;
+    m.config.perfis[1].ajustes = mapa(json!({"modo": 1, "sirene": true, "nivel_anc": 1}));
+    m.troca_perfil(Some("Música".into()));
+    assert_eq!((m.estado.ajustes.modo, m.estado.ajustes.sirene), (1, true));
+    m.perfis.desligou();
+    m.estado.sincronizado = false;
+    m.pilha_sem_fone();
+    aceita(&mut m);
+    assert!(m.memoria.pilha.falta());
+    m.estado.sincronizado = true;
+    pilha_ate_assentar(&mut m);
+    assert_eq!(m.estado.ajustes, fone);
+    assert!(m.memoria.vazia());
+}
+
+#[test]
+fn perfil_que_nao_volta_deixa_tudo_como_esta() {
+    let mut m = com_fone();
+    m.config.auto_conteudo = false;
+    m.config.perfis_voltam = false;
+    m.config.perfis[1].ajustes = mapa(json!({"modo": 1}));
+    m.troca_perfil(Some("Música".into()));
+    aceita(&mut m);
+    m.troca_perfil(None);
+    assert_eq!((m.estado.ajustes.modo, m.memoria.pilha.vazia()), (1, true));
+}
+
+#[test]
+fn ajustes_deste_computador_ficam_por_baixo_do_perfil_e_da_musica() {
+    let mut m = com_fone();
+    m.config.perfis[1].ajustes = mapa(json!({"modo": 2}));
+    m.configura(json!({"daqui_ligado": true, "daqui_eq": 3}));
+    aceita(&mut m);
+    assert_eq!(m.estado.ajustes.eq, 3);
+    toca(&mut m, "rock");
+    passa(&mut m, 0);
+    m.configura(json!({"daqui_eq": 5}));
+    aceita(&mut m);
+    assert_eq!(m.estado.ajustes.eq, 7, "a música continua com a curva dela");
+    m.troca_perfil(Some("Música".into()));
+    aceita(&mut m);
+    m.configura(json!({"daqui_modo": 1}));
+    aceita(&mut m);
+    assert_eq!((m.estado.ajustes.modo, m.estado.ajustes.eq), (2, 5), "o perfil segura até o que já estava igual");
+    m.troca_perfil(None);
+    assert_eq!(m.estado.ajustes.modo, 1);
+}
+
+#[test]
+fn o_fone_recusou_e_a_pilha_nao_acha_que_foi_a_pessoa() {
+    let mut m = com_fone();
+    m.config.auto_conteudo = false;
+    m.config.perfis[1].ajustes = mapa(json!({"nivel_anc": 4}));
+    m.troca_perfil(Some("Música".into()));
+    m.estado.ajustes.nivel_anc = 1;
+    pilha_ate_assentar(&mut m);
+    m.config.perfis[1].ajustes = mapa(json!({"nivel_anc": 3}));
+    m.troca_perfil(Some("Música".into()));
+    aceita(&mut m);
+    assert_eq!(m.estado.ajustes.nivel_anc, 3);
+    m.troca_perfil(None);
+    assert_eq!(m.estado.ajustes.nivel_anc, 1);
 }
 
 #[test]

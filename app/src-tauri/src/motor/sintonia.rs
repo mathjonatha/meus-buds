@@ -1,4 +1,4 @@
-use super::memoria::Posta;
+use super::pilha::{Camada, Mudanca};
 use super::Motor;
 use crate::config::Config;
 use crate::ia::{categoria, conteudo::VOZ, PRONTOS};
@@ -30,9 +30,15 @@ enum Reserva {
 pub struct Sintonia {
     pub alvo: Option<Alvo>,
     candidato: Option<(Option<Alvo>, Instant)>,
-    solta: Option<String>,
     baixo: bool,
     tocou: Option<Instant>,
+}
+
+impl Sintonia {
+    pub fn saiu(&mut self) {
+        self.candidato = None;
+        self.alvo = None;
+    }
 }
 
 pub fn de_noite(hora: u8, inicio: u8, fim: u8) -> bool {
@@ -54,24 +60,10 @@ fn da_curva(nome: String, curva: [i8; 9], outros: &[(&str, Value)]) -> Alvo {
 }
 
 impl Motor {
-    pub(super) fn usuario_mudou(&mut self, chave: &str) {
-        self.perfis.usuario_mudou(chave);
-        let juntas = matches!(chave, "eq" | "eq_bandas");
-        if self.memoria.devolver {
-            self.memoria.ajustes.retain(|k, _| if juntas { !matches!(k.as_str(), "eq" | "eq_bandas") } else { k != chave });
-        }
-        let antes = self.memoria.camada.len();
-        self.memoria.camada.retain(|p| if juntas { !matches!(p.chave.as_str(), "eq" | "eq_bandas") } else { p.chave != chave });
-        if self.memoria.camada.len() != antes {
-            self.sintonia.solta = self.sintonia.alvo.as_ref().map(|a| a.nome.clone());
-            self.memoria.salva();
-        }
-    }
-
     pub(super) fn sintonia_configurou(&mut self, antes: &Config) {
         let regras = |c: &Config| (c.auto_conteudo, c.auto_so_musica, c.auto_reserva.clone(), c.auto_volume, c.auto_hora, c.auto_hora_inicio, c.auto_hora_fim, c.auto_tabela.clone());
         if regras(antes) != regras(&self.config) {
-            self.sintonia.solta = None;
+            self.memoria.pilha.prende(Camada::Automatico);
         }
     }
 
@@ -136,7 +128,8 @@ impl Motor {
         }
         let c = &self.config;
         let ligado = c.auto_conteudo || c.auto_hora || c.auto_volume || self.foco.marcado.is_some();
-        if !ligado && self.memoria.camada.is_empty() {
+        let posta = self.memoria.pilha.tem(Camada::Automatico);
+        if !ligado && !posta {
             return;
         }
         if !self.estado.sincronizado || self.memoria.devolver || self.estado.multiponto.is_some_and(|m| m.em_chamada) {
@@ -149,13 +142,10 @@ impl Motor {
         }
         let alvo = self.alvo_do_momento();
         let nome = alvo.as_ref().map(|a| a.nome.as_str());
-        if self.sintonia.solta.is_some() {
-            if self.sintonia.solta.as_deref() == nome {
-                return;
-            }
-            self.sintonia.solta = None;
+        if nome.is_some() && self.memoria.pilha.nome_solto(Camada::Automatico) == nome {
+            return;
         }
-        if alvo == self.sintonia.alvo && (alvo.is_some() || self.memoria.camada.is_empty()) {
+        if alvo == self.sintonia.alvo && (alvo.is_some() || !posta) {
             self.sintonia.candidato = None;
             return;
         }
@@ -169,38 +159,11 @@ impl Motor {
         }
     }
 
-    pub(super) fn tira_sintonia(&mut self) {
-        self.passa_para(None);
-    }
-
     fn passa_para(&mut self, alvo: Option<Alvo>) {
         self.sintonia.candidato = None;
-        if alvo.is_none() && self.memoria.camada.is_empty() {
-            self.sintonia.alvo = None;
-            return;
-        }
         crate::diario::escreve(&format!("som do momento: {}", alvo.as_ref().map_or("nenhum", |a| &a.nome)));
-        let novos = alvo.as_ref().map(|a| a.ajustes.clone()).unwrap_or_default();
-        let velhas = std::mem::take(&mut self.memoria.camada);
-        for p in velhas.iter().filter(|p| novos.iter().all(|(k, _)| *k != p.chave)) {
-            if !p.antes.is_null() && self.valor(&p.chave) == p.posto && p.antes != p.posto {
-                self.ajusta(&p.chave, &p.antes);
-            }
-        }
-        let postas: Vec<_> = novos
-            .into_iter()
-            .map(|(chave, posto)| {
-                let antes = velhas.iter().find(|p| p.chave == chave).map_or_else(|| self.valor(&chave), |p| p.antes.clone());
-                Posta { chave, antes, posto }
-            })
-            .collect();
-        for p in &postas {
-            if self.valor(&p.chave) != p.posto {
-                self.ajusta(&p.chave, &p.posto);
-            }
-        }
-        self.memoria.camada = postas;
-        self.memoria.salva();
+        let (ajustes, nome) = alvo.clone().map_or_else(Default::default, |a| (a.ajustes, Some(a.nome)));
+        self.empilha(vec![Mudanca::nova(Camada::Automatico, ajustes, nome)]);
         self.sintonia.alvo = alvo;
         self.mudou = true;
     }

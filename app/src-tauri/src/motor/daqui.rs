@@ -23,13 +23,9 @@ impl Motor {
 
     fn aplica_daqui(&mut self) {
         let c = &self.config;
-        let quer = [("modo", c.daqui_modo.map(|n| json!(n))), ("eq", c.daqui_eq.map(|n| json!(n)))];
-        for (chave, v) in quer {
-            let Some(v) = v else { continue };
-            let cabe = chave != "modo" || v.as_u64().is_some_and(|m| self.estado.aceita_modo(m as u8));
-            if !self.perfis.segura(chave, &v) && cabe && self.valor(chave) != v {
-                self.ajusta(chave, &v);
-            }
-        }
+        let modo = c.daqui_modo.filter(|m| self.estado.aceita_modo(*m));
+        let quer = [("modo", modo), ("eq", c.daqui_eq)];
+        let pedido = quer.into_iter().filter_map(|(k, v)| Some((k.to_string(), json!(v?)))).collect();
+        self.mexe_na_pilha(|p, agora| p.do_aparelho(agora, pedido));
     }
 }

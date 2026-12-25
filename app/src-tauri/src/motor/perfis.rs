@@ -1,24 +1,17 @@
+use super::pilha::{Camada, Mudanca};
 use super::Motor;
 use crate::config::Quando;
 use b4_windows::{audio, sistema};
-use serde_json::Value;
 use std::time::{Duration, Instant};
 
 const FIRMEZA: Duration = Duration::from_secs(2);
 const SOLTOU_O_MICROFONE: Duration = Duration::from_secs(12);
-
-struct Mudanca {
-    chave: String,
-    antes: Value,
-    posto: Value,
-}
 
 #[derive(Default)]
 pub struct Perfis {
     pub ativo: Option<String>,
     pub fixo: bool,
     candidato: Option<(Option<String>, Instant)>,
-    mudancas: Vec<Mudanca>,
     abertos: Vec<String>,
     abertos_em: Option<Instant>,
     no_microfone: Vec<String>,
@@ -28,16 +21,6 @@ pub struct Perfis {
 impl Perfis {
     pub fn desligou(&mut self) {
         *self = Self::default();
-    }
-    pub fn usuario_mudou(&mut self, chave: &str) {
-        self.mudancas.retain(|m| m.chave != chave);
-    }
-    pub fn antes_de(&self, chave: &str) -> Option<Value> {
-        self.mudancas.iter().find(|m| m.chave == chave).map(|m| m.antes.clone())
-    }
-    pub fn segura(&mut self, chave: &str, antes: &Value) -> bool {
-        let m = self.mudancas.iter_mut().find(|m| m.chave == chave);
-        m.map(|m| m.antes = antes.clone()).is_some()
     }
 }
 
@@ -85,22 +68,16 @@ impl Motor {
 
     pub(super) fn troca_perfil(&mut self, novo: Option<String>) {
         self.perfis.candidato = None;
-        if novo.is_some() {
-            self.tira_sintonia();
-        }
-        for m in std::mem::take(&mut self.perfis.mudancas) {
-            if self.config.perfis_voltam && self.valor(&m.chave) == m.posto {
-                self.ajusta(&m.chave, &m.antes);
-            }
+        if !self.config.perfis_voltam {
+            self.memoria.pilha.adota(Camada::Perfil);
         }
         let ajustes = self.config.perfis.iter().find(|p| Some(&p.nome) == novo.as_ref()).map(|p| p.ajustes.clone());
-        for (chave, posto) in ajustes.unwrap_or_default() {
-            let antes = self.valor(&chave);
-            if antes != posto {
-                self.ajusta(&chave, &posto);
-                self.perfis.mudancas.push(Mudanca { chave, antes, posto });
-            }
+        let mut mudancas = vec![Mudanca::nova(Camada::Perfil, ajustes.unwrap_or_default(), None)];
+        if novo.is_some() {
+            self.sintonia.saiu();
+            mudancas.push(Mudanca::sai(Camada::Automatico));
         }
+        self.empilha(mudancas);
         crate::diario::escreve(&format!("perfil: {}", novo.as_deref().unwrap_or("nenhum")));
         self.perfis.ativo = novo;
         self.mudou = true;
