@@ -13,6 +13,7 @@ import br.meusbuds.nucleo.Economia
 import br.meusbuds.nucleo.ItemDaEconomia
 import br.meusbuds.pecas.Chave
 import br.meusbuds.pecas.Linha
+import br.meusbuds.pecas.Marca
 import br.meusbuds.pecas.Nivel
 import br.meusbuds.pecas.Quando
 import br.meusbuds.pecas.Secao
@@ -40,7 +41,7 @@ private fun EconomiaDeBateria() {
         Nivel(tr("Economizar a partir de"), e.nivel, Economia.NIVEIS, 5, formato = { "$it%" }) { muda { copy(nivel = it) } }
         Text(tr("O que desligar"), Modifier.padding(top = 20.dp), LocalCores.current.apagado, style = Letra.nota)
         ItemDaEconomia.entries.forEach { i ->
-            Chave(i.nome, tr("Por segurança, só desliga se você escolher").takeIf { i == ItemDaEconomia.Sirene }, i in e.itens) { sim ->
+            Marca(i.nome, tr("Por segurança, só desliga se você escolher").takeIf { i == ItemDaEconomia.Sirene }, i in e.itens) { sim ->
                 muda { copy(itens = if (sim) itens + i else itens - i) }
             }
         }

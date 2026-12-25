@@ -7,7 +7,7 @@ const ITENS = [
   ['ruido', tr('Controle de ruído')], ['voz', tr('Detectar minha voz')], ['volume', tr('Volume adaptativo')], ['espacial', tr('Áudio 360')],
   ['sensor', tr('Gestos de cabeça e postura')], ['sirene', tr('Detectar sirenes'), tr('Por segurança, só desliga se você escolher')],
 ];
-const item = ([id, nome, nota]) => `<label class="linha"><span class="rotulo">${nome}${nota ? `<small>${nota}</small>` : ''}</span><input type="checkbox" role="switch" class="chave" data-item="${id}"></label>`;
+const item = ([id, nome, nota]) => `<label class="linha"><span class="rotulo">${nome}${nota ? `<small>${nota}</small>` : ''}</span><input type="checkbox" class="marcador" data-item="${id}"></label>`;
 
 export const ECONOMIA = `<section><h2 class="parte">${tr('Economia de bateria')}</h2>
     <div class="linha" id="economizando" hidden><span class="rotulo">${tr('Economizando bateria')}<small></small></span><button type="button" class="botao">${tr('Desligar por agora')}</button></div>

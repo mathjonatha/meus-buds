@@ -84,6 +84,17 @@ fun Chave(titulo: String, descricao: String? = null, ligado: Boolean, ativo: Boo
 }
 
 @Composable
+fun Marca(titulo: String, descricao: String? = null, marcado: Boolean, ativo: Boolean = true, muda: (Boolean) -> Unit) {
+    val toque = LocalHapticFeedback.current
+    Linha(titulo, descricao, Modifier.toggleable(marcado, enabled = ativo, role = Role.Checkbox) {
+        toque.performHapticFeedback(if (it) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff)
+        muda(it)
+    }, ativo) {
+        Marcador(marcado)
+    }
+}
+
+@Composable
 fun <T> Escolha(
     titulo: String, opcoes: List<Pair<T, String>>, valor: T, ativo: Boolean = true, descricao: String? = null, amostra: ((T) -> Color)? = null, muda: (T) -> Unit,
 ) {

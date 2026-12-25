@@ -41,6 +41,8 @@ Tema: `data-theme="dark|light"` na raiz, ou nada para seguir o sistema. Cor: `da
 
 **Linha de nível.** A linha de carga deitada, para arrastar. Vale para todo ajuste de escala. Linha de 4 dp em `--toque`; a parte cheia vai de 10% da cor até a cor inteira; no valor, um ponto de 14 dp com brilho em volta (50% da cor, até 2,6 vezes o raio). Ao arrastar, o ponto cresce 16%. No balanço, a luz nasce no centro. Com até cinco passos, marcas de 1 dp mostram só os que faltam. Área de toque de 28 dp ou mais. Android: `pecas/Nivel.kt`; Windows e web: `componentes/nivel/`.
 
+**Chave e marcador.** Usam o mesmo ponto de luz, para o app inteiro acender do mesmo jeito. A chave é uma linha de nível curta: desligada, o ponto fica apagado à esquerda; ligada, corre para a direita, a linha se enche de luz e o ponto brilha. O marcador é só o ponto: um anel vazio que se enche e brilha ao tocar. **Nunca usar o checkbox do navegador nem o do sistema.** Um teste confere.
+
 **Ondas.** São o ruído de fora chegando aos fones. As contas são as mesmas nos dois apps (`campo/ondas.js` e `pecas/Ondas.kt`).
 
 | Modo | O que as linhas fazem |
@@ -200,7 +202,7 @@ Dentro de `.duas`, `b4-nivel` e `b4-ciclo` se arrumam em duas linhas quando a co
 
 ## 4b-6. Economia de bateria (Windows e Android)
 
-- **Seção da página Bateria e pausa** (`telas/economia.js`, `telas/EconomiaDeBateria.kt`): chave, nível de 10% a 50% e "O que desligar", com uma `Chave` por item. Nível e itens só aparecem com a chave ligada.
+- **Seção da página Bateria e pausa** (`telas/economia.js`, `telas/EconomiaDeBateria.kt`): chave, nível de 10% a 50% e "O que desligar", com um marcador por item. Nível e itens só aparecem com a chave ligada.
 - **Detectar sirenes nasce desmarcado**, com o motivo na descrição: é segurança.
 - **Enquanto economiza**, o Início mostra "Economizando bateria" com "Desligar por agora", logo abaixo do modo de ruído. No Windows é uma linha de texto com `elo` (classe `poupa`); no Android, uma `Linha`. A mesma linha aparece no alto da página, com o que foi desligado.
 - **Aviso:** o cartão de bateria, com o texto trocado por "Economia ligada. Desligado: …". Só lista o que estava ligado de verdade. A cápsula de modo não aparece junto.
@@ -232,7 +234,8 @@ Tudo o que usa IA fica nela, em `telas/inteligencia.js`. A web não recebe o arq
 | Escolher **uma** opção de uma lista fechada, com qualquer quantidade | `Escolha`: título à esquerda, valor atual na cor de destaque e seta à direita. A linha inteira abre a lista |
 | Escolher uma **cor** | `Escolha` com `amostra`: bolinha de 16 dp ao lado do nome, na linha e na lista |
 | **Modo de ruído** | `Segmento`. É o único: é o controle principal do app, usado várias vezes ao dia |
-| Ligar e desligar | `Chave` |
+| Ligar e desligar uma função | `Chave`: a linha de luz em miniatura |
+| Marcar **o que entra** em uma função já ligada, um item por linha | `Marca` no Android, `input.marcador` no Windows e na web |
 | Valor em uma escala | `Nivel` |
 | **Várias** marcadas ao mesmo tempo, sugestão de nome, curva salva ou demonstração | `Ficha` dentro de `Fileira` |
 | Fazer algo agora | `Botao` |
@@ -243,7 +246,8 @@ A explicação da opção escolhida vai na descrição da própria `Escolha`, nu
 
 | Peça | Medida |
 |---|---|
-| Chave (`Interruptor`) | 42 × 24 dp; bolinha de 12 dp desligada e 16 dp ligada |
+| Chave (`Interruptor`) | 42 × 24 dp; linha de 4 dp e ponto de 14 dp, 20% menor e sem luz quando desligada |
+| Marcador (`Marcador`) | 24 × 24 dp; ponto de 14 dp |
 | Botão dentro de linha | 38 dp de altura, letra `ficha` (14), raio 12 |
 | Botão solto ou em janela | 48 dp de altura, letra `texto` (16), raio 14 |
 
