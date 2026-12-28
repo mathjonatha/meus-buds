@@ -1,5 +1,6 @@
-use std::path::PathBuf;
-use windows::core::w;
+use std::path::{Path, PathBuf};
+use windows::core::{w, HSTRING};
+use windows::Win32::Storage::FileSystem::{GetFileVersionInfoSizeW, GetFileVersionInfoW, VerQueryValueW, VS_FIXEDFILEINFO};
 use windows::Win32::System::Registry::{RegGetValueW, HKEY_CURRENT_USER, RRF_RT_REG_SZ};
 
 pub fn pasta_do_app() -> PathBuf {
@@ -27,6 +28,21 @@ fn registrada() -> Option<PathBuf> {
     (!p.is_empty()).then(|| p.into())
 }
 
+pub fn versao_do_programa(p: &Path) -> Option<[u32; 3]> {
+    let nome = HSTRING::from(p);
+    unsafe {
+        let n = GetFileVersionInfoSizeW(&nome, None);
+        let mut dados = vec![0u8; n as usize];
+        GetFileVersionInfoW(&nome, None, n, dados.as_mut_ptr().cast()).ok()?;
+        let (mut ficha, mut tamanho) = (std::ptr::null_mut(), 0);
+        if !VerQueryValueW(dados.as_ptr().cast(), w!("\\"), &mut ficha, &mut tamanho).as_bool() || (tamanho as usize) < size_of::<VS_FIXEDFILEINFO>() {
+            return None;
+        }
+        let f = ficha.cast::<VS_FIXEDFILEINFO>().read_unaligned();
+        Some([f.dwFileVersionMS >> 16, f.dwFileVersionMS & 0xFFFF, f.dwFileVersionLS >> 16])
+    }
+}
+
 const RASCUNHO: &str = "meus-buds-";
 
 pub fn rascunho_do_instalador() -> PathBuf {
@@ -49,6 +65,21 @@ fn e_rascunho(p: &std::path::Path) -> bool {
 #[cfg(test)]
 mod testes {
     use super::*;
+
+    #[test]
+    fn le_a_versao_de_um_programa() {
+        let windows = PathBuf::from(std::env::var_os("SystemRoot").unwrap());
+        assert!(versao_do_programa(&windows.join("explorer.exe")).is_some_and(|v| v[0] >= 6));
+        assert_eq!(versao_do_programa(&windows.join("não existe.exe")), None);
+    }
+
+    #[test]
+    #[ignore = "precisa do app instalado"]
+    fn le_a_versao_do_app_instalado() {
+        let v = versao_do_programa(&pasta_do_app().join("meus-buds.exe"));
+        println!("instalado: {v:?}");
+        assert!(v.is_some());
+    }
 
     #[test]
     fn so_reconhece_a_pasta_do_instalador() {

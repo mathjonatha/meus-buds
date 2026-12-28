@@ -1,6 +1,7 @@
 package br.meusbuds.nucleo
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Test
 
 class NotificacaoFixaTeste {
@@ -8,6 +9,19 @@ class NotificacaoFixaTeste {
 
     private fun sempre(escolha: NotificacaoFixa, esperado: Frente) =
         casos.forEach { (associado, seguro, ha) -> assertEquals("$associado $seguro $ha", esperado, escolha.frente(associado, seguro, ha)) }
+
+    @Test
+    fun soMudaANotificacaoComOQueElaMostra() {
+        val m = Multiponto(true, true, false, false)
+        val e = Estado(esquerdo = Lado(80), multiponto = m, sincronizado = true)
+        val iguais = listOf(
+            e.copy(ajustes = e.ajustes.copy(eq = 7, eqBandas = List(9) { 4 }, sirene = !e.ajustes.sirene)),
+            e.copy(info = Informacoes(temperaturaE = 31.0)), e.copy(multiponto = m.copy(tocando = true)),
+        )
+        iguais.forEach { assertEquals(e.naNotificacao(), it.naNotificacao()) }
+        val outros = listOf(e.copy(esquerdo = Lado(79)), e.copy(ajustes = e.ajustes.copy(modo = 2)), e.copy(multiponto = m.copy(aqui = false)), e.copy(outro = Aparelho.Computador))
+        outros.forEach { assertNotEquals(e.naNotificacao(), it.naNotificacao()) }
+    }
 
     @Test
     fun completaEDiscretaNaoDependemDoSistema() {

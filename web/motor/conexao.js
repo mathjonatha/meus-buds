@@ -6,13 +6,14 @@ import { tr } from '../nucleo/idioma.js';
 const ESPERAS = [1, 2, 4, 8, 15];
 
 export class Conexao {
-  constructor({ chegou, abriu, caiu, mudou }) { Object.assign(this, { chegou, abriu, caiu, mudou, situacao: 'procurando', porta: null, linha: null, vez: 0 }); }
+  constructor({ chegou, abriu, caiu, saiu, mudou }) { Object.assign(this, { chegou, abriu, caiu, saiu, mudou, situacao: 'procurando', porta: null, linha: null, vez: 0 }); }
+  get longe() { return this.porta?.connected === false; }
   poe(s) { if (this.situacao !== s) { this.situacao = s; this.mudou(); } }
 
   async comeca() {
     if (!suporta()) return this.poe('sem_suporte');
     await this.reservaAba();
-    vigia(p => { this.porta = p; this.tenta(); }, () => this.solta());
+    vigia(p => { this.porta = p; this.tenta(); }, () => { this.saiu(); this.solta(); });
     addEventListener('pagehide', () => this.linha?.fecha());
     this.porta = await lembrada();
     if (!this.porta) return this.poe('nao_pareado');

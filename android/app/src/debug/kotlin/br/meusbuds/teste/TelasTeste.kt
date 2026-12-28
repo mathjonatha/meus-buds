@@ -36,6 +36,7 @@ import br.meusbuds.som.SomDoArquivo
 import br.meusbuds.telas.Aba
 import br.meusbuds.telas.Edicao
 import br.meusbuds.visual.APARELHO
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -45,6 +46,7 @@ import org.junit.Assume.assumeFalse
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
+import java.io.File
 import java.time.LocalTime
 import java.util.regex.Pattern
 
@@ -262,6 +264,21 @@ class TelasTeste {
     @Test fun cenasMudamOInicio() {
         toca("Um no estojo"); acha("Carregando")
         desceAte("Este $APARELHO")
+    }
+
+    @Test fun sairDaDemonstracaoNaoGuardaABateriaDeMentira() {
+        val arquivo = File(ctx.filesDir, "ultima_leitura.json")
+        fun lida() = arquivo.takeIf { it.exists() }?.readText()
+        val era = lida()
+        repeat(25) {
+            runBlocking {
+                fone.demonstra(false).join()
+                delay(40)
+                fone.demonstra(true).join()
+                delay(40)
+            }
+        }
+        assertEquals(era, lida())
     }
 
     @Test fun perfilDeReuniaoEntraNaChamadaEVolta() {

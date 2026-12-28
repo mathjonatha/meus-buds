@@ -27,6 +27,7 @@ import br.meusbuds.nucleo.Frente
 import br.meusbuds.nucleo.NotificacaoFixa
 import br.meusbuds.nucleo.PRAZO_DO_SISTEMA
 import br.meusbuds.nucleo.frente
+import br.meusbuds.nucleo.naNotificacao
 import br.meusbuds.widget.PedidoDoWidget
 import br.meusbuds.visual.Idioma
 import kotlinx.coroutines.Job
@@ -34,6 +35,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
@@ -91,7 +93,7 @@ class ServicoFone : LifecycleService() {
         frente = decide(null)
         observaFrente()
         lifecycleScope.launch {
-            combine(fone.situacao, fone.estado) { s, e -> s to e }.distinctUntilChanged().collectLatest { (s, e) ->
+            combine(fone.situacao, fone.estado) { s, e -> s to e }.distinctUntilChangedBy { (s, e) -> s to e.naNotificacao() }.collectLatest { (s, e) ->
                 delay(300)
                 mostra(s, e)
             }
@@ -190,7 +192,7 @@ class ServicoFone : LifecycleService() {
             if (fone.situacao.value != Situacao.Desconectado) return@launch
             solta()
             delay(DESPEDIDA)
-            stopSelf()
+            if (fone.situacao.value == Situacao.Desconectado) stopSelf()
         }
     }
 

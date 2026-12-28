@@ -103,7 +103,7 @@ class Widgets(private val ctx: Context) {
     private fun anota() {
         if (fone.demonstrando.value || conexao() != Conexao.Viva) return
         val nova = leitura.com(fone.estado.value, System.currentTimeMillis())
-        if (nova == leitura) return
+        if (fone.demonstrando.value || nova == leitura) return
         leitura = nova
         runCatching {
             val saida = arquivo.startWrite()

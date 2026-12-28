@@ -18,7 +18,7 @@ pub use aviso::{mostra_aviso, registra_app, Aviso};
 pub use codec::{define_sbc, sbc_forcado};
 pub use cor::{cor_do_windows, windows_claro};
 pub use fora_do_pacote::abre_fora_do_pacote;
-pub use instalado::{limpa_rascunhos, pasta_do_app, rascunho_do_instalador};
+pub use instalado::{limpa_rascunhos, pasta_do_app, rascunho_do_instalador, versao_do_programa};
 pub use lingua::lingua_do_windows;
 pub use link::registra_link;
 pub use pacote::{instala_pacote, modo_de_desenvolvedor, remove_pacote, versao_do_pacote};

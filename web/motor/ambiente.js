@@ -1,6 +1,6 @@
 import { agora } from './tempo.js';
 
-const EMENDA = 2.5, DESPEDIDA = 30, CAIXA = 'sons-dos-buds';
+const EMENDA = 2.5, DESPEDIDA = 30, SILENCIO = 2000, CAIXA = 'sons-dos-buds';
 const ganho = v => (v / 100) ** 2 * 4;
 
 function gera(c, id) {
@@ -43,15 +43,16 @@ async function arquivo(id) {
 }
 
 export class Ambiente {
-  constructor({ config, gerados, mudou, falhou }) { Object.assign(this, { config, gerados, mudou, falhou, prontos: new Map(), tocando: new Map(), vez: 0, situacao: { ligado: false, carregando: false, esperando: false, fim: null } }); }
+  constructor({ config, gerados, mudou, falhou }) { Object.assign(this, { config, gerados, mudou, falhou, prontos: new Map(), abrindo: new Map(), noFone: false, tocando: new Map(), vez: 0, situacao: { ligado: false, carregando: false, esperando: false, fim: null } }); }
   poe(s) { Object.assign(this.situacao, s); this.mudou(); }
-  async liga() {
+  async liga(noFone = false) {
     if (!this.config.ambiente_sons.length) return;
+    clearTimeout(this.sono); this.noFone = noFone;
     this.c ??= new AudioContext(); this.c.resume();
     if (!this.mestre) { this.mestre = this.c.createGain(); this.volume = this.c.createGain(); this.volume.connect(this.mestre).connect(this.c.destination); }
     this.mestre.gain.cancelScheduledValues(0); this.mestre.gain.setValueAtTime(1, this.c.currentTime);
     this.volume.gain.value = ganho(this.config.ambiente_volume);
-    this.poe({ ligado: true });
+    this.poe({ ligado: true, esperando: false });
     this.marca();
     await this.troca();
   }
@@ -66,18 +67,30 @@ export class Ambiente {
     }
     this.poe({ fim: s ? Math.floor(Date.now() / 1000) + s : null });
   }
+  usa(id) { return this.situacao.ligado && this.config.ambiente_sons.includes(id); }
+  async traz(id) {
+    try {
+      if (!this.usa(id)) return true;
+      const x = emenda(this.gerados.has(id) ? gera(this.c, id) : await this.c.decodeAudioData(await arquivo(id)));
+      if (this.usa(id)) this.prontos.set(id, x);
+      return true;
+    } catch { return false; } finally { this.abrindo.delete(id); }
+  }
+  abre(id) {
+    if (this.prontos.has(id)) return null;
+    if (!this.abrindo.has(id)) this.abrindo.set(id, Promise.resolve().then(() => this.traz(id)));
+    return this.abrindo.get(id);
+  }
   async troca() {
     const vez = ++this.vez, quer = [...this.config.ambiente_sons];
     this.poe({ carregando: quer.some(id => !this.prontos.has(id)) });
-    await Promise.all(quer.map(async id => {
-      if (this.prontos.has(id)) return;
-      try { this.prontos.set(id, emenda(this.gerados.has(id) ? gera(this.c, id) : await this.c.decodeAudioData(await arquivo(id)))); } catch { if (vez === this.vez) this.falhou(); }
-    }));
+    const abertos = await Promise.all(quer.map(id => this.abre(id)));
     if (vez !== this.vez || !this.situacao.ligado) return;
+    if (abertos.includes(false)) this.falhou();
     const tem = quer.filter(id => this.prontos.has(id));
     if (!tem.length) return this.desliga();
     for (const [id, x] of this.tocando) if (!tem.includes(id)) this.cala(id, x);
-    for (const id of tem) this.toca(id, 1 / Math.sqrt(tem.length));
+    if (!this.situacao.esperando) for (const id of tem) this.toca(id, 1 / Math.sqrt(tem.length));
     for (const id of this.prontos.keys()) if (!tem.includes(id)) this.prontos.delete(id);
     this.poe({ carregando: false });
   }
@@ -98,11 +111,22 @@ export class Ambiente {
     x.ganho.gain.cancelScheduledValues(t); x.ganho.gain.setTargetAtTime(0, t, em); x.fonte.stop(t + em * 6);
     this.tocando.delete(id);
   }
+  perdeuOFone() {
+    if (!this.situacao.ligado || !this.noFone || this.situacao.esperando) return;
+    for (const [id, x] of this.tocando) this.cala(id, x, .02);
+    this.poe({ esperando: true });
+  }
+  voltouOFone() {
+    if (!this.situacao.ligado || !this.situacao.esperando) return;
+    this.poe({ esperando: false });
+    this.troca();
+  }
   desliga() {
-    this.vez++; clearInterval(this.relogio);
+    this.vez++; clearInterval(this.relogio); clearTimeout(this.sono);
     for (const [id, x] of this.tocando) this.cala(id, x, .25);
+    this.sono = setTimeout(() => { if (!this.situacao.ligado) this.c?.suspend(); }, SILENCIO);
     this.prontos.clear();
-    this.poe({ ligado: false, carregando: false, fim: null });
+    this.poe({ ligado: false, carregando: false, esperando: false, fim: null });
   }
   configurou(partes) {
     if (!this.situacao.ligado) return;

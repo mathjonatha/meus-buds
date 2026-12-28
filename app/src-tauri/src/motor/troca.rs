@@ -8,6 +8,7 @@ use std::time::{Duration, Instant};
 const INTENCAO: Duration = Duration::from_secs(1);
 const FALHA: Duration = Duration::from_millis(400);
 const FIM: Duration = Duration::from_secs(2);
+const ESPERA_O_CANAL: Duration = Duration::from_secs(5);
 
 #[derive(Default, Debug)]
 pub struct Demanda {
@@ -39,9 +40,34 @@ impl Demanda {
 pub struct Troca {
     demanda: Demanda,
     saida: Option<SaidaDoFone>,
-    trazer_ao_abrir: bool,
+    trazer: Trazer,
     chamado: Chamado,
     retomar: Option<Retomada>,
+}
+
+#[derive(Default, Debug)]
+pub struct Trazer {
+    quando_abrir: bool,
+    ate: Option<Instant>,
+}
+
+impl Trazer {
+    fn a_pedido() -> Self {
+        Self { quando_abrir: true, ate: None }
+    }
+    fn ao_tocar(t: Instant) -> Self {
+        Self { quando_abrir: true, ate: Some(t + ESPERA_O_CANAL) }
+    }
+    fn passo(&mut self, aberto: bool, ainda_toca: bool, t: Instant) -> bool {
+        if !self.quando_abrir {
+            return false;
+        }
+        let venceu = self.ate.is_some_and(|a| t > a || !ainda_toca);
+        if venceu || aberto {
+            *self = Self::default();
+        }
+        aberto && !venceu
+    }
 }
 
 struct Retomada {
@@ -129,14 +155,21 @@ impl Motor {
         };
         let midia = self.midia.as_ref().filter(|_| self.som.tocando.is_some());
         let comecou = t.demanda.passo(som, || midia.is_some_and(Midia::toca), agora);
-        if t.trazer_ao_abrir && (self.conexao.aberta(Canal::Troca) || self.conexao.aberta(Canal::Ajustes)) {
-            self.troca.trazer_ao_abrir = false;
+        let no_outro = self.estado.multiponto.is_some_and(|m| !m.aqui && !m.em_chamada);
+        let ainda_toca = self.troca.demanda.ativa() && no_outro;
+        if self.troca.trazer.passo(self.tem_canal(), ainda_toca, agora) {
             self.pede_audio();
         }
-        if comecou && self.config.troca_automatica && self.estado.multiponto.is_some_and(|m| !m.aqui && !m.em_chamada) {
+        if comecou && self.config.troca_automatica && no_outro {
             diario::escreve("som começou aqui: pedindo o áudio");
             self.troca.retomar = Some(Retomada { ate: agora + Duration::from_secs(5), chegou: None });
-            self.envia(Comando::TrazAudio);
+            if self.tem_canal() {
+                self.pede_audio();
+            } else if !self.troca.trazer.quando_abrir {
+                diario::escreve("nenhum canal aberto: o pedido espera");
+                self.troca.trazer = Trazer::ao_tocar(agora);
+                self.tenta_agora();
+            }
         }
         self.retoma(agora);
     }
@@ -175,12 +208,16 @@ impl Motor {
         if !self.conexao.ligado {
             return self.conecta();
         }
-        if self.conexao.aberta(Canal::Troca) || self.conexao.aberta(Canal::Ajustes) {
+        if self.tem_canal() {
             self.pede_audio();
         } else {
-            self.troca.trazer_ao_abrir = true;
+            self.troca.trazer = Trazer::a_pedido();
             self.tenta_agora();
         }
+    }
+
+    fn tem_canal(&self) -> bool {
+        self.conexao.aberta(Canal::Troca) || self.conexao.aberta(Canal::Ajustes)
     }
 
     pub(super) fn pede_audio(&mut self) {
@@ -212,6 +249,24 @@ mod testes {
         let mut d = Demanda::default();
         assert!(d.passo(true, || true, Instant::now()));
         assert!(!d.passo(true, || true, Instant::now()), "um pedido só");
+    }
+
+    #[test]
+    fn o_pedido_espera_o_canal_abrir_enquanto_ainda_vale() {
+        let t0 = Instant::now();
+        let s = |n| t0 + Duration::from_secs(n);
+        let mut p = Trazer::ao_tocar(s(0));
+        assert!(!p.passo(false, true, s(1)));
+        assert!(p.passo(true, true, s(2)));
+        assert!(!p.passo(true, true, s(3)), "um pedido só");
+        let mut p = Trazer::ao_tocar(s(0));
+        assert!(!p.passo(false, false, s(1)), "a música parou");
+        assert!(!p.passo(true, true, s(2)));
+        let mut p = Trazer::ao_tocar(s(0));
+        assert!(!p.passo(true, true, s(6)), "abriu tarde demais");
+        let mut p = Trazer::a_pedido();
+        assert!(!p.passo(false, false, s(1)));
+        assert!(p.passo(true, false, s(60)), "o botão espera o tempo que for");
     }
 
     #[test]

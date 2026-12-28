@@ -1,5 +1,7 @@
 import { config } from './config.js';
 
+const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
 export class Perfis {
   constructor(valor, ajusta) { Object.assign(this, { valor, ajusta, ativo: null, mudancas: [] }); }
   desligou() { this.ativo = null; this.mudancas = []; }
@@ -11,14 +13,13 @@ export class Perfis {
     return Boolean(m);
   }
   troca(nome) {
-    const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-    for (const m of this.mudancas.splice(0)) if (config.perfis_voltam && igual(this.valor(m.chave), m.posto)) this.ajusta(m.chave, m.antes);
-    const p = config.perfis.find(p => p.nome === nome);
-    for (const [chave, posto] of Object.entries(p?.ajustes ?? {})) {
-      const antes = this.valor(chave);
-      if (igual(antes, posto)) continue;
-      this.ajusta(chave, posto);
-      this.mudancas.push({ chave, antes, posto });
+    const p = config.perfis.find(p => p.nome === nome), quer = p?.ajustes ?? {}, base = {};
+    for (const m of this.mudancas.splice(0)) if (config.perfis_voltam && igual(this.valor(m.chave), m.posto)) base[m.chave] = m.antes;
+    const voltam = Object.keys(base).filter(chave => !(chave in quer));
+    for (const chave of [...voltam, ...Object.keys(quer)]) {
+      const antes = chave in base ? base[chave] : this.valor(chave), posto = chave in quer ? quer[chave] : antes;
+      if (!igual(this.valor(chave), posto)) this.ajusta(chave, posto);
+      if (!igual(antes, posto)) this.mudancas.push({ chave, antes, posto });
     }
     this.ativo = p?.nome ?? null;
   }

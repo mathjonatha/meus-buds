@@ -16,6 +16,11 @@ class Campo<T> internal constructor(
     fun volta(atual: Ajustes, antes: Ajustes) = atual.poe(le(antes))
 }
 
+fun Ajustes.comSemConfirmacao(alvo: Ajustes) =
+    copy(eqBandas = alvo.eqBandas, eqAdaptativo = alvo.eqAdaptativo, acaoE = alvo.acaoE, acaoD = alvo.acaoD, bixbyIdioma = alvo.bixbyIdioma)
+
+fun Ajustes.chegouA(alvo: Ajustes) = Campos.caminho(this, alvo.copy(modo = modo)).isEmpty()
+
 object Campos {
     val todos: List<Campo<*>> get() = lista
     private val lista = mutableListOf<Campo<*>>()

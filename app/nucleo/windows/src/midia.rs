@@ -55,24 +55,23 @@ impl Midia {
     }
 
     pub fn tecla(&self, t: Tecla) -> bool {
-        let f = || -> Result<bool> {
+        let f = || {
             let s = self.0.GetCurrentSession()?;
             match t {
                 Tecla::TocarPausar => s.TryTogglePlayPauseAsync(),
                 Tecla::Tocar => s.TryPlayAsync(),
                 Tecla::Proxima => s.TrySkipNextAsync(),
                 Tecla::Anterior => s.TrySkipPreviousAsync(),
-            }?
-            .get()
+            }
         };
-        f().unwrap_or(false)
+        f().is_ok()
     }
 
     pub fn pausa_tudo(&self) -> usize {
         let Ok(l) = self.0.GetSessions() else { return 0 };
         l.into_iter()
             .filter(|s| s.GetPlaybackInfo().and_then(|i| i.PlaybackStatus()).is_ok_and(|e| e == Situacao::Playing))
-            .filter(|s| s.TryPauseAsync().and_then(|a| a.get()).unwrap_or(false))
+            .filter(|s| s.TryPauseAsync().is_ok())
             .count()
     }
 }

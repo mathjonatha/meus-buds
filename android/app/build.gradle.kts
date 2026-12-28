@@ -12,8 +12,8 @@ android {
         applicationId = "br.meusbuds"
         minSdk = 31
         targetSdk = 36
-        versionCode = 113
-        versionName = "0.1.13"
+        versionCode = 114
+        versionName = "0.1.14"
         ndk { abiFilters += "arm64-v8a" }
     }
     buildTypes {

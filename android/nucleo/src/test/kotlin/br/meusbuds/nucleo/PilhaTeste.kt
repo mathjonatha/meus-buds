@@ -73,6 +73,33 @@ class PilhaTeste {
         }
     }
 
+    private fun comPerfil(): Pair<Pilha, (Int, Int) -> Agora> {
+        fun agora(modo: Int, noOuvido: Int = 2): Agora {
+            val lados = List(2) { Lado(lugar = if (it < noOuvido) Lugar.NoOuvido else Lugar.Fora) }
+            return Agora(mapOf(Item.Modo to JsonPrimitive(modo), Item.NivelAnc to JsonPrimitive(4)), Estado(lados[0], lados[1])::cabe)
+        }
+        val casa = Mudanca(Camada.Perfil, mapOf(Item.Modo to JsonPrimitive(1), Item.NivelAnc to JsonPrimitive(4)))
+        return Pilha().poe(agora(1), casa).pilha to ::agora
+    }
+
+    @Test fun `o modo escolhido a mao continua depois de o fone cair ou o app reabrir`() {
+        val (casa, agora) = comPerfil()
+        val mudou = casa.percebeu(agora(2, 2)).passa(agora(2, 2))
+        assertEquals("mudar à mão não escreve nada", emptyMap<Item, JsonElement>(), mudou.escreve)
+        for (volta in listOf(mudou.pilha.desligou(), Guardado.le(Guardado(pilha = mudou.pilha).escrito()).pilha.aoAbrir())) {
+            assertEquals(emptyMap<Item, JsonElement>(), volta.passa(agora(2, 2)).escreve)
+        }
+        val outraVez = mudou.pilha.poe(agora(2, 2), Mudanca(Camada.Perfil), Mudanca(Camada.Automatico)).pilha
+        assertEquals("escolher o perfil de novo volta a valer", JsonPrimitive(1), outraVez.poe(agora(2, 2), Mudanca(Camada.Perfil, casa.camadas.getValue(Camada.Perfil))).escreve[Item.Modo])
+    }
+
+    @Test fun `tirar um fone nao conta como escolha`() {
+        val (casa, agora) = comPerfil()
+        for ((modo, noOuvido) in listOf(2 to 1, 0 to 0)) assertEquals(casa, casa.percebeu(agora(modo, noOuvido)))
+        assertEquals(casa, casa.percebeu(agora(1, 2)))
+        assertEquals(mapOf<Item, JsonElement>(Item.Modo to JsonPrimitive(1)), casa.desligou().passa(agora(2, 2)).escreve)
+    }
+
     private fun velho(texto: String) = Guardado.le(texto)
 
     @Test fun `arquivo da versao 0_1_11 com perfil e chamada vira pilha`() {

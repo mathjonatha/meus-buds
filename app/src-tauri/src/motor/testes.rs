@@ -83,6 +83,20 @@ fn desligar_a_ia_devolve_fone_e_app_exatos() {
 }
 
 #[test]
+fn desfazer_tudo_com_ajustes_sem_confirmacao_esvazia_a_fila() {
+    let mut m = com_fone();
+    let atual = m.estado.ajustes.clone();
+    m.original = Some(Ajustes { acao_e: 3, eq_adaptativo: !atual.eq_adaptativo, bixby_idioma: atual.bixby_idioma + 1, sirene: !atual.sirene, ..atual });
+    m.desfaz_tudo();
+    assert!(m.envio.tem_fila());
+    let t = Instant::now();
+    for i in 0..7 {
+        m.tique_envio(t + Duration::from_millis(i * 60));
+    }
+    assert!(!m.envio.tem_fila());
+}
+
+#[test]
 fn quem_usava_a_haste_para_conversar_volta_ao_que_era() {
     let mut m = com_fone();
     m.ia = ia::Ia::nova("e");

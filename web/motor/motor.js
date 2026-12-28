@@ -48,7 +48,8 @@ const cabeca = new Cabeca({ envia, age: a => age(a), aviso: avisos.postura, mudo
 const conexao = new Conexao({
   mudou, chegou: b => pede('recebe', { bytes: [...b] }).forEach(recebe),
   abriu: () => { abertoEm = agora(); },
-  caiu: () => { fone = pede('caiu'); envio.limpa(); cabeca.desligou(); perfis.desligou(); carga.desligou(); ouvir.desliga(); buscando = avisouBateria = false; mudou(); },
+  saiu: () => ambiente.perdeuOFone(),
+  caiu: () => { if (conexao.longe) ambiente.perdeuOFone(); fone = pede('caiu'); envio.limpa(); cabeca.desligou(); perfis.desligou(); carga.desligou(); ouvir.desliga(); buscando = avisouBateria = false; mudou(); },
 });
 
 function guardaOriginal() {
@@ -75,6 +76,7 @@ function primeira() {
   ['identifica', 'ler_eq', 'multiponto', 'diagnostico', 'estojo', 'serie', 'ciclos'].forEach(c => manda(c));
   bandasEm = agora();
   avisos.conectado(fone);
+  ambiente.voltouOFone();
 }
 function reaplica() {
   if (fone.ajustes.eq !== 7 || !fone.ajustes.eq_bandas || agora() - bandasEm < 700) return;
@@ -134,9 +136,9 @@ const ACOES = {
   modo: n => usuario('modo', +n),
   conversa: () => inverte('conversa'),
   eq: () => usuario('eq', [0, 1, 2, 3, 4, 5].find(n => n > fone.ajustes.eq) ?? 0),
-  mistura: nome => { const m = config.ambiente_perfis.find(p => p.nome === nome); if (!m) return erro('ambiente', tr('Não encontrei esse perfil de som.')); configura({ ambiente_sons: m.sons }); if (!ambiente.situacao.ligado) ambiente.liga(); },
-  ambiente: q => { if (q ? q === 'sim' : !ambiente.situacao.ligado) ambiente.liga(); else ambiente.desliga(); },
-  ouvir: q => ouve(q ? q === 'sim' : !ouvir.ativa),
+  mistura: nome => { const m = config.ambiente_perfis.find(p => p.nome === nome); if (!m) return erro('ambiente', tr('Não encontrei esse perfil de som.')); configura({ ambiente_sons: m.sons }); if (!ambiente.situacao.ligado) ambiente.liga(fone.sincronizado); },
+  ambiente: q => { if (q ? q === 'sim' : !ambiente.situacao.ligado) ambiente.liga(fone.sincronizado); else ambiente.desliga(); },
+  ouvir: q => ouve(q ? q === 'sim' : !ouvir.ativa && !ouvir.abrindo),
   trazer: () => fone.sincronizado ? manda('traz_audio') : conexao.pede(),
   conectar: () => conexao.pede(), tentar: () => conexao.pede(), desconectar: () => conexao.solta(),
   esquecer_fone: () => conexao.esquece(),
@@ -193,14 +195,38 @@ export function fabrica(texto) {
   emite('aviso', { texto: tr('Restauração enviada. O fone vai desconectar; pareie de novo nas configurações do sistema.') });
 }
 
+const abas = new BroadcastChannel('meus-buds'), PEDIDO_VALE = 15_000;
+let pedido = null;
+function guardaPedido(acao) {
+  if (!/^modo:[0-3]$/.test(acao ?? '')) return;
+  pedido = { acao, ate: agora() + PEDIDO_VALE };
+  if (fone.sincronizado) atendePedido();
+}
+function atendePedido() {
+  if (!pedido) return;
+  const { acao, ate } = pedido;
+  if (conexao.situacao === 'outra_aba') { pedido = null; return abas.postMessage({ acao }); }
+  if (!(fone.sincronizado && original) && agora() < ate) return;
+  pedido = null;
+  if (fone.sincronizado) age(acao); else erro('modo', tr('O fone não está conectado.'));
+}
+
 cada(1000, () => {
   if (pede('som_chegou', { t: agora() / 1000 }) && config.daqui_ligado) aplicaDaqui();
   cabeca.tique(fone, noOuvido(fone) > 0);
   if (buscando && noOuvido(fone)) { paraBusca(); erro('busca', tr('Um fone voltou ao ouvido. O som foi interrompido.')); }
   if (abertoEm && agora() - abertoEm > 8000) guardaOriginal();
+  atendePedido();
   anota(fone);
 });
 ligaAtalhos(age);
-navigator.serviceWorker?.addEventListener('message', e => { if (e.data?.acao) age(e.data.acao); });
-window.launchQueue?.setConsumer(p => { const a = p.targetURL && new URL(p.targetURL).searchParams.get('acao'); if (a) age(a); });
+navigator.serviceWorker?.addEventListener('message', e => { if (conexao.situacao !== 'outra_aba') guardaPedido(e.data?.acao); });
+abas.onmessage = e => { if (conexao.situacao !== 'outra_aba') guardaPedido(e.data?.acao); };
+window.launchQueue?.setConsumer(p => { if (p.targetURL) guardaPedido(new URL(p.targetURL).searchParams.get('acao')); });
+const endereco = new URL(location.href), doEndereco = endereco.searchParams.get('acao');
+if (doEndereco) {
+  endereco.searchParams.delete('acao');
+  history.replaceState(history.state, '', endereco);
+  guardaPedido(doEndereco);
+}
 conexao.comeca();

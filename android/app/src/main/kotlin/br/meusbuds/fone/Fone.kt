@@ -24,6 +24,8 @@ import br.meusbuds.nucleo.JaAvisado
 import br.meusbuds.nucleo.Lugar
 import br.meusbuds.nucleo.Novidade
 import br.meusbuds.nucleo.Quadro
+import br.meusbuds.nucleo.chegouA
+import br.meusbuds.nucleo.comSemConfirmacao
 import br.meusbuds.nucleo.contaParaSeguir
 import br.meusbuds.nucleo.ligados
 import br.meusbuds.nucleo.menorCarga
@@ -86,11 +88,11 @@ class Fone(private val ctx: Context) {
 
     private fun sairDaDemonstracao() {
         if (!_demonstrando.value) return
-        _demonstrando.value = false
         troca.desliga()
         ajustes.desliga()
         _estado.value = Estado()
         _situacao.value = Situacao.Desconectado
+        _demonstrando.value = false
         acorda()
         _temOriginal.value = original.ajustes != null
     }
@@ -117,7 +119,7 @@ class Fone(private val ctx: Context) {
         escopo,
         escreve = { c ->
             val linha = if (c.canal == Canal.Troca) troca else ajustes
-            if (!linha.envia(c.quadro())) diario.escreve("não enviou %02X".format(c.id))
+            linha.envia(c.quadro()).also { foi -> if (!foi) diario.escreve("não enviou %02X".format(c.id)) }
         },
         aceito = { campo, certeza -> avisa(Aviso.Aceito(campo.nome, certeza)) },
         falhou = { campo, antes ->
@@ -255,6 +257,7 @@ class Fone(private val ctx: Context) {
             Novidade.Mudou, Novidade.Bixby, Novidade.Nada -> Unit
         }
         if (novo.multiponto != antes.multiponto) diario.escreve("áudio: ${novo.multiponto}")
+        if (antes.sincronizado && novo.ajustes.modo != antes.ajustes.modo) diario.escreve("modo de ruído: ${novo.ajustes.modo}, ${novo.noOuvido} no ouvido")
         if (antes.sincronizado) compara(antes, novo)
         if (estojoFraco.passo(novo, config.alertaBateria)) avisa(Aviso.EstojoBaixo)
         carga.passo(novo)?.let { avisa(Aviso.Carregado(it.esquerdo, it.direito)) }
@@ -343,13 +346,17 @@ class Fone(private val ctx: Context) {
             return@launch avisa(Aviso.Aceito("desfazer", true))
         }
         val alvo = original.ajustes ?: return@launch
+        if (!_estado.value.sincronizado) return@launch avisa(Aviso.Erro(tr("O fone não está conectado."), "desfazer"))
         val atual = _estado.value.ajustes
         val destino: Ajustes = alvo.copy(modo = atual.modo)
         val comandos = Campos.caminho(atual, destino)
         diario.escreve("desfazer tudo: ${comandos.size} comandos")
+        muda { copy(ajustes = ajustes.comSemConfirmacao(destino)) }
         comandos.forEach(::poe)
-        muda { copy(ajustes = destino) }
-        avisa(Aviso.Aceito("desfazer", true))
+        val fim = withTimeoutOrNull(DESFAZER + comandos.size * 120L) { _estado.first { !it.sincronizado || it.ajustes.chegouA(destino) } }
+        if (fim?.sincronizado == true) return@launch avisa(Aviso.Aceito("desfazer", true))
+        diario.escreve("desfazer tudo: faltaram ${Campos.caminho(_estado.value.ajustes, destino).size}")
+        avisa(Aviso.Erro(tr("Parte dos ajustes não voltou. Tente de novo."), "desfazer"))
     }
 
     fun trazAudio() = escopo.launch {
@@ -422,5 +429,6 @@ class Fone(private val ctx: Context) {
 
     private companion object {
         const val VOLTA = 60_000L
+        const val DESFAZER = 3_000L
     }
 }

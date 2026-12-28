@@ -143,7 +143,9 @@ class PoeEDevolve(private val ctx: Context, private val fone: Fone) {
             combine(fones, audio.saidas(), fone.demonstrando) { _, _, _ -> }.collectLatest {
                 delay(ASSENTA)
                 naVez {
-                    passo { pilha, agora -> pilha.passa(agora) }
+                    val cena = cena()
+                    val firme = cena.estado.sincronizado && cena.estado.aceitaModo(1)
+                    passo(cena) { pilha, agora -> (if (firme) pilha.percebeu(agora) else pilha).passa(agora) }
                 }
             }
         }
@@ -316,6 +318,7 @@ class PoeEDevolve(private val ctx: Context, private val fone: Fone) {
         val p = faz(antes.pilha, agora(cena))
         val novo = anota(antes).copy(pilha = p.pilha)
         guarda(cena.demo, novo)
+        if (Item.Modo in p.escreve) fone.diario.escreve("o app pediu o modo ${p.escreve[Item.Modo]}, por ${p.pilha.dona(Item.Modo) ?: "volta ao que era"}")
         if (p.escreve.isEmpty()) return
         val confirmados = p.escreve.filter { (item, v) -> escreve(item, v, cena.demo) }
         fone.estado.chegaA({ e -> e.ajustes.valores().let { lidos -> confirmados.all { (i, v) -> lidos[i] == v } } })

@@ -39,13 +39,17 @@ fn trabalha(app: &AppHandle) {
 }
 
 #[tauri::command(async)]
-fn instalar(app: AppHandle, w: WebviewWindow, e: State<Estado>) -> bool {
+fn instalar(app: AppHandle, w: WebviewWindow, e: State<Estado>) -> &'static str {
     trabalha(&app);
-    let certo = e.obra.espera();
+    let fase = e.obra.espera();
     if !w.is_visible().unwrap_or(true) {
         termina(&app, &e);
     }
-    certo
+    match fase {
+        Fase::Pronta => "certo",
+        Fase::Presa => "preso",
+        _ => "falhou",
+    }
 }
 
 #[tauri::command]

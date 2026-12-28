@@ -62,6 +62,7 @@ pub struct Estado {
     ligado: bool,
     carregando: bool,
     vez: u32,
+    saida: u32,
     ate: Option<(Instant, u64)>,
     descendo: bool,
     no_fone: bool,
@@ -167,15 +168,21 @@ impl Motor {
 
     fn toca_ambiente(&mut self) {
         let endereco = self.conexao.endereco.filter(|_| self.conexao.ligado);
-        let (vez, tx) = (self.ambiente.vez, self.tx.clone());
+        self.solta_saida();
+        let (saida, tx) = (self.ambiente.saida, self.tx.clone());
         self.ambiente.no_fone = endereco.is_some();
-        let fim = move |caiu| drop(tx.send(Evento::Ambiente(Aviso::Acabou(vez, caiu))));
+        let fim = move |caiu| drop(tx.send(Evento::Ambiente(Aviso::Acabou(saida, caiu))));
         #[cfg(not(test))]
         {
             self.ambiente.toca = Some(Ambiente::comeca(self.ambiente.sons.clone(), self.config.ambiente_volume, endereco, fim));
         }
         #[cfg(test)]
         drop(fim);
+    }
+
+    fn solta_saida(&mut self) {
+        self.ambiente.toca = None;
+        self.ambiente.saida += 1;
     }
 
     fn desliga_ambiente(&mut self, tempo: Duration) {
@@ -188,7 +195,7 @@ impl Motor {
                 drop(t);
             });
         }
-        *a = Estado { vez: a.vez, ..Default::default() };
+        *a = Estado { vez: a.vez, saida: a.saida + 1, ..Default::default() };
         self.mudou = true;
     }
 
@@ -228,8 +235,8 @@ impl Motor {
                     None => {}
                 }
             }
-            Aviso::Acabou(_, caiu) if self.ambiente.ligado && self.ambiente.toca.is_some() && caiu => {
-                self.ambiente.toca = None;
+            Aviso::Acabou(saida, true) if self.ambiente.ligado && saida == self.ambiente.saida => {
+                self.solta_saida();
                 if self.ambiente.no_fone {
                     crate::diario::escreve("som de ambiente: esperando o fone voltar");
                     self.ambiente.esperando = true;
@@ -266,7 +273,7 @@ impl Motor {
         if ocupado {
             let desde = *self.ambiente.fora_desde.get_or_insert(agora);
             if self.ambiente.toca.is_some() && (na_chamada || agora - desde >= FORA) {
-                self.ambiente.toca = None;
+                self.solta_saida();
                 self.ambiente.esperando = true;
                 self.mudou = true;
             }
@@ -309,6 +316,22 @@ mod testes {
         assert!(m.ambiente.descendo && m.situacao_do_ambiente().ligado);
         m.tique_ambiente(Instant::now() + Duration::from_secs(30 * 60 + 1));
         assert!(!m.situacao_do_ambiente().ligado);
+    }
+
+    #[test]
+    fn erro_atrasado_da_saida_antiga_nao_derruba_a_nova() {
+        let mut m = ligado(0);
+        let antiga = m.ambiente.saida;
+        m.ambiente("nao");
+        m.ambiente("sim");
+        m.do_ambiente(Aviso::Prontos(m.ambiente.vez, vec![Arc::new(Som::gerado("marrom").unwrap())], false));
+        m.ambiente.no_fone = true;
+        m.do_ambiente(Aviso::Acabou(antiga, true));
+        assert!(m.ambiente.ligado && !m.ambiente.esperando);
+        let atual = m.ambiente.saida;
+        m.configura(serde_json::json!({"ambiente_sons": ["marrom", "rosa"]}));
+        m.do_ambiente(Aviso::Acabou(atual, true));
+        assert!(m.ambiente.ligado && m.ambiente.esperando, "trocar a mistura não esconde a queda da saída em uso");
     }
 
     #[test]

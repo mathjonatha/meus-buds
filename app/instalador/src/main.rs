@@ -34,7 +34,7 @@ fn main() {
     let obra = Arc::new(Obra::default());
     if let Err(e) = janela::roda(Estado { pedido, aparencia, obra: obra.clone(), idioma_escolhido: AtomicBool::default() }) {
         registro::anota(&format!("a janela não abriu: {e}"));
-        let ja_foi = obra.fase() != obra::Fase::Parada && obra.espera();
+        let ja_foi = obra.fase() != obra::Fase::Parada && obra.espera() == obra::Fase::Pronta;
         std::process::exit(if ja_foi { 0 } else { carga::repassa(&args) });
     }
 }

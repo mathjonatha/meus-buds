@@ -52,6 +52,10 @@ class ComandoTeste {
     @Test
     fun desfazerTudoEnviaSoOQueMudou() {
         val base = estado().ajustes.copy(eqBandas = List(9) { 1 })
+        val outro = base.copy(sirene = !base.sirene, eqBandas = List(9) { 3 }, eqAdaptativo = !base.eqAdaptativo, bixbyIdioma = 2)
+        assertTrue(base.copy(modo = 3).chegouA(base.copy(modo = 1)))
+        assertFalse(base.comSemConfirmacao(outro).chegouA(outro))
+        assertTrue(base.comSemConfirmacao(outro).copy(sirene = outro.sirene).chegouA(outro))
         assertTrue(Campos.caminho(base, base).isEmpty())
         val mudado = base.copy(modo = 1, sirene = !base.sirene, eqBandas = List(9) { 5 }, eq = 7, toqueUm = !base.toqueUm)
         val c = Campos.caminho(mudado, base)

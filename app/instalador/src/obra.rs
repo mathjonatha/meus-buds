@@ -1,4 +1,5 @@
 use crate::{aparencia, carga, registro};
+use std::io::ErrorKind;
 use std::sync::atomic::{AtomicU8, Ordering::SeqCst};
 use std::sync::{Condvar, Mutex};
 
@@ -9,6 +10,7 @@ pub enum Fase {
     Andando,
     Pronta,
     Falhou,
+    Presa,
 }
 
 #[derive(Default)]
@@ -29,7 +31,7 @@ impl Obra {
 
     fn comeca(&self) -> bool {
         let mut f = self.fase.lock().unwrap_or_else(|e| e.into_inner());
-        let livre = matches!(*f, Fase::Parada | Fase::Falhou);
+        let livre = matches!(*f, Fase::Parada | Fase::Falhou | Fase::Presa);
         if livre {
             *f = Fase::Andando;
             self.porcento.store(0, SeqCst);
@@ -37,15 +39,15 @@ impl Obra {
         livre
     }
 
-    fn termina(&self, certo: bool) {
-        *self.fase.lock().unwrap_or_else(|e| e.into_inner()) = if certo { Fase::Pronta } else { Fase::Falhou };
+    fn termina(&self, como: Fase) {
+        *self.fase.lock().unwrap_or_else(|e| e.into_inner()) = como;
         self.mudou.notify_all();
     }
 
-    pub fn espera(&self) -> bool {
+    pub fn espera(&self) -> Fase {
         let f = self.fase.lock().unwrap_or_else(|e| e.into_inner());
         let f = self.mudou.wait_while(f, |f| *f == Fase::Andando).unwrap_or_else(|e| e.into_inner());
-        *f == Fase::Pronta
+        *f
     }
 
     pub fn faz(&self, atualiza: bool, volta: &[String], idioma: impl Fn() -> Option<&'static str>, avisa: impl Fn(u8)) {
@@ -67,7 +69,11 @@ impl Obra {
                 registro::anota(if carga::abre_o_app(volta) { "abriu o app" } else { "não achou o app" });
             }
         }
-        self.termina(r.is_ok());
+        self.termina(match r {
+            Ok(()) => Fase::Pronta,
+            Err(e) if e.kind() == ErrorKind::ResourceBusy => Fase::Presa,
+            Err(_) => Fase::Falhou,
+        });
     }
 }
 
@@ -85,11 +91,11 @@ mod testes {
         let outra = o.clone();
         let t = std::thread::spawn(move || outra.espera());
         std::thread::sleep(Duration::from_millis(40));
-        o.termina(false);
-        assert!(!t.join().unwrap());
+        o.termina(Fase::Presa);
+        assert_eq!(t.join().unwrap(), Fase::Presa);
         assert!(o.comeca(), "depois da falha pode repetir");
-        o.termina(true);
-        assert!(o.espera());
+        o.termina(Fase::Pronta);
+        assert_eq!(o.espera(), Fase::Pronta);
         assert!(!o.comeca(), "pronta não repete");
     }
 }

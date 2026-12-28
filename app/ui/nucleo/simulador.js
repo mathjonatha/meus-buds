@@ -83,7 +83,7 @@ const FUNCOES = {
   ia_catalogo: async () => ({ categorias: [{ id: 'rock', nome: 'Rock' }, { id: 'filme', nome: 'Cinema' }], estilos: estilos = await (await fetch(new URL('../sons/estilos.json', import.meta.url))).json() }),
   janela: () => {},
   comeca: () => ({ atualiza: new URLSearchParams(location.search).has('atualiza'), versao: '0.0.0' }),
-  instalar: async () => { for (const n of [6, 21, 44, 67, 88, 100]) { emite('progresso', n); await new Promise(r => setTimeout(r, 420)); } return !new URLSearchParams(location.search).has('falha'); },
+  instalar: async () => { for (const n of [6, 21, 44, 67, 88, 100]) { emite('progresso', n); await new Promise(r => setTimeout(r, 420)); } const q = new URLSearchParams(location.search); return q.has('preso') ? 'preso' : q.has('falha') ? 'falhou' : 'certo'; },
   desinstalar: async () => { for (const n of [20, 55, 90]) { emite('progresso', n); await new Promise(r => setTimeout(r, 500)); } return !new URLSearchParams(location.search).has('falha'); },
   abrir: () => emite('abriu'),
   exportar_preferencias: () => true,

@@ -16,3 +16,5 @@ fun NotificacaoFixa.frente(associado: Boolean, seguro: Boolean, ligadoHa: Long?)
     ligadoHa < PRAZO_DO_SISTEMA -> Frente.Espera
     else -> Frente.Discreta
 }
+
+fun Estado.naNotificacao() = listOf(esquerdo, direito, estojo, cor, ajustes.modo, multiponto?.aqui, outro)

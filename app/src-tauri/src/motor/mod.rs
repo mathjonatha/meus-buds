@@ -55,6 +55,38 @@ use std::time::{Duration, Instant};
 const LENTO: Duration = Duration::from_millis(700);
 const GRAVA_DEPOIS: Duration = Duration::from_secs(2);
 
+type Tique = (&'static str, fn(&mut Motor, Instant));
+
+const SEMPRE: [Tique; 4] = [
+    ("envio", Motor::tique_envio),
+    ("respostas", Motor::responde_esperas),
+    ("troca", Motor::tique_troca),
+    ("som do fone", Motor::tique_som_do_fone),
+];
+
+const POR_SEGUNDO: [Tique; 20] = [
+    ("olhar", Motor::pede_olhar),
+    ("conexão", Motor::tique_conexao),
+    ("gravar", Motor::tique_gravar),
+    ("proximidade", Motor::tique_proximidade),
+    ("cabeça", Motor::tique_cabeca),
+    ("chamado", Motor::tique_chamado),
+    ("saúde", |m, _| m.tique_saude()),
+    ("histórico", |m, _| m.tique_historico()),
+    ("fila", Motor::tique_fila),
+    ("daqui", Motor::tique_daqui),
+    ("pausa", Motor::tique_pausa),
+    ("atualização", Motor::tique_atualizacao),
+    ("conteúdo", Motor::tique_conteudo),
+    ("sintonia", Motor::tique_sintonia),
+    ("ambiente", Motor::tique_ambiente),
+    ("uso", |m, _| m.tique_uso()),
+    ("IA", |m, _| m.tique_ia()),
+    ("economia", Motor::tique_economia),
+    ("pilha", |m, _| m.tique_pilha()),
+    ("memória", |m, _| m.tique_memoria()),
+];
+
 #[derive(Debug)]
 pub enum Pedido {
     Ajustar(String, Value),
@@ -79,6 +111,28 @@ pub enum Evento {
     Conteudo(String, Reconhecido),
     Ambiente(ambiente::Aviso),
     Viu(Box<olhar::Visto>),
+}
+
+impl Evento {
+    fn nome(&self) -> &'static str {
+        match self {
+            Self::Pedido(Pedido::Ajustar(..)) => "ajustar",
+            Self::Pedido(Pedido::Agir(_)) => "agir",
+            Self::Pedido(Pedido::Configurar(_) | Pedido::Passando(_) | Pedido::Importar(_)) => "configurar",
+            Self::Pedido(Pedido::DesfazerTudo | Pedido::RestaurarFabrica(_)) => "desfazer",
+            Self::Pedido(Pedido::DaIa(..)) => "IA",
+            Self::Abriu(..) => "canal",
+            Self::Chegou(..) => "fone",
+            Self::Anuncio(_) => "anúncio",
+            Self::AudioPedido(_) => "áudio",
+            Self::PortaDaTroca(_) => "porta",
+            Self::EscutaAcabou(..) => "escuta",
+            Self::Atualizacao(_) => "atualização",
+            Self::Conteudo(..) => "conteúdo",
+            Self::Ambiente(_) => "ambiente",
+            Self::Viu(_) => "leitura",
+        }
+    }
 }
 
 pub trait Saida: Send {
@@ -185,50 +239,55 @@ impl Motor {
             let espera = if self.envio.tem_fila() { 40 } else { 200 };
             let chegou = rx.recv_timeout(Duration::from_millis(espera));
             let agora = Instant::now();
+            let mut evento = "nada";
             match chegou {
-                Ok(e) => self.trata(e),
+                Ok(e) => {
+                    evento = e.nome();
+                    self.trata(e);
+                }
                 Err(RecvTimeoutError::Timeout) => {}
                 Err(RecvTimeoutError::Disconnected) => return,
             }
             let pedido = agora.elapsed();
             let agora = Instant::now();
-            self.tique_envio(agora);
-            self.responde_esperas(agora);
-            self.tique_troca(agora);
-            self.tique_som_do_fone(agora);
+            let mut pior = ("", Duration::ZERO);
+            self.passa_por(&SEMPRE, agora, &mut pior);
             if agora - segundo >= Duration::from_secs(1) {
                 segundo = agora;
-                self.pede_olhar(agora);
-                self.tique_conexao(agora);
-                self.tique_gravar(agora);
-                self.tique_proximidade(agora);
-                self.tique_cabeca(agora);
-                self.tique_chamado(agora);
-                self.tique_saude();
-                self.tique_historico();
-                self.tique_fila(agora);
-                self.tique_daqui(agora);
-                self.tique_pausa(agora);
-                self.tique_atualizacao(agora);
-                self.tique_conteudo(agora);
-                self.tique_sintonia(agora);
-                self.tique_ambiente(agora);
-                self.tique_uso();
-                self.tique_ia();
-                self.tique_economia(agora);
-                self.tique_pilha();
-                self.tique_memoria();
+                self.passa_por(&POR_SEGUNDO, agora, &mut pior);
             }
             let tiques = agora.elapsed();
+            let mut letreiro = Duration::ZERO;
             if std::mem::take(&mut self.mudou) {
                 self.confere_modo(agora);
+                letreiro = agora.elapsed() - tiques;
                 let v = self.visao();
                 self.saida.visao(&v);
             }
             let tudo = pedido + agora.elapsed();
             if tudo >= LENTO {
                 let ms = |d: Duration| d.as_millis();
-                crate::diario::escreve(&format!("motor lento: {} ms (pedido {}, tiques {}, tela {})", ms(tudo), ms(pedido), ms(tiques), ms(tudo - pedido - tiques)));
+                crate::diario::escreve(&format!(
+                    "motor lento: {} ms (pedido {} de {evento}, tiques {} e o pior {} {}, letreiro {}, tela {})",
+                    ms(tudo),
+                    ms(pedido),
+                    ms(tiques),
+                    pior.0,
+                    ms(pior.1),
+                    ms(letreiro),
+                    ms(tudo - pedido - tiques - letreiro)
+                ));
+            }
+        }
+    }
+
+    fn passa_por(&mut self, tiques: &[Tique], agora: Instant, pior: &mut (&'static str, Duration)) {
+        for (nome, faz) in tiques {
+            let t = Instant::now();
+            faz(self, agora);
+            let levou = t.elapsed();
+            if levou > pior.1 {
+                *pior = (nome, levou);
             }
         }
     }

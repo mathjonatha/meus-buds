@@ -88,6 +88,11 @@ data class Pilha(
         return copy(presos = novos)
     }
 
+    fun percebeu(agora: Agora): Pilha {
+        val doFone = presos.keys.filter { it.pedeFones && it != Item.VolumeMusica && agora.valores[it] != MINHA }
+        return Conta(this, agora).apply { doFone.forEach(::percebe) }.pilha()
+    }
+
     fun prende(c: Camada) = copy(soltos = soltos - c)
 
     fun desligou() = copy(presos = presos.mapValues { (i, p) -> if (i.pedeFones && donas(i).any { it != Camada.Automatico }) p.copy(falta = true) else p })

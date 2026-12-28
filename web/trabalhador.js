@@ -29,8 +29,9 @@ addEventListener('fetch', e => {
 addEventListener('notificationclick', e => {
   e.notification.close();
   e.waitUntil((async () => {
-    const [aberta] = await clients.matchAll({ type: 'window', includeUncontrolled: true });
-    if (!e.action) return aberta ? aberta.focus() : clients.openWindow('./');
-    aberta?.postMessage({ acao: e.action });
+    const abertas = await clients.matchAll({ type: 'window', includeUncontrolled: true });
+    if (!e.action) return abertas.length ? abertas[0].focus() : clients.openWindow('./');
+    if (!abertas.length) return clients.openWindow(`./?acao=${e.action}`);
+    for (const c of abertas) c.postMessage({ acao: e.action });
   })());
 });

@@ -23,7 +23,6 @@ pub struct Envio {
     fila: VecDeque<Comando>,
     pendentes: Vec<Pendente>,
     ultimo: Option<Instant>,
-    repetido: Option<u8>,
 }
 
 impl Envio {
@@ -41,6 +40,9 @@ impl Envio {
         let repetivel = !matches!(c, Comando::Eq(_) | Comando::EqBandas(_) | Comando::SensorLiga | Comando::SensorDesliga);
         if repetivel && c.confirma() {
             self.fila.retain(|x| x.id() != c.id());
+        }
+        if c.silencioso() {
+            self.fila.push_back(c.clone());
         }
         self.fila.push_back(c);
     }
@@ -114,11 +116,6 @@ impl Motor {
         if self.envio.ultimo.is_none_or(|t| agora - t >= PASSO) {
             if let Some(c) = self.envio.fila.pop_front() {
                 self.envio.ultimo = Some(agora);
-                if c.silencioso() && self.envio.repetido.replace(c.id()) != Some(c.id()) {
-                    self.envio.fila.push_back(c.clone());
-                } else {
-                    self.envio.repetido = None;
-                }
                 if matches!(c, Comando::TrazAudio | Comando::TrazAudioPelosAjustes) {
                     crate::diario::escreve(&format!("pedido de áudio enviado, {} na fila", self.envio.fila.len()));
                 }
@@ -157,6 +154,17 @@ mod testes {
         }
         e.poe(Comando::Modo(1));
         assert_eq!(e.fila, [Comando::NivelAnc(3), Comando::Modo(1)]);
+    }
+
+    #[test]
+    fn cada_silencioso_sai_duas_vezes_na_ordem() {
+        let mut e = Envio::default();
+        for c in [Comando::AcaoSegurar(2, 2), Comando::Sirene(true), Comando::EqAdaptativo(true), Comando::BixbyIdioma(1)] {
+            e.poe(c);
+        }
+        assert_eq!(e.fila.iter().map(Comando::id).collect::<Vec<_>>(), [0x92, 0x92, 0xDE, 0xDA, 0xDA, 0x99, 0x99]);
+        e.poe(Comando::AcaoSegurar(3, 3));
+        assert_eq!(e.fila.iter().filter(|c| c.id() == 0x92).count(), 2, "o novo troca as duas cópias do antigo");
     }
 
     #[test]
